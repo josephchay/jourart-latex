@@ -1,6 +1,17 @@
+<<<<<<< Updated upstream
 # Journal Article - LaTeX Template
 
 Install [MiKTeX](https://miktex.org/). _Sample thesis dissertation included_
+
+> [!CAUTION]
+> Repurposed from misconducted FYP 2025 work
+=======
+# LaTeX Template for Journal Articles
+
+Install [MiKTeX](https://miktex.org/)
+
+This is the research [documentation](src/thesis.pdf) for the [Soundsation](https://github.com/Soundsation/pipeline) architecture and pipeline project.
+>>>>>>> Stashed changes
 
 ## Development
 
