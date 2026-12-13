@@ -1,10 +1,9 @@
-# Individual Dissertation Single Honours (COMP3025 UNMC) (FML1 24-25) Documentation
+# Journal Article - LaTeX Template
 
----
+Install [MiKTeX](https://miktex.org/). _Sample thesis dissertation included_
 
-## Overview
-
-This is the research [documentation](src/thesis.pdf) for the [Soundsation](https://github.com/Soundsation/pipeline) architecture and pipeline project.
+> [!CAUTION]
+> Repurposed from misconducted FYP 2025 work
 
 ## Development
 
