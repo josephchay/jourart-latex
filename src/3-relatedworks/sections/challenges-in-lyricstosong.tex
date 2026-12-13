@@ -1,0 +1,67 @@
+\section{Lyrics-to-Song Generation}
+\label{sec:lyricstosong-generation}
+
+The generation of complete songs from lyrics, encompassing both vocal and instrumental components,
+represents a particularly challenging task within music generation.
+This process requires not only the synthesis of intelligible, expressive vocals that accurately realize the provided lyrics,
+but also the generation of complementary instrumental accompaniment that enhances the vocal content while maintaining musical coherence.
+
+\subsection{Vocal and Instrumental Integration}
+\label{subsec:vocal-and-instrumental-integration}
+
+A key challenge in \gls{l2s} generation is achieving seamless integration between vocal and instrumental components.
+Previous approaches have addressed this integration challenge through various architectural strategies.
+SongCreator \cite{lei2024songcreator} generates vocal and accompaniment tracks simultaneously, employing a unified model to ensure coherence between components.
+In contrast, MelodyLM \cite{li2024accompanied} employs a sequential approach, first generating vocals based on lyrics and then
+generating accompaniment conditioned on the vocal content.
+
+Both approaches face significant challenges.
+Simultaneous generation requires the model to balance attention between vocal and instrumental aspects,
+potentially compromising the quality of both.
+Sequential generation introduces dependencies that can limit flexibility and may propagate errors from
+the vocal generation stage to the accompaniment generation stage.
+Additionally, both approaches typically rely on complex cascading architectures that increase
+computational requirements and architectural complexity.
+
+\subsection{Lyrical Alignment and Expressivity}
+\label{subsec:lyrical-alignment-and-expressivity}
+
+Accurate alignment between generated vocals and provided lyrics represents a critical quality factor in \gls{l2s} generation.
+Unlike speech synthesis, where accurate phonetic realization is the primary goal,
+\gls{svs} must balance phonetic accuracy with melodic expressivity and rhythmic precision.
+This balance is particularly challenging given the various ways in which singing can modify standard pronunciation,
+extending vowels, eliding consonants, or altering stress patterns to accommodate melodic and rhythmic constraints.
+
+Freestyler \cite{ning2024drop} addresses this challenge in the context of rap vocal generation,
+taking lyrics and accompaniment as inputs to generate rapping vocals with stylistic and rhythmic alignment to the accompanying beats.
+While effective for rap, this approach may not generalize to other singing styles with more complex melodic patterns.
+
+RMSSinger \cite{he2023rmssinger} takes a different approach, employing a word-level modeling approach combined with
+diffusion-based pitch prediction to bridge the gap between realistic music scores and detailed \gls{midi} annotations.
+This approach achieves improved alignment but requires more detailed musical score information than might be available
+in typical \gls{l2s} scenarios.
+
+\subsection{Discontinuous Temporal Correspondence \& Accompaniment Interference}
+\label{subsec:discontinuous-temporal-correspondence-and-accompaniment-interference}
+
+As discussed by Li et al. \cite{li2024accompanied} and Liu et al. \cite{liu2023audioregressive}, \gls{t2m} generation faces
+distinct challenges compared to standard \gls{t2s} tasks.
+The key difficulties include the discontinuous alignment between vocal segments separated by prolonged instrumental sections,
+and the interference from the accompaniment which can obscure the lyrics and decrease intelligibility.
+
+Discontinuous temporal correspondence refers to the challenge posed by prolonged instrumental intervals between vocal segments,
+which disrupt conventional temporal alignment mechanisms.
+In typical songs, vocals are not continuously present, with instrumental sections providing transitions, introductions, or solos.
+This pattern creates discontinuities in the alignment between lyrics and audio,
+complicating the modeling task compared to continuous speech synthesis.
+
+Accompaniment interference describes the challenge that arises when incorporating instrumental accompaniment alongside vocals.
+Even when the same words correspond to the same pronunciation across different songs,
+the accompanying instrumental content varies significantly, introducing additional complexity to the generation task.
+This interference can destabilize the alignment between lyrics and vocals, particularly in genres with dense instrumental textures.
+
+These challenges highlight the need for specialized approaches to \gls{l2s} generation that can effectively handle the
+unique characteristics of musical vocal content while maintaining alignment with provided lyrics and ensuring
+coherence with instrumental accompaniment.
+Soundsation specifically addresses these challenges through its novel architecture and training approach,
+representing a significant advancement in the field of \gls{l2s} generation.

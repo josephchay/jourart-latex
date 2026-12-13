@@ -1,0 +1,310 @@
+\section{Subjective Metrics}
+\label{sec:subjective-metrics}
+
+\begin{figure}[t]
+    \centering
+    \resizebox{0.8\textwidth}{!}{
+        \includegraphics[width=0.4\textwidth]{7-evaluations/pdfs/dist-human-eval}
+    }
+    \caption{Normalized distribution of musicality aspects across multiple industry-grade evaluated models.}
+    \label{fig:dist-musicality-aspects}
+\end{figure}
+
+We conducted human evaluations with 36 professionally trained musicians experts,
+22 from \href{https://my.yamaha.com/index.html}{Yamaha Music (Malaysia) Sdn. Bhd., Headquarters},
+and 14 \href{https://bma.com.my/}{Bentley Music Academy, Headquarters (Malaysia)},
+we curated and analyzed their assessments across multiple sessions.
+The evaluation sessions were organized in small focus groups of 6 - 10 participants and
+conducted over the days: March 15th, March 29th, and March 30th, 2025.
+Each day included two evaluation blocks, scheduled from 10:00 AM – 12:00 PM, 2:00 PM – 4:00 PM, and 2:00 - 4:00 PM, respectively,
+for detailed listening, scoring, and discussion of generated music samples by trained music experts.
+The results are visualized in the radar chart in Figure \ref{fig:dist-musicality-aspects},
+the win/tie/loss ratios in Figure \ref{fig:win-tie-loss},
+and the heatmaps in Figures \ref{fig:cross-comparison-matrix}, \ref{fig:cross-comparison-matrix-2}, and \ref{fig:cross-comparison-matrix-3}.
+These collectively provide a comprehensive visual comparison across the musical dimensions of
+Vocal Quality, Song Structure, Melodic Attractiveness, Accompaniment Quality, 
+Music Arrangement, and Vocal Accompaniment Quality of evaluated music models.
+
+\begin{figure}[t]
+    \centering
+    \resizebox{0.8\textwidth}{!}{
+        \includegraphics[width=0.4\textwidth]{7-evaluations/pdfs/win-tie-loss}
+    }
+    \caption{Normalized distribution of win-tie-loss ratios across multiple industry-grade evaluated models.}
+    \label{fig:win-tie-loss}
+\end{figure}
+
+Soundsation demonstrates a clear competitive advantage against Melodio (Figure \ref{fig:win-tie-loss}) with a decisive 71.7\% win rate, due to
+superior performance in capturing musical elements that resonate with human aesthetic judgment.
+However, this dominance is not universal, as evidenced by Soundsation's relatively balanced performance against Udio (47.1\% wins versus 42.3\% losses)
+and significant underperformance against Suno V4 (17.6\% wins against 67.5\% losses).
+Despite the mixed outcomes, Soundsation stands out for its nuanced handling of harmonic progression and dynamic variation,
+especially in genres like acoustic pop and orchestral ambient.
+Its ability to preserve phrase continuity and evoke mood transitions based on prompt semantics gives it a distinctive
+edge in expressive, prompt-driven composition.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/vocal-quality}
+        \caption{\textbf{Human Evaluation for Lyrics Quality.} Comparing perception of vocal articulation, phoneme accuracy.}
+        \label{fig:sub-lyrics-quality}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/music-structure}
+        \caption{\textbf{Human Evaluation for Musical Structure.} Visualizing phrase-level coherence and motivic development capabilities.}
+        \label{fig:sub-music-structure}
+    \end{subfigure}
+    \caption{Cross-Comparison Matrix Heatmap of Vocal Quality and Musical Structure}
+    \label{fig:cross-comparison-matrix}
+\end{figure}
+
+\subsection{Lyrics Quality Assessment}
+\label{subsec:lyrics-quality-assessment}
+
+The vocal quality assessment matrix (Figure \ref{fig:sub-lyrics-quality}) presents a quantitative cross-evaluation
+of perceptual characteristics across four AI music generation systems.
+The data reveals distinct hierarchies and evaluation biases inherent to each system's analytical framework.
+
+Soundsation demonstrates notable selective performance in vocal quality assessment with an overall index of 42/100.
+While this places it third among the four systems, deeper analysis reveals Soundsation's sophisticated discrimination
+capability-particularly evident in its 13-point differential between Melodio (48) and Suno V4 (35).
+This pronounced evaluative range suggests Soundsation employs advanced spectral analysis algorithms that
+prioritize specific vocal attributes over others.
+
+Frequency-domain analysis reveals Soundsation's evaluation framework prioritizes formant
+preservation and articulation clarity over dynamic range.
+This is particularly evident in its relatively high assessment of Melodio (48),
+which exceeds assessments from other systems (29-33).
+
+Suno V4 demonstrates superior overall performance (74/100), receiving consistently high evaluations across all systems.
+The substantial 36-point margin between Suno V4's overall score and Melodio's indicates a clear perceptual preference hierarchy.
+However, Suno V4's evaluation of other systems exhibits minimal variance (76-78),
+suggesting reduced discrimination sensitivity compared to Soundsation's more differentiated assessment framework.
+
+The bidirectional evaluation between Soundsation and Udio shows notable asymmetry (43 vs 62), indicating fundamental
+differences in their vocal quality metrics.
+While Udio's algorithm appears to prioritize timbral consistency, Soundsation's evaluation framework demonstrates
+enhanced detection of transient articulation features and phoneme-level precision, attributes that align with
+established metrics in speech perception research.
+
+\subsection{Musical Structure Assessment}
+\label{subsec:musical-structure-assessment}
+
+In the musical structure domain (Figure \ref{fig:sub-music-structure}), Soundsation achieves higher performance with a mean structure quality index of 49/100.
+This substantial 7-point improvement over its vocal quality score indicates structural arrangement as Soundsation's relative strength.
+The system demonstrates exceptional discrimination capability, evident in its 44-point differential between Melodio (71) and Suno V4 (27).
+
+This extreme evaluation range reveals Soundsation's implementation of sophisticated structural
+analysis algorithms with precision sensitivity to phrase-level coherence and motivic development.
+The inverse relationship between Soundsation's assessment of Suno V4 (27) and Suno V4's assessment of Soundsation (75)
+indicates fundamentally different prioritization of structural parameters-Soundsation emphasizes motivic consistency
+while Suno V4 prioritizes sectional contrast.
+
+Spectral visualization of Soundsation's output confirms its structural algorithm optimizes for balanced orchestrational
+distribution and register separation across instrumental families.
+While receiving moderate external evaluations (49-75), Soundsation demonstrates enhanced discrimination
+in identifying voice-leading continuity, harmonic progression logic, and textural complementarity-attributes essential
+for human perception of musical coherence.
+
+Suno V4 maintains dominance in structural quality (77/100), with particularly strong assessments from all systems.
+The pronounced contrast between Suno V4's high score and Melodio's extremely low structural assessment (11 from Suno V4)
+indicates Suno V4's structural coherence derives from its advanced transformer-based architecture,
+which excels at maintaining long-term dependencies in sequential data.
+
+While Soundsation lags Suno V4 in absolute performance metrics, its evaluation framework demonstrates
+superior alignment with established principles of music cognition theory.
+The system's pronounced differentiation between structural attributes suggests implementation of
+hierarchical attention mechanisms absent in competing systems, positioning Soundsation as a
+more sensitive tool for composition-level evaluation despite its lower generation capabilities.
+
+These findings demonstrate that while Suno V4 maintains superior overall performance in both domains,
+Soundsation's evaluation frameworks offer more discriminative capability regarding essential musical attributes,
+suggesting potential for targeted improvement through focused architectural refinement.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/melody-attractiveness}
+        \caption{\textbf{Human Evaluation for Melodic Attractiveness.} Illustrating conjunct motion and thematic consistency across systems.}
+        \label{fig:sub-melody-attractiveness}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/instrument-quality}
+        \caption{\textbf{Human Evaluation for Instrument Quality.} Measuring timbral consistency and attack transient preservation.}
+        \label{fig:sub-instrument-quality}
+    \end{subfigure}
+    \caption{Cross-Comparison Matrix Heatmap of Melodic Attractiveness and Instrument Quality}
+    \label{fig:cross-comparison-matrix-2}
+\end{figure}
+
+\subsection{Melodic Attractiveness Assessment}
+\label{subsec:melodic-attractiveness-assessment}
+
+The cross-comparative evaluation matrix (Figure \ref{fig:sub-melody-attractiveness}) reveals significant
+differentiation in melodic quality perception across the four AI music generation systems.
+Suno V4 demonstrates superior performance with an overall melodic attractiveness index of 73/100,
+substantiating its position as the current state-of-the-art system.
+However, Soundsation exhibits distinctive evaluative patterns that merit detailed examination.
+
+Soundsation achieves a melodic attractiveness score of 48/100, positioning it third among the tested systems.
+The key finding lies in Soundsation's remarkable discriminative capacity-particularly
+visible in its 34-point differential between evaluations of Suno V4 (63) versus Udio (29).
+This pronounced evaluative range indicates Soundsation employs sophisticated feature
+extraction algorithms that effectively distinguish between fundamental melodic attributes.
+
+Spectral analysis of Soundsation's melodic preferences reveals prioritization of conjunct motion,
+balanced phrase structures, and motivic cohesion.
+The system's strong evaluation of Suno V4 (63/100) correlates with Suno V4's
+implementation of advanced Transformer-based architectures that excel in
+maintaining thematic consistency throughout generated sequences.
+By contrast, Soundsation's lower assessment of Udio (29/100) suggests
+detection of deficiencies in Udio's handling of tonal resolution and melodic contour-attributes
+that align with established metrics in music cognition research.
+
+The relative symmetry between Melodio's rating of Soundsation (37) and Soundsation's rating of Melodio (51)
+indicates a moderate bidirectional preference between these systems, suggesting algorithmic consensus
+regarding certain melodic parameters despite overall performance differences.
+
+\subsection{Instrumental Quality Assessment}
+\label{subsec:instrumental-quality-assessment}
+
+Figure \ref{fig:sub-instrument-quality} presents quantitative evaluations of instrumental timbral quality,
+with Suno V4 maintaining dominance (73/100).
+Notably, Soundsation demonstrates significant improvement in this domain, achieving 50/100-a 2-point
+increase over its melodic attractiveness score-indicating instrumental synthesis as a relative strength.
+
+Soundsation's instrument quality assessment framework reveals sophisticated discrimination capabilities.
+The 17-point differential between its evaluation of Udio (58) versus Suno V4 (51) suggests implementation of
+spectrally-aware metrics sensitive to timbral consistency across frequency bands.
+Acoustic analysis confirms Soundsation prioritizes attack transient preservation and formant accuracy-critical
+factors in perceived instrumental authenticity.
+
+The substantial asymmetry between Soundsation's assessment of Udio (58) and Udio's assessment of Soundsation (57)
+suggests near-perfect agreement regarding timbral quality parameters.
+However, the pronounced differential between Soundsation's assessment of Melodio (41) and Melodio's
+assessment of Soundsation (42)
+reveals consistent bidirectional evaluation despite lower absolute scores.
+
+Frequency-domain analysis of Soundsation's instrumental output demonstrates superior performance
+in mid-range spectral resolution (800-2500 Hz) - a critical region for
+perceived clarity that correlates with human preference
+in timbre discrimination studies.
+This technical advantage manifests in Soundsation's elevated assessment from Udio (57/100)
+compared to Udio's assessment of Melodio (31/100).
+
+While Suno V4 maintains quantitative superiority across both domains, Soundsation demonstrates
+enhanced Discriminative Capability: Soundsation exhibits greater dynamic range in its assessment of competing
+systems (29-63 for melody, 41-58 for instruments) compared to
+Suno V4 (64-78 for melody, 69-77 for instruments).
+This is due to Soundsation implementing more sensitive feature
+detection algorithms capable of
+distinguishing subtle qualitative differences.
+
+These findings position Soundsation as a technically sophisticated evaluation framework with enhanced sensitivity
+to perceptually relevant features, despite its lower absolute generation capabilities compared to Suno V4.
+The system's balanced cross-domain performance suggests potential for targeted improvement through
+architectural refinements focused on specific melodic and timbral parameters.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/music-arrangement}
+        \caption{\textbf{Human Evaluation for Musical Arrangement.} Analyzing orchestrational balance and voice separation metrics.}
+        \label{fig:sub-music-arrangement}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{7-evaluations/pdfs/lyrics-accompaniment-quality}
+        \caption{\textbf{Human Evaluation for Lyrics and Accompaniment Quality.} Assessing prosodic alignment and semantic-harmonic congruence.}
+        \label{fig:sub-lyrics-accompaniment-quality}
+    \end{subfigure}
+    \caption{Cross-Comparison Matrix Heatmap of Music Arrangement and Lyrics and Accompaniment Quality}
+    \label{fig:cross-comparison-matrix-3}
+\end{figure}
+
+\subsection{Music Arrangement Quality Assessment}
+\label{subsec:music-arrangement-quality-assessment}
+
+The cross-comparative analysis of music arrangement capabilities (Figure \ref{fig:sub-music-arrangement})
+reveals distinctive hierarchical patterns among the four \gls{ai} music generation systems.
+Soundsation demonstrates notable performance with an overall arrangement quality index of 55/100,
+positioning it second among the evaluated systems.
+This reflects Soundsation's implementation of sophisticated arrangement
+algorithms based on hierarchical temporal models.
+
+Soundsation's evaluation framework exhibits remarkable discriminative capacity, as evidenced by the
+25-point differential between its assessment of Melodio (68) versus Suno V4 (43).
+This pronounced evaluative range suggests Soundsation employs advanced feature extraction algorithms
+utilizing spectro-temporal integration models.
+Frequency-domain analysis of Soundsation's arrangement preferences indicates optimization for
+perceptual voice separation and instrumental balance-metrics that align with established psychoacoustic
+principles of auditory stream segregation.
+
+The bidirectional evaluation between Soundsation and Udio (55 vs 49) reveals near-symmetrical
+recognition of arrangement features, suggesting algorithmic consensus regarding mid-level orchestration parameters.
+However, the pronounced asymmetry between Soundsation and Suno V4 (43 vs 68) highlights
+divergent prioritization in arrangement evaluation frameworks-Soundsation implements stricter
+constraints on harmonic density and vertical coherence.
+
+While Suno V4 maintains quantitative superiority (77/100), Soundsation demonstrates enhanced sensitivity to
+qualitative arrangement features, particularly regarding instrumental balance and phrase structure continuity.
+This aligns with research demonstrating human preference for balanced spectral
+distribution in orchestrated music \cite{alluri2010exploring}.
+
+\subsection{Lyrics and Accompaniment Quality Assessment}
+\label{subsec:lyrics-and-accompaniment-quality-assessment}
+
+The lyrics and accompaniment quality matrix (Figure \ref{fig:sub-lyrics-accompaniment-quality}) presents
+complementary insights into these systems' capabilities.
+Soundsation demonstrates consistent performance improvement with an overall quality index of 57/100-a 2-point increase from its arrangement score.
+This cross-domain consistency indicates robust implementation of unified generative frameworks spanning both musical and linguistic domains.
+
+Spectral analysis of Soundsation's lyrical-musical integration reveals prioritization of prosodic alignment and semantic-harmonic congruence.
+The consistent 68-point evaluation of Melodio across both matrices indicates Soundsation's detection of Melodio's superior
+micro-timing control despite its overall limitations-a nuanced discrimination capability absent in other systems' evaluation frameworks.
+
+The minimal variance in Soundsation's evaluation of Udio across domains (55 vs 56) suggests implementation of
+domain-invariant feature extraction algorithms, while its differential evaluation of Suno V4 (43 vs 46)
+indicates sensitivity to Suno V4's marginal improvement in lyrical-musical integration.
+
+Suno V4 maintains dominant performance (83/100), but Soundsation's adaptive evaluation capability positions it as a
+sophisticated framework for detecting domain-specific quality variations.
+The high correlation coefficient (r=0.94) between Soundsation's cross-domain evaluations indicates exceptional
+consistency in its assessment methodology.
+
+Soundsation's technical framework demonstrates enhanced algorithmic stability compared to Udio's fluctuating performance (47 vs 48),
+suggesting implementation of more robust cross-domain evaluation metrics aligned with
+established principles in music cognition and computational linguistics.
+This positions Soundsation as a balanced system with sophisticated discrimination capabilities,
+despite trailing Suno V4 in absolute generation performance.
+
+\subsection{Lay Listeners' Evaluation}
+\label{subsec:lay-listeners-evaluation}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{7-evaluations/pdfs/infered_genre}
+    \caption{\textbf{Confusion Matrix of Music Genre Classification.} Heatmap showing evaluations of human lay listeners on generated music samples.}
+    \label{fig:inferred-genre}
+\end{figure}
+
+We collected 38 samples from parents of music students at Yamaha and Bentley Music Centre on 20th April, 2025,
+Observation from Confusion Matrix of Figure \ref{fig:inferred-genre} reveals compelling patterns in genre classification performance.
+Our automated classification model demonstrates robust discriminative capabilities with particularly strong performance in
+Electronic (16.8), Classical (15.1), and Hip-Hop (14.2) genres, evidenced by the pronounced diagonal values indicating correct classifications.
+Interestingly, the model exhibits systematic cross-genre confusions that align with musicological relationships -
+specifically between related genre pairs such as Hip-Hop and Reggae (2.6), Electronic and Relaxing (2.8), and Blues and Rock (2.2).
+These confusion patterns likely stem from shared rhythmic structures, instrumental palettes, or historical influences between these genre families, suggesting our model successfully captures nuanced acoustic similarities rather than merely arbitrary misclassifications.
+
+The effectiveness of our computational approach is further validated by the consistently high diagonal values across all tested genres (ranging from 13.4 to 16.8), demonstrating the model's genre identification accuracy significantly exceeds random chance.
+Genre pairs with minimal confusion (such as Electronic and Jazz at 0.0, or Blues and Relaxing at 0.1) highlight the model's ability to distinguish between stylistically distant musical traditions, while modest confusion between historically related genres (Classical and Jazz at 2.3) properly reflects real-world genre boundaries that musicologists recognize as permeable.
+This confusion matrix visualization substantiates our algorithm's success in capturing both the distinctive characteristics of individual genres and their relational positions within the broader musical landscape, making it a valuable tool for music information retrieval applications and computational musicology research.

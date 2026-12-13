@@ -1,0 +1,48 @@
+\section{Long-Form Music Generation}
+\label{sec:longform-music-generation}
+
+Generating coherent, high-quality music over extended durations represents one of the most significant challenges in current music generation research. While substantial progress has been made in generating short musical segments, extending these capabilities to full-length compositions introduces several complex challenges that existing models struggle to address effectively.
+
+\subsection{Temporal Coherence and Structure}
+Music exhibits hierarchical structural organization across multiple time scales, from beat-level rhythmic patterns to measure-level phrases to section-level formal structures. Capturing these dependencies presents substantial modeling challenges for generative systems.
+
+Transformer-based approaches \cite{huang2018music, dhariwal2020jukebox, agostinelli2023musiclm} have demonstrated significant capabilities in modeling medium-range dependencies through self-attention mechanisms:
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\end{equation}
+
+However, even with relative positional encodings \cite{huang2018music} or rotary position embeddings \cite{su2022roformer}, these models struggle to maintain coherence beyond certain context lengths. This limitation is particularly pronounced in music generation, where maintaining consistent thematic, harmonic, and rhythmic material across minutes of generation is essential for perceptual quality.
+
+Memory-based approaches \cite{hawthorne2022confident} have attempted to address these limitations by introducing explicit storage and retrieval mechanisms to maintain long-range coherence:
+\begin{equation}
+h_t = f(x_t, h_{t-1}, M_t)
+\end{equation}
+
+where $M_t$ represents a memory store at time $t$. While these approaches improve long-range coherence, they often introduce additional complexity and computational overhead.
+
+% \subsection{Computational Efficiency}
+% The computational requirements of music generation scale significantly with the duration of generated content, presenting challenges for both training and inference. For autoregressive models, inference time scales linearly with sequence length, leading to prohibitively long generation times for full compositions. Jukebox \cite{dhariwal2020jukebox} reportedly requires 9 hours of GPU computation to generate 1 minute of music, severely limiting its practical applicability.
+
+% Non-autoregressive approaches like diffusion models \cite{huang2023noise2music, schneider2024mousai} offer potential efficiency advantages through parallelizable generation. However, existing implementations often employ computationally intensive architectures, limiting their practical advantages. Additionally, maintaining coherence across longer durations remains challenging, often necessitating more complex hierarchical or cascade architectures that introduce their own computational overhead.
+
+\subsection{Audio Quality and Fidelity}
+Maintaining high audio quality over extended durations presents additional challenges beyond structural coherence. For waveform-based generation, maintaining consistent timbral characteristics and audio fidelity across minutes of generation is particularly challenging. Spectral artifacts, inconsistent frequency content, and unwanted noise can accumulate over longer generations, degrading perceived quality.
+
+Vector quantization approaches \cite{defossez2023high, zeghidour2021soundstream} offer improved efficiency but introduce potential quality limitations due to the inherent information loss in quantization. This trade-off between compression and quality becomes increasingly apparent in longer-form generation, where maintaining high fidelity is crucial for listener engagement.
+
+\subsection{Conditioning and Control}
+Effective conditioning and control mechanisms are essential for practical music generation systems, allowing users to guide generation according to specific requirements. However, maintaining consistent adherence to conditioning information over extended durations introduces additional challenges.
+
+Text-based conditioning through cross-attention mechanisms \cite{liu2022audioldm, huang2023noise2music} has demonstrated promising results for short-form generation:
+\begin{equation}
+\text{CrossAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\end{equation}
+
+where $Q$ derives from the audio features and $K, V$ derive from text embeddings. However, maintaining consistent alignment between textual descriptions and generated audio becomes increasingly challenging as duration increases, particularly for detailed or multi-faceted descriptions.
+
+\gls{cfg} \cite{ho2022classifier} enhances conditioning fidelity through interpolation between conditional and unconditional predictions:
+\begin{equation}
+\hat{\epsilon}_\theta(x_t, t, c) = \epsilon_\theta(x_t, t, \emptyset) + w \cdot (\epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \emptyset))
+\end{equation}
+
+where $w$ is a guidance weight. While effective for enhancing conditioning adherence, this approach introduces a trade-off between fidelity to conditioning information and sample diversity, a balance that becomes increasingly difficult to maintain over extended generations.

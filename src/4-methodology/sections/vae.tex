@@ -1,0 +1,87 @@
+\section{Variational Autoencoder}
+\label{sec:vae}
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\textwidth}{!}{
+    \includegraphics{4-methodology/pdfs/vae}
+  }
+  \caption{Soundsation's \gls{vae} Neural Network Architecture}
+  \label{fig:vae-nn}
+\end{figure}
+
+The first component of our pipeline addresses a fundamental challenge in music generation: the computational 
+complexity of modeling high-resolution audio over extended durations. 
+To overcome this barrier, we design the \gls{vae} in Figure \ref{fig:vae-nn} that learns a latent space perceptually
+equivalent to the audio space while offering significantly reduced computational demands.
+
+\subsection{Model Backbone}
+\label{subsec:model-backbone}
+
+The backbone of the autoencoder utilizes a fully-convolutional architecture that allows for the compression
+and reconstruction of full songs with arbitrary length.
+The encoder and decoder structures are adapted from Stable Audio 2 \cite{evans2024longform},
+providing a robust foundation for our audio representation learning.
+
+Given a raw stereo waveform $y \in \mathbb{R}^{T \times 2}$, the encoder $E$ transforms it into a latent representation $z = E(y)$,
+while the decoder $D$ reconstructs the song from this latent, giving $\hat{y} = D(z) = D(E(y))$, where $z \in \mathbb{R}^{L \times c}$.
+This process involves downsampling the audio by a factor $f = T/L = 2048$, resulting in 64-dimensional latent representations at a 21.5 Hz frame rate (from 44.1 kHz audio).
+This significant temporal compression reduces the sequence length by three orders of magnitude while preserving essential acoustic information.
+
+\subsection{Training Objectives}
+\label{subsec:training-objectives}
+
+The \gls{vae} is optimized through a carefully designed composite loss function that integrates spectral
+reconstruction and adversarial training components.
+The primary training objective combines a multi-resolution \gls{stft} loss \cite{steinmetz2020auraloss}
+with perceptual weighting, specifically engineered for stereo signal processing.
+To address potential ambiguities in spatial localization, we compute this loss in both mid-side (M/S)
+decomposition and individual left/right channel domains, with the latter
+contribution scaled by 0.5 relative to the M/S term.
+
+This reconstruction objective is complemented by an adversarial training scheme using a convolution-based discriminator \cite{defossez2023high}.
+While maintaining hyperparameters with Stable Audio \cite{evans2024fasttimingconditioned}, the discriminator features substantially expanded
+channel dimensions, resulting in approximately quadrupled parameter count compared to the original implementation.
+This enhancement aims to improve the model's capacity for capturing high-frequency audio details through more discriminative feature learning.
+
+The spectral reconstruction loss can be formulated as:
+
+\begin{equation}
+  \mathcal{L}_{spec} = \sum_{r \in R} \alpha_r \cdot \left( \| |\gls{stft}_r(y)| - |\gls{stft}_r(\hat{y})| \|_1 + \beta \cdot \| \log|\gls{stft}_r(y)| - \log|\gls{stft}_r(\hat{y})| \|_1 \right)
+\end{equation}
+
+where $R$ is the set of \gls{stft} resolutions, $\alpha_r$ is the weight for each resolution, $\beta$ is the
+weight for the log-magnitude term, and $\gls{stft}_r$ is the short-time Fourier transform at resolution $r$.
+
+\subsection{Lossy-to-Lossless Reconstruction}
+\label{subsec:lossy-to-lossless-reconstruction}
+
+A significant innovation in our training methodology addresses the reality that \gls{mp3} compression
+introduces artifacts that can degrade audio quality.
+To enhance the model's robustness, we employ a specialized training approach where
+the \gls{vae} learns to reconstruct lossless audio from lossy-compressed inputs.
+
+During training, the \gls{vae} processes inputs with varying degrees of \gls{mp3} compression
+(using randomized \gls{vbr} quality settings) while being trained to
+reconstruct the original lossless signal.
+This approach enables the model to effectively function as both a compression
+and enhancement mechanism, improving its ability to handle real-world audio data that may have undergone various compression processes.
+
+\subsection{Latent Processing for Generation}
+\label{subsec:latent-processing-for-generation}
+
+For effective diffusion training and generation, we implement a strategic approach to latent processing,
+as depicted in Figure~\ref{fig:framework-pipeline}.
+We randomly sample a starting frame index $I_{start}$ and truncate the latent
+representation $z$ from $I_{start}$ to a feature length of $L_{max}$
+to ensure batch consistency during training.
+
+Two distinct training phases are employed: initial base model training with $L_{max} = 2048$ (approximately 95 seconds),
+followed by fine-tuning to $L_{max} = 6144$ (approximately 4m45s).
+This progressive approach allows the model to first learn fundamental patterns at a manageable
+sequence length before extending to longer-form generation.
+
+Additionally, another small segment of the latent space is randomly selected and utilized as a style prompt to
+provide stylistic conditioning information.
+This technique allows the model to learn the relationship between stylistic elements and
+their manifestation in the latent representation.

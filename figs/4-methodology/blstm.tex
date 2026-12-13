@@ -1,0 +1,112 @@
+\documentclass[border=80pt, multi, tikz]{standalone}
+\usepackage{import}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning,calc,backgrounds,fit,decorations.text,decorations.markings}
+
+% Define colors as in original code
+\def\CellColor{rgb:yellow,5;red,2.5;white,5}
+\def\InputColor{rgb:blue,6;green,0.7;black,0.4}
+\def\OutputColor{rgb:white,5;green,2.5;black,1}
+\def\ForwardColor{rgb:orange,8;red,2;black,0.4}
+\def\BackwardColor{rgb:blue,8;cyan,2;black,0.4}
+
+\newcommand{\fwdarrow}{\tikz \draw[-Stealth, line width=0.8mm, draw=\ForwardColor] (-0.3,0) -- ++(0.3,0);}
+\newcommand{\bwdarrow}{\tikz \draw[-Stealth, line width=0.8mm, draw=\BackwardColor] (-0.3,0) -- ++(0.3,0);}
+
+\begin{document}
+\begin{tikzpicture}
+
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+\tikzstyle{fwdconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\ForwardColor,opacity=0.8]
+\tikzstyle{bwdconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\BackwardColor,opacity=0.8]
+
+% Define positions for a 3-timestep BLSTM
+\def\timestepspacing{9} % Horizontal spacing between timesteps
+\def\layerspacing{7}    % Vertical spacing between layers
+
+% Output Layer (Top)
+\pic[shift={(0,4*\layerspacing,0)}] at (0,0,0) {Ball={name=y1,caption=,
+    xlabel=$y_{t-1}$,fill=\OutputColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (y1-east) {Ball={name=y2,caption=,
+    xlabel=$y_{t}$,fill=\OutputColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (y2-east) {Ball={name=y3,caption=,
+    xlabel=$y_{t+1}$,fill=\OutputColor,
+    radius=1.8,logo=}};
+
+% Backward LSTM Layer (Upper middle)
+\pic[shift={(0,-\layerspacing,0)}] at (y1-south) {Ball={name=hb1,caption=,
+    xlabel=$\overleftarrow{h}_{t-1}$,fill=\BackwardColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (hb1-east) {Ball={name=hb2,caption=,
+    xlabel=$\overleftarrow{h}_{t}$,fill=\BackwardColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (hb2-east) {Ball={name=hb3,caption=,
+    xlabel=$\overleftarrow{h}_{t+1}$,fill=\BackwardColor,
+    radius=1.8,logo=}};
+
+% Forward LSTM Layer (Lower middle)
+\pic[shift={(0,-2*\layerspacing,0)}] at (y1-south) {Ball={name=hf1,caption=,
+    xlabel=$\vec{h}_{t-1}$,fill=\ForwardColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (hf1-east) {Ball={name=hf2,caption=,
+    xlabel=$\vec{h}_{t}$,fill=\ForwardColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (hf2-east) {Ball={name=hf3,caption=,
+    xlabel=$\vec{h}_{t+1}$,fill=\ForwardColor,
+    radius=1.8,logo=}};
+
+% Input Layer (Bottom)
+\pic[shift={(0,-3*\layerspacing,0)}] at (y1-south) {Ball={name=x1,caption=,
+    xlabel=$x_{t-1}$,fill=\InputColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (x1-east) {Ball={name=x2,caption=,
+    xlabel=$x_{t}$,fill=\InputColor,
+    radius=1.8,logo=}};
+\pic[shift={(\timestepspacing,0,0)}] at (x2-east) {Ball={name=x3,caption=,
+    xlabel=$x_{t+1}$,fill=\InputColor,
+    radius=1.8,logo=}};
+
+% BLSTM Layer box and labels
+\node[draw=black, thick, rounded corners=5pt, minimum width=30cm, minimum height=15cm,
+      fit=(hf1) (hf3) (hb1) (hb3), inner sep=20pt] (blstm_box) {};
+\node[left=0.2cm] at (blstm_box.west) {BLSTM $\left\{\begin{matrix} \\ \\ \end{matrix}\right.$};
+\node[align=left, anchor=east] at ($(blstm_box.west) + (-0.8,\layerspacing/2)$) {Backward\\LSTM};
+\node[align=left, anchor=east] at ($(blstm_box.west) + (-0.8,-\layerspacing/2)$) {Forward\\LSTM};
+
+% Connect Input to Forward and Backward LSTM
+\foreach \i in {1,2,3} {
+    \draw [connection] (x\i-north) -- node {\midarrow} (hf\i-south);
+    \draw [connection] (x\i-north) to[out=90,in=-90] node {\midarrow} (hb\i-south);
+}
+
+% Connect Forward LSTM units (left to right)
+\draw [fwdconnection] (hf1-east) -- node {\fwdarrow} (hf2-west);
+\draw [fwdconnection] (hf2-east) -- node {\fwdarrow} (hf3-west);
+
+% Connect Backward LSTM units (right to left)
+\draw [bwdconnection] (hb3-west) -- node {\bwdarrow} (hb2-east);
+\draw [bwdconnection] (hb2-west) -- node {\bwdarrow} (hb1-east);
+
+% Connect to Output
+\foreach \i in {1,2,3} {
+    \draw [connection] (hf\i-north) to[out=90,in=-90] node {\midarrow} (y\i-south);
+    \draw [connection] (hb\i-north) -- node {\midarrow} (y\i-south);
+}
+
+% Add dots to indicate sequence continuation
+\node[scale=2] at ($(x1-west) + (-2.5,0)$) {$\cdots$};
+\node[scale=2] at ($(x3-east) + (2.5,0)$) {$\cdots$};
+\node[scale=2] at ($(y1-west) + (-2.5,0)$) {$\cdots$};
+\node[scale=2] at ($(y3-east) + (2.5,0)$) {$\cdots$};
+
+% Input, Output, and Layer labels
+\node[left=0.8cm] at (x1-west) {Input};
+\node[left=0.8cm] at (y1-west) {Output};
+\node[left=2.5cm] at ($(blstm_box.west) + (0,0)$) {BLSTM Layer};
+
+\end{tikzpicture}
+\end{document}

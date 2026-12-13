@@ -1,0 +1,54 @@
+\section{Structural and Rhythmic Modeling}
+\label{ch:structural-and-rhythmic-modeling-in-music-generation}
+
+The temporal organization of music across multiple hierarchical levels-from beat-level rhythmic patterns to phrase-level motifs to section-level structural organization-presents unique challenges for generative models. Previous approaches have addressed these challenges through various specialized techniques.
+
+\subsection{Explicit Structural Conditioning}
+Several approaches incorporate explicit structural information to enhance generation coherence. StructureNet \cite{wang2020learning} employs a hierarchical \gls{vae} that jointly models bar-level features and global song structure:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{recon}} + \beta \cdot D_{\text{KL}}(q_\phi(z \mid x) \parallel p(z)) + \lambda \cdot \mathcal{L}_{\text{struct}}
+\end{equation}
+where $\mathcal{L}_{\text{struct}}$ is a structure-aware loss term that encourages adherence to provided structural annotations. This approach successfully generates harmonically consistent compositions with clear sectional boundaries but requires explicit structural labels during training.
+
+PopMAG \cite{ren2020popmag} introduces a hierarchical framework specifically for pop music arrangement generation, using a structure-condition mechanism to ensure coherent progressions between sections:
+\begin{equation}
+p(a_{1:T} \mid s_{1:T}) = \prod_{t=1}^T p(a_t \mid a_{<t}, s_{\leq t})
+\end{equation}
+where $a_t$ represents the arrangement at time step $t$, and $s_t$ represents the structural position (e.g., verse, chorus). This explicit conditioning enables generated arrangements to follow conventional pop music structures but requires detailed structural annotations during training and inference.
+
+\subsection{Rhythm-aware Generation Mechanisms}
+Rhythm presents a particular challenge for music generation models, requiring precise timing coordination across multiple voices or instruments. Several approaches have introduced specialized mechanisms to address this challenge.
+
+GrooVAE \cite{gillick2019learning} employs a conditional \gls{vae} specifically designed for rhythmic pattern generation:
+\begin{equation}
+\mathcal{L} = \mathbb{E}_{z \sim q_\phi(z \mid x, c)}[\log p_\theta(x \mid z, c)] - \beta \cdot D_{\text{KL}}(q_\phi(z \mid x, c) \parallel p(z \mid c))
+\end{equation}
+where $c$ represents rhythmic conditioning information such as time signature or tempo. This approach successfully generates coherent rhythmic patterns but operates at a relatively small scale, modeling individual measures rather than complete compositions.
+
+BebopNet \cite{hakimi2020bebopnet} incorporates an explicit rhythmic encoder-decoder architecture for jazz improvisation:
+\begin{equation}
+p(m, r \mid c) = p(r \mid c) \cdot p(m \mid r, c)
+\end{equation}
+where $m$ represents melodic content, $r$ represents rhythmic content, and $c$ represents harmonic context. By decomposing generation into separate rhythmic and melodic components, BebopNet achieves improved rhythmic coherence but struggles with longer-form structural consistency.
+
+RhythmNet \cite{zhang2020rhythmnet} employs a hierarchical attention mechanism specifically designed to capture multiple levels of rhythmic organization:
+\begin{equation}
+\alpha_t = \text{softmax}(f_{\text{beat}}(h_t) + f_{\text{measure}}(h_t) + f_{\text{phrase}}(h_t))
+\end{equation}
+where $f_{\text{beat}}$, $f_{\text{measure}}$, and $f_{\text{phrase}}$ are functions modeling attention at different hierarchical levels. This multi-level attention mechanism improves rhythmic coherence across different temporal scales but has primarily been applied to percussion generation rather than full compositions.
+
+\subsection{Existing Limitations}
+
+Despite these specialized techniques, existing approaches still face significant limitations in modeling musical structure and rhythm:
+
+\begin{enumerate}
+    \item \textbf{Lack of Cross-Modal Alignment}: Most approaches struggle to maintain alignment between textual descriptions and generated music, particularly in terms of rhythmic characteristics and structural organization.
+    \item \textbf{Limited Temporal Scope}: Many models generate music in short segments (typically 5-30 seconds), failing to capture the full structural arc of complete compositions that may span several minutes.
+    \item \textbf{Inefficient Architectures}: Current approaches often employ complex multi-stage cascading architectures that complicate design and implementation, limiting scalability for longer audio synthesis where maintaining consistency is challenging.
+    \item \textbf{Computational Inefficiency}: \gls{lm}-based approaches \cite{hong2024melodist,li2024accompanied,yang2024songeditor,agostinelli2023musiclm} typically struggle with slow inference speeds due to their autoregressive nature, hindering real-time applications and user interactivity.
+    \item \textbf{Inadequate Rhythmic Modeling}: Most approaches fail to adequately capture the intricate rhythmic patterns and timing relationships that are fundamental to music perception, resulting in generations that lack rhythmic coherence and groove.
+\end{enumerate}
+
+These limitations highlight the need for a unified approach that can efficiently generate high-quality, 
+structurally coherent music with accurate rhythmic characteristics, motivating the development of models like 
+Soundsation that specifically address these challenges.

@@ -1,0 +1,170 @@
+\documentclass[border=15pt, multi, tikz]{standalone}
+\usepackage{import}
+\usepackage{tikz}
+\usetikzlibrary{positioning, 3d, shapes.geometric, calc, arrows.meta}
+
+% Define colors for different components
+\definecolor{EmbedColor}{rgb}{0.95,0.6,0.1}
+\definecolor{LSTMColor}{rgb}{0.3,0.7,0.9}
+\definecolor{LSTMCellColor}{rgb}{0.2,0.6,0.8}
+\definecolor{DropoutColor}{rgb}{0.7,0.5,0.9}
+\definecolor{PoolColor}{rgb}{0.9,0.3,0.3}
+\definecolor{LinearColor}{rgb}{0.4,0.9,0.4}
+\definecolor{ConnectionColor}{rgb}{0.5,0.5,0.5}
+
+% Custom styles
+\tikzset{
+  connection/.style={ultra thick, every node/.style={sloped,allow upside down}, draw=ConnectionColor, opacity=0.7},
+  box/.style={draw, ultra thick, opacity=0.8},
+  arrow/.style={-{Stealth[length=3mm,width=2mm]}, thick},
+  dashed arrow/.style={dashed, ->, >=stealth, thick},
+  lblue/.style={fill=LSTMColor},
+  lembed/.style={fill=EmbedColor},
+  ldropout/.style={fill=DropoutColor},
+  lpool/.style={fill=PoolColor},
+  llinear/.style={fill=LinearColor},
+}
+
+% Define a custom macro for creating 3D blocks
+\newcommand{\threeDBlock}[8]{
+  % Parameters: x, y, z, width, height, depth, style, label
+  \begin{scope}[shift={(#1,#2,#3)}]
+    % Main face
+    \draw[box, #7] (0,0,0) rectangle (#4,#5,0) node[midway] {#8};
+
+    % Top face
+    \draw[box, #7, opacity=0.6] (0,#5,0) -- (0,#5,#6) -- (#4,#5,#6) -- (#4,#5,0) -- cycle;
+
+    % Right face
+    \draw[box, #7, opacity=0.6] (#4,0,0) -- (#4,0,#6) -- (#4,#5,#6) -- (#4,#5,0) -- cycle;
+
+    % Add light shading on other faces
+    \fill[#7, opacity=0.4] (0,0,0) -- (0,0,#6) -- (0,#5,#6) -- (0,#5,0) -- cycle;
+    \fill[#7, opacity=0.3] (0,0,0) -- (0,0,#6) -- (#4,0,#6) -- (#4,0,0) -- cycle;
+    \fill[#7, opacity=0.2] (0,0,#6) -- (#4,0,#6) -- (#4,#5,#6) -- (0,#5,#6) -- cycle;
+  \end{scope}
+}
+
+% Define a macro for a 3D LSTM cell with gates
+\newcommand{\LSTMCell}[4]{
+  % Parameters: x, y, z, label
+  \begin{scope}[shift={(#1,#2,#3)}]
+    % Main cell box
+    \threeDBlock{0}{0}{0}{6}{4.5}{3}{lblue}{#4}
+
+    % Gates represented as inner components
+    \draw[box, fill=white, opacity=0.8] (0.8,0.7,0) rectangle (2.0,1.7,0) node[midway, scale=0.7] {Forget};
+    \draw[box, fill=white, opacity=0.8] (2.6,0.7,0) rectangle (3.8,1.7,0) node[midway, scale=0.7] {Input};
+    \draw[box, fill=white, opacity=0.8] (4.4,0.7,0) rectangle (5.6,1.7,0) node[midway, scale=0.7] {Output};
+
+    % Cell state line
+    \draw[ultra thick, color=red, opacity=0.8] (0,2.5,1) -- (6,2.5,1);
+    \draw[thick, ->] (3,1.7,0) -- (3,2.3,0.8);
+
+    % Hidden state output
+    \draw[thick, ->] (5.0,1.7,0) -- (5.0,3.2,0);
+
+    % Small tanh symbols
+    \draw[fill=yellow!30, draw=black] (3,3.2,1) circle (0.3) node[scale=0.6] {tanh};
+    \draw[fill=yellow!30, draw=black] (5.0,2.8,1) circle (0.3) node[scale=0.6] {tanh};
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x={(0.866cm, -0.5cm)},
+  y={(0.866cm, 0.5cm)},
+  z={(0cm, 1cm)},
+  scale=0.9,
+  every node/.style={transform shape}
+]
+
+% Input shape indicator
+\node at (-1, 4, 0) {Input [seq\_len, batch]};
+\node[draw, minimum width=2cm, minimum height=0.8cm] (input) at (0, 2, 0) {$x$};
+
+% Embedding layer
+\threeDBlock{2}{0}{0}{3}{4}{2}{lembed}{Embedding Layer\\$V \times D$}
+\draw[arrow] (input.east) -- (2,2,0);
+
+% First Dropout (Embedding)
+\threeDBlock{6}{0.5}{0}{2}{3}{1.5}{ldropout}{Dropout\\Embed}
+\draw[arrow] (5,2,0) -- (6,2,0);
+
+% LSTM stack
+\coordinate (lstm_start) at (9, 0, 0);
+
+% Create multiple LSTM cells for layers
+\foreach \i in {0,...,1} {
+  \LSTMCell{9}{{\i*6}}{0}{LSTM Layer \i}
+
+  % Connect cells if not the first one
+  \ifnum \i>0
+    \draw[arrow] (12,{\i*6-2.5},0) -- (12,{\i*6-0.5},0);
+  \fi
+}
+
+% Connect embedding to first LSTM cell
+\draw[arrow] (8,2,0) -- (9,3,0);
+
+% Transpose and Max Pooling operations
+\threeDBlock{16}{3}{0}{3.5}{3}{2}{lpool}{MaxPool1d}
+\draw[arrow] (15,4,1.5) -- (16,4.5,1);
+
+% Tanh activation
+\draw[fill=yellow!30, draw=black] (20,4.5,1) circle (0.5) node {tanh};
+\draw[arrow] (19.5,4.5,1) -- (19.5,4.5,1);
+
+% Linear layer
+\threeDBlock{22}{3}{0}{3}{4}{1.5}{llinear}{Linear\\hidden\_dim $\times$ C}
+\draw[arrow] (20.5,4.5,1) -- (22,5,0.75);
+
+% Output
+\node[draw, minimum width=2cm, minimum height=0.8cm] (output) at (27, 5, 0) {Output};
+\draw[arrow] (25,5,0.75) -- (output.west);
+
+% Add annotations
+\node[align=left, text width=5cm] at (4, 8, 0) {
+  \textbf{Embedding:}\\
+  - Vocab size: V\\
+  - Embedding dim: D\\
+  - Pretrained option
+};
+
+\node[align=left, text width=5cm] at (14, 10, 0) {
+  \textbf{LSTM:}\\
+  - Input size: D\\
+  - Hidden dim: hidden\_dim\\
+  - Num layers: num\_layers\\
+  - Dropout between layers
+};
+
+\node[align=left, text width=5cm] at (21, 9, 0) {
+  \textbf{Classifier:}\\
+  - Max pooling over time\\
+  - Tanh activation\\
+  - Linear projection to classes
+};
+
+% Connection Labels
+\node at (10, -1, 0) {\small Sequence processing flow};
+\node at (15, -2, 2) {\small Data dimensionality transformation};
+
+% Add a legend
+\node[draw, fill=EmbedColor, minimum width=0.5cm, minimum height=0.5cm] at (0, -2, 0) {};
+\node[align=left] at (2, -2, 0) {Embedding};
+
+\node[draw, fill=LSTMColor, minimum width=0.5cm, minimum height=0.5cm] at (0, -3, 0) {};
+\node[align=left] at (2, -3, 0) {LSTM};
+
+\node[draw, fill=DropoutColor, minimum width=0.5cm, minimum height=0.5cm] at (0, -4, 0) {};
+\node[align=left] at (2, -4, 0) {Dropout};
+
+\node[draw, fill=PoolColor, minimum width=0.5cm, minimum height=0.5cm] at (10, -2, 0) {};
+\node[align=left] at (12, -2, 0) {Max Pooling};
+
+\node[draw, fill=LinearColor, minimum width=0.5cm, minimum height=0.5cm] at (10, -3, 0) {};
+\node[align=left] at (12, -3, 0) {Linear Layer};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,348 @@
+\section{Neural Representation Learning in Music}
+\label{sec:neural-representation-learning-in-music}
+
+\subsection{Early Neural Approaches and Foundational Models}
+\label{subsec:early-neural-approaches-and-foundational-models}
+
+The application of \glspl{ann} to music composition emerged in the late 1980s,
+transitioning the field from purely symbolic methods toward connectionist approaches with greater
+capacity for pattern recognition and generalization.
+Todd's \cite{Todd1989} seminal work introduced a three-layered \gls{rnn} architecture for monophonic melody generation,
+implementing a temporal sequence modeling approach that would influence subsequent research for decades.
+Todd's model operated over absolute pitch representations, with output units corresponding directly to pitch classes:
+
+\begin{align}
+    h_t &= \sigma(W_{xh}x_t + W_{hh}h_{t-1} + b_h) \\
+    y_t &= \sigma(W_{hy}h_t + b_y)
+\end{align}
+
+where $h_t$ represents the hidden state at time $t$, $x_t$ is the input, $y_t$ is the output,
+$W$ matrices contain connection weights, $b$ vectors represent biases, and $\sigma$ is the activation function.
+
+Duff \cite{duff1989bach5thcellosuite} extended Todd's approach by shifting to relative pitch encoding,
+facilitating more effective modeling of tonal relationships and enhancing the network's capacity
+to generate stylistically coherent Bach-like compositions.
+This representation shift from absolute to relative pitch encoding fundamentally altered the learning objective from
+predicting specific pitches to modeling intervallic relationships,
+aligning more closely with music-theoretical understanding of melodic structure.
+
+Mozer's CONCERT system \cite{todd2003musicandconnectionism} represented a significant advancement through its
+incorporation of both local and global pattern recognition capabilities,
+coupled with a psychologically-informed multidimensional pitch representation space.
+This representation mapped pitch relationships according to perceptual similarity metrics:
+
+\begin{align}
+    p = (p_{\text{chroma}}, p_{\text{height}})
+\end{align}
+
+where $p_{\text{chroma}} \in [0,1]^{12}$ encodes pitch class and $p_{\text{height}} \in \mathbb{R}$ represents octave information.
+This decomposition reflected psychoacoustic findings regarding pitch perception, enabling the network to generalize more effectively
+across octaves while maintaining sensitivity to chroma-dependent harmonic functions.
+
+\begin{table}[t]
+    \centering
+    \caption{Evolution of Neural Network Architectures for Music Composition}
+    \label{tab:neural-architectures}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Architecture} & \textbf{Temporal Processing} & \textbf{Representation} & \textbf{Hierarchical Structure} & \textbf{Training Paradigm} & \textbf{Representative Work} \\
+        \midrule
+        Simple \gls{rnn} & Sequential processing & Absolute pitch & Single level & Supervised & Todd \cite{Todd1989} \\
+        Simple \gls{rnn} & Sequential processing & Relative pitch & Single level & Supervised & Duff \cite{duff1989bach5thcellosuite} \\
+        \gls{lstm} & Enhanced context retention & Psychoacoustic & Single level & Supervised & Mozer \cite{todd2003musicandconnectionism} \\
+        Feed-forward & Windowed processing & Piano roll & Multiple layers & Gradient-based optimization & Lewis \cite{todd2003musicandconnectionism2} \\
+        \gls{lstm} & Biaxial processing & Piano roll & Two dimensions & Supervised & Johnson \cite{johnson2017generatingpolyphonicmusic} \\
+        Hierarchical \gls{rnn} & Multi-level processing & Event-based & Explicit hierarchy & Encoder-decoder & Roberts et al. \cite{roberts2018hierarchical} \\
+        Transformer & Self-attention & Event-based & Implicit hierarchy & Masked language modeling & Huang et al. \cite{huang2018music} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Lewis \cite{todd2003musicandconnectionism2} introduced an alternative paradigm termed \enquote{creation by refinement},
+wherein a feedforward network operated not as a direct generative model but as a critique function within an optimization framework.
+The network $f_\theta: \mathcal{X} \rightarrow \mathbb{R}$ was trained to map musical patterns to musicality scores:
+
+\begin{align}
+    \mathcal{L}(\theta) = \sum_{i=1}^{N} (f_\theta(x_i) - y_i)^2
+\end{align}
+
+where $(x_i, y_i)$ pairs represent musical patterns and their associated quality ratings.
+Composition proceeded through gradient-based optimization:
+
+\begin{align}
+    x_{t+1} = x_t + \eta \nabla_x f_\theta(x_t)
+\end{align}
+
+starting from random patterns and iteratively refining them to maximize the predicted musicality score.
+While theoretically promising, this approach proved computationally prohibitive for all but the simplest compositions.
+
+\subsection{Task-Specific Neural Architectures}
+\label{subsec:task-specific-neural-architectures}
+
+As neural approaches matured, researchers developed specialized architectures for specific compositional tasks.
+Shibata \cite{Shibata1991} implemented a feedforward network for harmonization, mapping melody segments
+to appropriate chord structures through direct tone-to-tone relationships.
+Bellgard and Tsang's \cite{Bellgard1992} effective Boltzmann machine (EBM) enhanced
+harmonization capabilities through probabilistic modeling:
+
+\begin{align}
+    P(v|h) &= \prod_{i} P(v_i|h) \\
+    P(h|v) &= \prod_{j} P(h_j|v)
+\end{align}
+
+where $v$ represents visible units (observable musical features) and $h$ represents hidden units (latent harmonic structures).
+The \gls{ebm}'s energy-based formulation enabled more nuanced management of harmonic constraints and preferences
+than earlier deterministic approaches.
+
+For jazz improvisation, Toiviainen \cite{Toiviainen1995} developed recurrent models capturing the distinctive patterns
+of bebop melodic development, while Nishijimi and Watanabe \cite{Nishijimi1993} employed feedforward networks
+to model multiple musical features simultaneously within jam session contexts.
+Franklin's \cite{Franklin2001} two-phase training approach combined supervised learning from exemplars with reinforcement
+learning guided by heuristic rule application:
+
+\begin{align}
+\Delta w_{ij} \propto R \cdot e_{ij}
+\end{align}
+
+where $\Delta w_{ij}$ represents weight updates, $R$ denotes reinforcement values derived from rule application,
+and $e_{ij}$ is the eligibility trace capturing the contribution of weight $w_{ij}$ to the network's output.
+
+HARMONET \cite{Hild1992} established a paradigmatic approach for neural harmonization through its modular,
+multi-stage architecture addressing harmonization functions, voice-leading, and ornamentation separately.
+This decomposition reflected music-theoretical understanding of the harmonization process while
+enabling specialized neural architectures for each subtask:
+
+\begin{align}
+    \mathcal{H} &= f_{\text{harm}}(m) \\
+    \mathcal{V} &= f_{\text{voice}}(\mathcal{H}, m) \\
+    \mathcal{O} &= f_{\text{orn}}(\mathcal{V}, \mathcal{H}, m)
+\end{align}
+
+where $m$ represents the melody, $\mathcal{H}$ denotes harmonic functions, $\mathcal{V}$ represents voice-leading,
+and $\mathcal{O}$ comprises ornamental details.
+This functional decomposition enabled HARMONET to generate Bach-style chorales with unprecedented fidelity to the original corpus.
+
+MELONET \cite{Feulner1994} extended HARMONET's capabilities to melodic variation generation, while NetNeg \cite{Goldman1996}
+implemented an ensemble approach wherein a neural network generated melodic segments subsequently elaborated by rule-guided agents.
+These hybrid systems demonstrated the complementary strengths of neural and symbolic approaches,
+with neural components excelling at pattern recognition and generalization while symbolic components enforced
+compositional constraints and structural coherence.
+
+\subsection{Variational and Generative Neural Models}
+\label{subsec:variational-and-generative-neural-models}
+
+The advent of deep generative models marked a significant paradigm shift in neural approaches to music composition,
+transitioning from discriminative to generative modeling frameworks.
+\glspl{vae} emerged as particularly powerful tools for learning latent representations of musical structure, 
+enabling interpolation, sampling, and controlled generation capabilities surpassing earlier approaches.
+
+Music\gls{vae} \cite{roberts2018hierarchical} exemplified this advancement through its hierarchical decoder
+architecture addressing the long-standing challenge of long-term structure in musical generation.
+The model incorporated bidirectional \gls{lstm} encoders mapping musical sequences to latent representations, 
+with hierarchical decoders generating musical output at multiple temporal scales:
+
+\begin{align}
+    q_\phi(z|x) &= \mathcal{N}(z|\mu_\phi(x), \sigma_\phi^2(x)) \\
+    p_\theta(x|z) &= \prod_{t=1}^{T} p_\theta(x_t|z, x_{<t})
+\end{align}
+
+The hierarchical decoder decomposed the latent vector into a sequence of subsequence embeddings, 
+enabling generation of coherent multi-bar compositions with internal consistency and global structure. 
+The training objective combined reconstruction and regularization terms:
+
+\begin{align}
+    \mathcal{L}(\theta, \phi; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) || p(z))
+\end{align}
+
+where the \gls{kl} divergence term encourages latent representations to conform to a standard normal prior, 
+facilitating interpolation and sampling operations.
+
+Wu and Yang \cite{Wu2021} extended the \gls{vae} framework with their MuseMorphose model, 
+enabling fine-grained style transfer for longer musical pieces through bar-level attribute control. 
+Their formulation augmented the standard \gls{vae} with attribute-conditional decoding:
+
+\begin{align}
+    p_\theta(x|z, a) = \prod_{t=1}^{T} p_\theta(x_t|z, a, x_{<t})
+\end{align}
+
+where $a$ represents user-specified bar-level musical attributes controlling stylistic aspects of the generation process.
+
+\begin{table}[t]
+    \centering
+    \caption{Generative Neural Models for Music}
+    \label{tab:generative-models}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Model Class} & \textbf{Latent Space} & \textbf{Generation Mode} & \textbf{Maximum Length} & \textbf{Controllability} & \textbf{Representative Work} \\
+        \midrule
+        \gls{rnn}-based \gls{vae} & Continuous & Non-autoregressive & Limited by decoder & Low & Fabius et al. \cite{Fabius2015} \\
+        Hierarchical \gls{vae} & Continuous & Hierarchical decoding & 16 bars & Medium & Roberts et al. \cite{roberts2018hierarchical} \\
+        Transformer \gls{vae} & Continuous & Autoregressive & 32 bars & High & Wu \& Yang \cite{Wu2021} \\
+        \gls{gan} (MidiNet) & Implicit & Direct generation & 8 bars & Conditional & Yang et al. \cite{Yang2017} \\
+        Muse\gls{gan} & Implicit & Binary neurons & 4 bars & Multi-track & Dong et al. \cite{dong2018musegan} \\
+        Transformer & None & Autoregressive & 2,000 tokens & High & Huang et al. \cite{huang2018music} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\glspl{gan} offered an alternative approach to music generation through adversarial training of generator and discriminator networks. 
+MidiNet \cite{Yang2017} pioneered this approach for melody generation, incorporating a conditional mechanism for chord-based control:
+
+\begin{align}
+    \min_{G} \max_{D} \mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)] + \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
+\end{align}
+
+where $G$ generates melodies from random noise $z$, and $D$ discriminates between real and generated melodies.
+The conditional variant incorporated chord information through additional input channels to both generator and discriminator networks.
+
+Muse\gls{gan} \cite{dong2018musegan} extended the \gls{gan} framework to multi-track music generation, 
+addressing the challenge of interdependent track generation through a structured generator architecture 
+modeling both temporal and inter-track dependencies. 
+The model employed a binary neuron approach with straight-through gradient estimation to generate 
+discrete-valued piano rolls directly:
+
+\begin{align}
+    \hat{y}_i &= \sigma(x_i) \\
+    y_i &= \begin{cases}
+    1 & \text{if } \hat{y}_i > 0.5 \\
+    0 & \text{otherwise}
+    \end{cases} \\
+    \frac{\partial \mathcal{L}}{\partial x_i} &= \frac{\partial \mathcal{L}}{\partial \hat{y}_i} \cdot \frac{\partial \hat{y}_i}{\partial x_i}
+\end{align}
+
+This approach enabled generation of multi-instrumental compositions with coherent harmonic and rhythmic structure, 
+representing a significant advancement in neural music generation capabilities.
+
+\subsection{Transformer-Based Music Representation}
+\label{subsec:transformer-based-music-representation}
+
+The introduction of transformer architectures to music generation marked a watershed moment in the field, 
+dramatically enhancing models' capacity to capture long-range dependencies and structural patterns. 
+Music Transformer \cite{huang2018music} pioneered this approach, 
+adapting the self-attention mechanism with relative position encoding to effectively model musical sequences:
+
+\begin{align}
+    \text{Attention}(Q, K, V) &= \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + S_{\text{rel}}\right)V \\
+    [S_{\text{rel}}]_{ij} &= f(i - j)
+\end{align}
+
+where $S_{\text{rel}}$ represents relative position embeddings facilitating invariance to transposition and 
+enhancing the model's ability to capture recurring patterns at different positions in the sequence.
+This approach enabled generation of coherent musical structures over sequences of up to 2,000 tokens,
+far exceeding the capabilities of previous recurrent architectures.
+
+Huang and Yang's \cite{huang2020pop} Pop Music Transformer further refined transformer-based music generation through their \gls{remi} representation, 
+which explicitly encoded metric structure through bar and position tokens. 
+This representation shift fundamentally altered the learning objective from modeling raw temporal sequences to 
+understanding musical events within a metrical framework:
+
+\begin{align}
+    p_\theta(s) = \prod_{t=1}^{|s|} p_\theta(s_t | s_{<t})
+\end{align}
+
+where sequences $s$ comprised tokens from the \gls{remi} vocabulary including note events, bar markers, position indicators, and tempo events.
+This explicit metric encoding significantly enhanced rhythmic coherence in generated compositions,
+addressing a persistent weakness in previous neural approaches.
+
+Hsiao et al.'s \cite{hsiao2021compound} Compound Word Transformer further extended this approach by grouping related tokens into compound words,
+dramatically reducing sequence lengths and enabling generation of full-length compositions through more efficient context utilization.
+Their formulation grouped tokens into families (note and metric) with concurrent prediction:
+
+\begin{align}
+    p_\theta(s) = \prod_{t=1}^{|s|} p_\theta(s_t^{\text{note}}, s_t^{\text{metric}} | s_{<t})
+\end{align}
+
+This architectural innovation achieved 5-10$\times$ faster training convergence compared to token-by-token prediction while maintaining generation quality,
+enabling the first neural generation of full-length piano compositions.
+
+\begin{table}[t]
+    \centering
+    \caption{Evolution of Representation Formats in Neural Music Generation}
+    \label{tab:representation-formats}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Representation} & \textbf{Temporal Structure} & \textbf{Sequence Length} & \textbf{Polyphony Support} & \textbf{Compression Factor} & \textbf{Representative Work} \\
+        \midrule
+        Absolute Pitch & Linear & Very short & Limited & None & Todd \cite{Todd1989} \\
+        Piano Roll & Grid-based & Medium & Full & None & Johnson \cite{johnson2017generatingpolyphonicmusic} \\
+        \gls{midi}-like Events & Event-based & Medium & Full & None & Simon et al. \cite{Simon2018} \\
+        \gls{remi} & Metrical grid & Long & Full & None & Huang \& Yang \cite{huang2020pop} \\
+        Mu\gls{midi} & Grouped attributes & Long & Multi-track & $\sim$4× & Ren et al. \cite{ren2020popmag} \\
+        Compound Words & Grouped tokens & Very long & Full & $\sim$10× & Hsiao et al. \cite{hsiao2021compound} \\
+        OctupleMIDI & Attribute tuples & Very long & Multi-track & $\sim$8× & Zeng et al. \cite{Zeng2021} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Lakh\gls{nes}~\cite{donahue2019lakhnes} demonstrated the efficacy of transfer learning in transformer-based music generation,
+pre-training on a large corpus before fine-tuning on a domain-specific dataset.
+This approach significantly enhanced generation quality for limited-data domains, 
+establishing a paradigm that would be extensively developed in subsequent research. 
+Their formalization of the transfer learning process as:
+
+\begin{align}
+    \theta_{\text{target}} = \argmin_\theta \mathcal{L}(\mathcal{D}_{\text{target}}; \theta_{\text{source}} + \Delta\theta)
+\end{align}
+
+where $\theta_{\text{source}}$ represents parameters learned from the large pre-training corpus and $\Delta\theta$ 
+represents parameter adjustments during fine-tuning on the target domain, established a foundational 
+approach for domain adaptation in music generation.
+
+\subsection{Encoder-Decoder Architectures and Cross-Modal Transformations}
+\label{subsec:encoder-decoder-architectures-and-cross-modal-transformations}
+
+The progression from single-domain music generation to cross-modal transformation models represented another significant advancement, 
+enabling generation conditioned on various input modalities including text, audio, and symbolic representations from different domains. 
+These approaches typically employed encoder-decoder architectures mapping between modal-specific representation spaces:
+
+\begin{align}
+    z &= f_{\text{enc}}(x) \\
+    y &= g_{\text{dec}}(z)
+\end{align}
+
+where $f_{\text{enc}}$ encodes input $x$ from one modality into a latent representation $z$, 
+and $g_{\text{dec}}$ decodes this representation into output $y$ in the target modality.
+
+SongCreator \cite{lei2024songcreator} exemplified this approach for lyrics-based song generation, 
+employing a unified framework for simultaneous vocal and accompaniment synthesis. 
+Their architecture incorporated lyric encoding, style conditioning, and joint modeling of vocal and instrumental
+components within a single generative framework.
+Similarly, Melodist \cite{hong2024melodist} utilized a cascaded approach with two autoregressive 
+transformers sequentially generating vocal and accompaniment codec tokens conditioned on lyrics, scores, and natural language prompts.
+
+MusicGEN \cite{copet2023simple} introduced an innovative approach to text-conditioned music generation through interleaved codebook patterns,
+generating multiple streams of tokens concurrently rather than sequentially.
+This architectural innovation enabled more coherent relationships between simultaneous
+musical elements while maintaining computational efficiency.
+Their formulation interleaved tokens from multiple codebooks:
+
+\begin{align}
+    p_\theta(s | c) = \prod_{t=1}^{|s|} p_\theta(s_t | s_{<t}, c)
+\end{align}
+
+where $s$ represents interleaved tokens from different codebooks and $c$ represents textual conditioning information. 
+This approach significantly enhanced the model's ability to generate coherent multi-track compositions from textual descriptions.
+
+The advent of diffusion-based approaches, exemplified by MeLoDy~\cite{lam2023melodyefficient},
+represented the latest paradigm shift in neural music generation.
+These models formulate generation as a process of iterative denoising:
+
+\begin{align}
+    p_\theta(x_0) &= \int p(x_T) \prod_{t=1}^{T} p_\theta(x_{t-1} | x_t) dx_{1:T} \\
+    p_\theta(x_{t-1} | x_t) &= \mathcal{N}(x_{t-1}; \mu_\theta(x_t, t), \Sigma_\theta(x_t, t))
+\end{align}
+
+where $x_0$ represents clean data, $x_T$ pure noise, and $x_{t}$ for $0 < t < T$ intermediate noisy states. 
+The model learns to predict the noise component or the clean data directly, 
+enabling a non-autoregressive generation process with enhanced parallelism and sampling 
+efficiency compared to autoregressive approaches.
+
+The integration of these advanced neural architectures with explicit modeling of musical structure, 
+particularly rhythmic and metric components, has established a trajectory toward increasingly sophisticated, 
+controllable, and efficient music generation systems.
+The progression from early recurrent models to modern transformer and diffusion-based approaches reflects a
+continuous refinement of both representational capacity and computational efficiency, 
+enabling generation of increasingly complex and coherent musical compositions.

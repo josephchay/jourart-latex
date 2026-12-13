@@ -1,0 +1,94 @@
+\section{Diffusion Models for Music Generation}
+\label{sec:diffusion-models-for-music-generation}
+
+Diffusion models have emerged as a powerful class of generative models that progressively transform a simple noise
+distribution into a complex data distribution through a series of denoising steps.
+In the music domain, these models have demonstrated remarkable capabilities for generating coherent,
+high-quality compositions across multiple formats.
+
+\subsection{Theoretical Foundations of Diffusion Models}
+\label{subsec:theoretical-foundations-of-diffusion-models}
+
+\gls{dpm} \cite{ho2020denoising,sohl2015deep} define a Markov chain of diffusion steps that gradually add Gaussian noise to data samples.
+The generative process reverses this chain, progressively denoising to recover the data distribution.
+Formally, the forward process is defined as:
+\begin{equation}
+    q(x_t \mid x_{t-1}) = \mathcal{N}(x_t; \sqrt{1-\beta_t}x_{t-1}, \beta_t\mathbf{I})
+\end{equation}
+where $\beta_t$ represents a noise schedule that typically increases with $t$.
+The generative process aims to learn the reverse conditional probability $p_\theta(x_{t-1} \mid x_t)$,
+parameterized by a neural network that predicts either the noise component or the clean signal.
+
+Score-based generative models \cite{song2021scorebased}, which share theoretical connections with diffusion models,
+approach generation by estimating the gradient of the log-density of the data (the score function) and using Langevin dynamics for sampling.
+These models were unified with diffusion models through the lens of \glspl{sde} by Song et al. \cite{song2021scorebased},
+providing a continuous-time formulation that allows for flexible sampling strategies.
+
+In the context of music, diffusion models have been adapted to operate in various representation spaces, including raw audio \cite{kong2021diffwave}, spectrograms \cite{liu2022audioldm}, symbolic representations \cite{mittal2021symbolic}, and learned latent spaces \cite{huang2023noise2music}. Each approach presents distinct trade-offs between computational efficiency, generation quality, and controllability.
+
+\subsection{Latent Diffusion Models for Audio Generation}
+\label{subsec:latent-diffusion-models-for-audio-generation}
+
+\gls{ldm} \cite{rombach2022high} perform the diffusion process in a compressed latent space rather than the original data space, offering substantial computational advantages while preserving generation quality. Audio\gls{ldm} \cite{liu2022audioldm,liu2023audioldm2} pioneered this approach for audio generation, employing a \gls{vae} (\gls{vae}) to compress mel-spectrograms into a latent space where diffusion operates. The model is formulated as:
+\begin{equation}
+    \mathcal{L}_{\text{simple}} = \mathbb{E}_{z, \epsilon \sim \mathcal{N}(0, 1), t}[|\epsilon - \epsilon_\theta(z_t, t, c)|_2^2]
+\end{equation}
+where $z$ is the latent representation, $t$ is the diffusion step, and $c$ is the conditioning information.
+Audio\gls{ldm} demonstrates strong capabilities in text-to-audio generation but struggles with maintaining long-form musical coherence beyond 30 seconds.
+
+% Moûsai \cite{schneider2024mousai} extended the latent diffusion approach specifically for music generation through a two-stage cascade: first employing \gls{dmae} to compress audio, followed by \gls{tcld}. This model achieved improved compression rates and enabled longer-form generation, though still limited to approximately 44 seconds.
+
+Noise2Music \cite{huang2023noise2music} employed a three-stage approach: a base model generating low-resolution audio, followed by a super-resolution model, and finally a vocoder. While enabling high-quality generation, this cascade architecture introduces complexity and potential error propagation between stages.
+
+A fundamental limitation of these approaches is their inability to model music at the structural level, instead focusing on local acoustic characteristics. This often results in generations that, while sonically convincing, lack coherent musical phrases, rhythmic consistency, and global structure-elements that are fundamental to human perception of music.
+
+\subsection{Diffusion Models for Symbolic Music Generation}
+\label{subsec:diffusion-models-for-symbolic-music-generation}
+
+In contrast to audio-based approaches, diffusion models for symbolic music generation operate on discrete or continuous representations of musical events rather than raw audio signals. Mittal et al. \cite{mittal2021symbolic} pioneered this direction, demonstrating that diffusion models could generate coherent symbolic music by modeling distributions over piano-roll representations. Their approach employed a continuous relaxation of the discrete piano-roll space:
+\begin{equation}
+    \mathcal{L} = \mathbb{E}_{t,x,\epsilon}[|\epsilon - \epsilon_\theta(x_t, t)|_2^2]
+\end{equation}
+where $x$ represents a piano-roll encoding of symbolic music.
+This approach showed promising results for short-form generation but struggled with capturing long-range dependencies and complex structural patterns.
+
+Diff\gls{rnn} \cite{guo2022diffrnn} combined diffusion processes with \gls{rnn} to better capture temporal dependencies in symbolic music.
+By incorporating an \gls{rnn} architecture within the denoising network, the model improved generation coherence:
+\begin{equation}
+    \epsilon_\theta(x_t, t) = \text{RNN}_\theta(x_t, h_{t-1}, t)
+\end{equation}
+where $h_{t-1}$ represents the recurrent state.
+However, \gls{rnn}-based approaches still face limitations in capturing very long-range dependencies crucial for musical structure.
+
+Music\gls{ldm} \cite{chen2024musicldm} incorporated beat-tracking information and latent mixup data augmentation into the diffusion process to address potential plagiarism issues in music generation. The model employs a beat-synchronous mixing strategy:
+\begin{equation}
+    \tilde{z} = \lambda z_1 + (1-\lambda) z_2
+\end{equation}
+where $z_1$ and $z_2$ are latent representations of different musical pieces, and $\lambda$ is a mixing coefficient.
+This approach enhances rhythmic coherence but does not explicitly model structural elements like verses, choruses, and transitions.
+
+\subsection{Conditioning Mechanisms in Music Diffusion Models}
+\label{subsec:conditioning-mechanisms-in-music-diffusion-models}
+
+The ability to control generation through conditioning information is crucial for music diffusion models.
+Various conditioning mechanisms have been explored, with cross-attention emerging as the dominant approach.
+
+In cross-attention conditioning, a text encoder (typically a frozen pre-trained model like T5 \cite{raffel2020exploring} or \gls{bert} \cite{devlin2019bert}) processes textual prompts into embeddings, which are then integrated into the diffusion U-Net through cross-attention layers:
+\begin{equation}
+    \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right)V
+\end{equation}
+where $Q$ derives from the diffusion model's hidden states, while $K$ and $V$ derive from the conditioning embeddings.
+This mechanism allows for fine-grained control over generation characteristics.
+
+\gls{cfg} \cite{ho2022classifier} has emerged as a powerful technique to enhance the influence of conditioning information without requiring an explicit classifier:
+\begin{equation}
+    \hat{\epsilon}_\theta(x_t, t, c) = \epsilon_\theta(x_t, t, \emptyset) + s \cdot (\epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \emptyset))
+\end{equation}
+where $s$ is a guidance scale parameter controlling the trade-off between sample quality and diversity.
+Audio\gls{ldm}, Moûsai, and Noise2Music all employ this technique, with typical guidance scales ranging from 2.5 to 7.5 depending on the desired level of conditioning fidelity.
+
+Beyond text conditioning, several approaches incorporate reference audio as conditioning information.
+SingSong \cite{donahue2023singsong} generates instrumental accompaniments conditioned on singing voice inputs,
+while Melodist \cite{hong2024melodist} utilizes a transformer decoder for controllable accompaniment generation from vocal inputs.
+These approaches demonstrate the flexibility of diffusion models in handling various conditioning modalities
+but still face challenges in maintaining global musical coherence.

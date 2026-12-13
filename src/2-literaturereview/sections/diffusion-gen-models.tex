@@ -1,0 +1,254 @@
+\section{Diffusion and Generative Models for Music}
+\label{ch:diffusion-gen-models}
+
+\subsection{Principles and Applications of Diffusion Models}
+Diffusion models have emerged as a powerful paradigm for generative modeling across various domains, including music generation. These models formulate generation as an iterative denoising process, reversing a forward diffusion process that gradually adds noise to data samples. The forward process is defined by a Markov chain that incrementally transforms data distribution into a simple prior distribution (typically Gaussian noise):
+\begin{align}
+q(x_t \mid x_{t-1}) &= \mathcal{N}(x_t; \sqrt{1-\beta_t}x_{t-1}, \beta_t\mathbf{I}) \\
+q(x_{1:T} \mid x_0) &= \prod_{t=1}^T q(x_t \mid x_{t-1})
+\end{align}
+where $\{\beta_t\}_{t=1}^T$ is a variance schedule controlling the noise addition rate. The generation process reverses this diffusion by learning to predict either the noise component or the original data:
+
+\begin{align}
+p_\theta(x_{0}) &= \int p(x_T)\prod_{t=1}^T p_\theta(x_{t-1} \mid x_t) \, dx_{1:T} \\
+p_\theta(x_{t-1} \mid x_t) &= \mathcal{N}(x_{t-1}; \mu_\theta(x_t, t), \Sigma_\theta(x_t, t))
+\end{align}
+This formulation enables non-autoregressive generation with enhanced diversity and stability compared to \glspl{gan}, while maintaining sample quality competitive with autoregressive models.
+
+MeloDy \cite{lam2023melodyefficient} pioneered the application of diffusion models to symbolic music generation, implementing a joint sequential modeling approach for both rhythm and pitch:
+\begin{equation}
+\epsilon_\theta(x_t, t, c) = \text{UNet}_\theta(x_t, t, c)
+\end{equation}
+where $x_t$ represents the noisy music sequence at diffusion step $t$, and $c$ represents conditioning information. The model employed a specialized UNet architecture with temporal attention mechanisms adapted for music's sequential nature, enabling generation of coherent compositions with consistent rhythmic and melodic patterns.
+
+DiffMusic \cite{mittal2021symbolic} implemented a different approach focusing specifically on melody generation through diffusion processes operating on symbolic representations:
+\begin{equation}
+p_\theta(x_0 \mid c) = \int p(x_T)\prod_{t=1}^T p_\theta(x_{t-1} \mid x_t, c) \, dx_{1:T}
+\end{equation}
+This conditional formulation enabled generation of melodies guided by textual or structural specifications, facilitating more controlled composition within the diffusion framework.
+\begin{table}[t]
+    \centering
+    \caption{Diffusion-Based Music Generation Models}
+    \label{tab:diffusion-models}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Model} & \textbf{Data Domain} & \textbf{Conditioning} & \textbf{Architecture} & \textbf{Sampling Strategy} & \textbf{Representative Work} \\
+        \midrule
+        MeloDy & Symbolic (\gls{midi}) & Text & UNet with attention & \gls{ddpm} & Lam et al. \cite{lam2023melodyefficient} \\
+        DiffMusic & Symbolic melody & Context & Transformer & \gls{ddim} & Mittal et al. \cite{mittal2021symbolic} \\
+        Music\gls{lm} & Semantic tokens & Text & Transformer & \gls{cfg} & Agostinelli et al. \cite{agostinelli2023musiclm} \\
+        Noise2Music & Raw audio & Text & UNet & Classifier guidance & Huang et al. \cite{huang2023noise2music} \\
+        Soundsation & Symbolic rhythm & Structure & Transformer & \gls{ddim} with refinement & Proposed System \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Noise2Music \cite{huang2023noise2music} extended diffusion-based generation to the audio domain, employing a cascaded approach with text-conditional diffusion models operating at multiple temporal resolutions:
+\begin{equation}
+p_\theta(x \mid t) = \prod_{i=1}^L p_\theta^i(x^i \mid x^{<i}, t)
+\end{equation}
+where $L$ represents hierarchical levels of audio representation. This multi-resolution approach enabled generation of high-fidelity audio with coherent long-term structure matching textual descriptions, demonstrating the scalability of diffusion models to complex audio generation tasks.
+
+The structured latent variable approach of Soundsation builds upon these foundations while addressing their limitations in rhythm modeling. By explicitly incorporating rhythmic structure into the diffusion process, Soundsation enables generation of compositions with enhanced rhythmic coherence and structural organization:
+\begin{equation}
+p_\theta(x, r \mid c) = p_\theta(r \mid c) \cdot p_\theta(x \mid r, c)
+\end{equation}
+where $r$ represents explicit rhythmic structure and $c$ represents conditioning information. This hierarchical formulation enables more precise control over rhythmic patterns while maintaining the generative flexibility characteristic of diffusion models.
+
+\subsection{Latent Space Learning and Representation}
+Effective latent space learning plays a crucial role in generative music models, enabling meaningful interpolation, attribute control, and structured generation. Various approaches to latent representation learning have been explored, from direct encoding of musical features to more sophisticated disentangled representations capturing distinct musical attributes.
+
+Music\gls{vae} \cite{roberts2018hierarchical} pioneered hierarchical latent space learning for music, employing a variational framework to encode musical sequences into continuous latent vectors:
+\begin{align}
+q_\phi(z \mid x) &= \mathcal{N}(z \mid \mu_\phi(x), \sigma_\phi^2(x)) \\
+p_\theta(x \mid z) &= \prod_{t=1}^T p_\theta(x_t \mid z, x_{<t})
+\end{align}
+The hierarchical decoder structure enabled modeling of long-term dependencies while maintaining the tractability of the variational objective. This approach facilitated smooth interpolation between musical sequences and controlled attribute manipulation through latent space traversal.
+
+GLSR-\gls{vae} \cite{hadjeres2017glsr} enhanced latent space structuring through geodesic latent space regularization, 
+establishing explicit relationships between continuous attributes and latent dimensions:
+\begin{equation}
+\mathcal{L}_{\text{GLSR}} = \mathbb{E}_{q_\phi(z|x)}\left[ | \nabla_z A(g_\theta(z)) - v |^2 \right]
+\end{equation}
+where $A$ represents an attribute function and $v$ represents the desired gradient direction. This regularization enforced consistent relationships between latent traversal and attribute changes, enabling more precise control over generated musical characteristics.
+
+\begin{table}[t]
+    \centering
+    \caption{Latent Space Learning Approaches}
+    \label{tab:latent-space}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Model} & \textbf{Latent Structure} & \textbf{Disentangle\-ment} & \textbf{Regularization} & \textbf{Interpolation Quality} & \textbf{Representative Work} \\
+    \midrule
+    Music\gls{vae} & Hierarchical continuous & Moderate & \gls{kl} divergence & High & Roberts et al. \cite{roberts2018hierarchical} \\
+    GLSR-\gls{vae} & Geodesic structured & Attribute-specific & Geodesic constraints & Direction-controlled & Hadjeres et al. \cite{hadjeres2017glsr} \\
+    AR-\gls{vae} & Attribute-regularized & High & Monotonicity & Attribute-controlled & Pati \& Lerch \cite{Pati2021} \\
+    EC\textsuperscript{2}-\gls{vae} & Contextually constrained & High & Contextual consistency & Phrase-level & Wei \& Xia \cite{Wei2021} \\
+    Jukebox & Hierarchical discrete & Limited & Vector quantization & Context-dependent & Dhariwal et al. \cite{dhariwal2020jukebox} \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+AR-\gls{vae} \cite{Pati2021} implemented attribute regularization to structure the latent space according to specific musical characteristics:
+\begin{equation}
+\mathcal{L}_{\text{AR}} = \mathbb{E}_{q_\phi(z|x)}\left[ (z_i - f(a_i))^2 \right]
+\end{equation}
+where $z_i$ represents the $i$-th latent dimension and $a_i$ represents the corresponding attribute value. This direct regularization enforced a monotonic relationship between attribute values and latent codes, enabling precise control over specific musical characteristics during generation.
+
+EC\textsuperscript{2}-\gls{vae} \cite{Wei2021} focused on long-term representations through contextual constraints, incorporating phrase-level relationships into the latent space structure:
+\begin{equation}
+\mathcal{L}_{\text{context}} = | z_i - f(z_{i-1}, z_{i+1}) |^2
+\end{equation}
+This contextual constraint encouraged latent representations to capture relationships between adjacent musical phrases, enhancing the coherence of generated long-term structures through latent space interpolation.
+
+Jukebox \cite{dhariwal2020jukebox} implemented a hierarchical discrete latent space through vector quantization, capturing musical structure at multiple temporal resolutions:
+\begin{equation}
+z_q = \text{argmin}_{z_k \in \mathcal{Z}} |z_e - z_k|
+\end{equation}
+where $z_e$ represents encoded features and $\mathcal{Z}$ represents a learned codebook. 
+This discrete representation enabled more compact encoding of musical patterns while maintaining generative expressivity through hierarchical organization.
+
+The progression from simple continuous latent spaces to structured, attribute-aware representations reflects growing recognition of the importance of meaningful latent organization for controllable music generation. While challenges remain in achieving perfect disentanglement of musical attributes, these approaches have substantially enhanced the interpretability and controllability of latent space representations.
+
+\subsection{Transformer-Based Architectures for Music Generation}
+Transformer architectures have revolutionized music generation through their capacity to model long-range dependencies and complex structural relationships. 
+The self-attention mechanism at the core of transformer models enables direct modeling of relationships between arbitrary positions in a sequence:
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\end{equation}
+This mechanism addresses the limitations of recurrent architectures in capturing distant dependencies, 
+enabling more coherent modeling of musical structure across extended temporal spans.
+
+Music Transformer \cite{huang2018music} adapted the transformer architecture for music generation through relative position encoding, 
+replacing absolute position information with relative relationships between sequence positions:
+\begin{equation}
+\text{RelAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + S_{\text{rel}}\right)V
+\end{equation}
+where $S_{\text{rel}}$ encodes relative position information. 
+This adaptation enhanced the model's ability to capture transposition-invariant patterns and 
+recurring motifs at different positions within compositions, significantly improving generated music's structural coherence.
+
+Pop Music Transformer \cite{huang2020pop} further refined this approach through the \gls{remi} representation, 
+explicitly encoding metric structure alongside note events:
+\begin{equation}
+e = (\text{Bar}, \text{Position}, \text{Pitch}, \text{Duration}, \ldots)
+\end{equation}
+This structured representation guided the transformer's attention patterns according to musical metric organization, 
+enhancing rhythmic coherence and structural organization in generated compositions.
+\begin{table}[t]
+    \centering
+    \caption{Transformer Architectures for Music Generation}
+    \label{tab:transformer-architectures}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Architecture} & \textbf{Position Encoding} & \textbf{Attention Mechanism} & \textbf{Context Length} & \textbf{Representation} & \textbf{Representative Work} \\
+        \midrule
+        Music Transformer & Relative & Self-attention & 2,000 tokens & \gls{midi}-like events & Huang et al. \cite{huang2018music} \\
+        Pop Music Transformer & Relative & Self-attention & Variable & \gls{remi} & Huang \& Yang \cite{huang2020pop} \\
+        Compound Word & Relative & Self-attention & 10,000 tokens & Compound words & Hsiao et al. \cite{hsiao2021compound} \\
+        MuseNet & Relative & Transformer-XL & 4,096 tokens & \gls{midi}-like events & Payne \cite{Payne2019} \\
+        Museformer & Relative & Dual-attention & Full composition & \gls{remi} & Yu et al. \cite{Yu2022} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Compound Word Transformer \cite{hsiao2021compound} addressed sequence length limitations through token compression, 
+grouping related tokens into compound words to reduce sequence length while maintaining information density:
+\begin{equation}
+s_i = (s_i^{\text{note}}, s_i^{\text{metric}})
+\end{equation}
+This compression enabled processing of substantially longer musical sequences within fixed context windows, 
+facilitating generation of full-length compositions with coherent global structure.
+
+MuseNet \cite{Payne2019} implemented the Transformer-XL architecture for music generation, 
+incorporating segment-level recurrence to extend effective context length beyond fixed attention windows:
+\begin{equation}
+h_n^l = \text{Transformer}([SG(h_{n-1}^l) \circ h_n^{l-1}])
+\end{equation}
+where $SG$ denotes stop-gradient operation and $\circ$ denotes concatenation. 
+This recurrent formulation enabled modeling of dependencies spanning multiple segments, 
+enhancing long-term coherence in generated compositions.
+
+Museformer \cite{Yu2022} implemented a dual-attention mechanism incorporating both token-level and bar-level relationships, 
+guided by statistical analysis of musical repetition patterns:
+\begin{equation}
+\text{Attention}(Q, K, V) = \alpha \cdot \text{TokenAttn}(Q, K, V) + (1 - \alpha) \cdot \text{BarAttn}(Q, K, V)
+\end{equation}
+This multi-scale attention approach balanced local coherence with global structural organization, 
+generating compositions with enhanced repetition structure and thematic development.
+
+The evolution of transformer architectures for music generation reflects ongoing refinement of attention mechanisms, 
+position encodings, and sequence representations to address the unique challenges of musical modeling. 
+While substantial progress has been made in extending context lengths and enhancing structural modeling, 
+challenges remain in achieving the perfect balance between local detail and global coherence characteristic of masterful human compositions.
+
+\subsection{Neural Latent Priors and Structural Guidance}
+Recent approaches to generative music modeling have incorporated explicit structural guidance through neural latent priors, 
+constraining generation processes according to learned structural patterns. 
+These approaches typically employ auxiliary networks or specialized architectures to capture and enforce structural relationships within generated compositions.
+
+Structure-enhanced Pop Music Transformer \cite{Zhang2021} implemented harmony-aware learning to enhance structural coherence, 
+viewing harmony as a bridge between form (temporal structure) and texture (spatial structure):
+\begin{equation}
+p(x) = p(x_{\text{form}}) \cdot p(x_{\text{texture}} \mid x_{\text{form}}, x_{\text{harmony}})
+\end{equation}
+This decomposition enabled explicit modeling of hierarchical relationships between structural levels, 
+generating compositions with enhanced formal organization and harmonic coherence.
+
+PopMNet \cite{Wu2020} modeled melody structure through explicit representation of relationships between bars, 
+employing a directed acyclic graph to encode structural patterns:
+\begin{equation}
+G = (V, E, R)
+\end{equation}
+where $V$ represents bars, $E$ represents connections between bars, and $R$ assigns relationship types to these connections. 
+This explicit structural representation guided the generation process toward compositions with coherent 
+thematic development and appropriate repetition patterns.
+
+\begin{table}[t]
+    \centering
+    \caption{Structural Guidance Approaches}
+    \label{tab:structural-guidance}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Approach} & \textbf{Structure Representation} & \textbf{Integration Method} & \textbf{Hierarchical Levels} & \textbf{Learning Approach} & \textbf{Representative Work} \\
+        \midrule
+        Harmony-aware & Harmonic progressions & Hierarchical modeling & Form, harmony, texture & Transformer & Zhang et al. \cite{Zhang2021} \\
+        PopMNet & Directed acyclic graph & Two-stage generation & Bar relationships & \gls{rnn}-\gls{cnn} & Wu et al. \cite{Wu2020} \\
+        MELONS & Structure diagram & Multi-step generation & Bar relationships & Transformer & Zou et al. \cite{Zou2022} \\
+        \gls{ssm}\gls{gan} & Self-similarity matrix & \gls{gan}-\gls{vae} & Measure embeddings & Statistical analysis & Jhamtani \& Berg-Kirkpatrick \cite{Jhamtani2019} \\
+        MusicFrameworks & Hierarchical structure & Multi-step generation & Multiple levels & Template-based & Dai et al. \cite{dai2021controllable} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+MELONS \cite{Zou2022} extended this approach with a more comprehensive representation incorporating eight types of bar-level relationships, 
+implementing a multi-step generation process guided by explicit structural planning:
+\begin{equation}
+p(m \mid s) = p(s) \cdot p(m \mid s)
+\end{equation}
+where $s$ represents structural organization and $m$ represents melodic content. 
+This structured approach enabled generation of full compositions with coherent thematic development and appropriate sectional organization.
+
+SSM\gls{gan} \cite{Jhamtani2019} focused specifically on self-repetition as a core structural element, 
+constructing self-similarity matrices to represent repetitive patterns within compositions:
+\begin{equation}
+S_{ij} = \text{sim}(m_i, m_j)
+\end{equation}
+This explicit representation of self-similarity guided the generation process toward compositions with meaningful repetitive structures, 
+addressing the challenge of long-range coherence in neural generation systems.
+
+MusicFrameworks \cite{dai2021controllable} implemented a hierarchical approach to structure representation and generation, 
+decomposing the composition process into multiple levels of organization from global repetition structures to local melodic contours:
+\begin{align}
+\mathcal{G} &= f_{\text{structure}}(c) \\
+\mathcal{C} &= f_{\text{contour}}(\mathcal{G}, c) \\
+\mathcal{M} &= f_{\text{melody}}(\mathcal{C}, \mathcal{G}, c)
+\end{align}
+This structured decomposition enabled use of simpler models at each hierarchical level while maintaining global coherence through explicit structural guidance, 
+generating compositions with coherent thematic development at multiple structural levels.
+
+The integration of explicit structural guidance with neural generative models represents a significant advancement toward addressing the persistent challenge of long-term coherence in algorithmic composition. While purely data-driven approaches have demonstrated impressive local coherence, these structure-guided methods have substantially enhanced global organization and thematic development in generated compositions, moving closer to the sophisticated structural coherence characteristic of human composition.

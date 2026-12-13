@@ -1,0 +1,230 @@
+\section{Problems and Limitations of State-of-the-Arts}
+\label{sec:limitations-of-sota}
+
+The field of music generation has witnessed remarkable progress through the application of advanced generative models,
+yet significant limitations persist across multiple dimensions.
+These constraints merit detailed examination across the interconnected domains of diffusion-based generative modeling,
+music generation paradigms, latent representation learning, structural coherence, and \gls{t2m} generation pipelines.
+
+\subsection{Diffusion-based Generative Modeling}
+\label{subsec:diffusion-based-generative-modeling}
+
+Diffusion models have emerged as a powerful class of generative approaches, demonstrating remarkable success
+in domains such as image synthesis \cite{ho2020denoising, rombach2022high} and, more recently,
+audio generation \cite{kong2021diffwave, popov2021grad, park2022guided}.
+These models operate by learning to reverse a Markovian noising process,
+progressively transforming Gaussian noise into structured data through an iterative denoising procedure.
+While this approach has yielded impressive results, current diffusion models for audio exhibit several critical limitations.
+
+First, the computational complexity of diffusion models operating directly on raw audio waveforms represents a significant impediment.
+Models such as DiffWave \cite{kong2021diffwave} and WaveGrad \cite{chen2020wavegrad} require hundreds of sequential denoising steps,
+each involving a full pass through a neural network operating on high-dimensional data.
+This sequential generation paradigm, coupled with the inherent high
+dimensionality of audio (typically 16,000 or more samples per second),
+renders these approaches prohibitively expensive for generating extended musical compositions \cite{yang2022diffsound, pati2023latent}.
+
+Second, diffusion models frequently struggle with capturing long-range dependencies in temporal data.
+The Markov assumption underlying these models - where each denoising step depends primarily on the immediately preceding state -
+complicates the modeling of coherent structure over extended time periods \cite{ho2020denoising}.
+This limitation is particularly acute in music generation, where compositional elements such as motifs, themes,
+and sectional organization span hundreds or thousands of time steps \cite{ji2020comprehensive}.
+
+Third, the sampling procedures employed in current diffusion models often fail to adequately preserve the precise
+timing relationships essential to musical coherence.
+The stochastic nature of the reverse diffusion process can introduce timing inconsistencies that,
+while perhaps imperceptible in other domains, significantly impact the rhythmic integrity of generated music \cite{nichol2021improved}.
+These inconsistencies manifest as micro-timing deviations that accumulate across the sampling trajectory,
+resulting in rhythmic imprecision in the final output \cite{grachten2017modeling}.
+
+Finally, conditioning strategies for diffusion models remain underdeveloped compared to those available for
+autoregressive architectures such as Transformers \cite{huang2018music}.
+Current approaches frequently employ simple conditioning mechanisms that inject textual or
+categorical information at the input level \cite{yang2022diffsound},
+limiting the precision with which specific musical attributes can be controlled.
+The development of more sophisticated conditioning frameworks, capable of guiding the diffusion process with fine-grained control signals, represents a critical area for advancement \cite{saharia2022photorealistic}.
+
+\subsection{Cleaning and Preprocessing Limitations}
+\label{subsec:data-cleaning-and-preprocessing-limitations}
+
+The quality, diversity, and preprocessing of training data fundamentally constrain the capabilities of music generation models.
+Current approaches face several significant challenges in this domain that limit their effectiveness and generalizability.
+
+First, most music generation systems rely on limited datasets that inadequately represent the full diversity of musical expressions.
+While some models employ relatively large datasets such as MusicCaps \cite{agostinelli2023musiclm} or AudioSet \cite{gemmeke2017audio},
+these collections still exhibit biases toward particular styles, genres, and cultural traditions \cite{kreuk2022audiogen, liu2023audioldm2}.
+This representational imbalance results in models that perform well for dominant musical forms but struggle with
+less-represented traditions, potentially reinforcing existing biases in music technology \cite{copet2023simple}.
+
+Second, the preprocessing pipelines for audio data frequently introduce artifacts that degrade generation quality.
+Standard approaches to audio preprocessing, such as conversion to spectrograms or mel-spectrograms,
+often involve information loss or distortion that impacts reconstruction fidelity \cite{siuzdak2023vocos, kumar2023highfidelity}.
+These preprocessing artifacts are particularly problematic for diffusion models, where subtle degradations can
+accumulate across multiple denoising steps.
+
+Third, the alignment between audio content and corresponding metadata (e.g., textual descriptions, genre labels, or structural annotations) 
+often contains noise and inconsistencies.
+Models such as MusicLM \cite{agostinelli2023musiclm} and AudioGen \cite{kreuk2022audiogen} 
+heavily rely on text-audio pairs for training, but these associations typically derive from
+imperfect automatic tagging systems or platform-provided metadata rather than carefully curated
+annotations \cite{yuan2024chatmusician, agostinelli2023musiclm}.
+This alignment noise significantly impacts the ability of models to learn precise associations
+between textual descriptions and corresponding musical attributes.
+
+Fourth, current approaches to data preprocessing frequently fail to capture or preserve the hierarchical temporal structure inherent in music.
+While methods like segmentation approaches often rely on heuristic methods
+that inadequately reflect the compositional intentions or perceptual boundaries in the music \cite{copet2023simple}.
+This structural information loss complicates the model's task of learning coherent long-term dependencies.
+
+Fifth, many current datasets lack the multimodal annotations necessary for comprehensive music understanding and generation.
+While audio content itself contains rich information, human perception and description of music incorporate
+multiple dimensions including emotional response, structural analysis, and cultural context \cite{yuan2024chatmusician, wu2023clap}.
+The absence of these rich, multimodal annotations limits the model's ability to learn the full range of associations
+that inform human musical understanding and creation.
+
+Finally, data cleaning procedures often inadvertently remove important expressive variations in timing, dynamics, and timbre.
+In an effort to standardize inputs or reduce noise, preprocessing pipelines may eliminate the subtle performance nuances that
+contribute to musical expressivity \cite{ji2024wavtokenizer, wu2023audiodec}.
+This standardization creates a tension between technical convenience and preservation of musically meaningful variation,
+often resulting in models that generate technically correct but expressively flat outputs.
+
+These data-related limitations underscore the need for more sophisticated approaches to dataset curation, preprocessing, and annotation for music generation.
+Addressing these challenges requires not only larger and more diverse datasets but also more
+nuanced preprocessing techniques that preserve musical structure and expressivity while enabling efficient model training.
+
+%\subsection{Paradigms of Music Generation}
+%\label{subsec:paradigms-of-music-generation}
+
+\subsection{Representation Spaces}
+\label{subsec:representation-spaces}
+
+Contemporary approaches to music generation can be broadly categorized along two dimensions: representation (symbolic versus audio)
+and architecture (autoregressive versus non-autoregressive).
+Each paradigm exhibits distinct limitations that constrain the quality, coherence, and efficiency of generated outputs.
+
+Symbolic music generation models such as Music Transformer \cite{huang2018music},
+Pop Music Transformer \cite{huang2020pop}, and MuseGAN \cite{dong2018musegan},
+operates on discrete representations such as \gls{midi} or piano roll.
+While this approach benefits from reduced dimensionality and explicit encoding of musical events,
+it frequently fails to capture the expressive nuances and timbral characteristics that define compelling performances \cite{ji2020comprehensive}.
+The discrete nature of these representations creates an artificial separation between compositional structure and performative expression,
+limiting the musicality of generated outputs \cite{herremans2017functional, yang2021mididdsp}.
+
+Conversely, audio-based approaches such as Jukebox \cite{dhariwal2020jukebox}, Music\gls{lm} \cite{agostinelli2023musiclm},
+and Mellotron \cite{valle2020mellotron} operate directly on raw waveforms or spectrograms, capturing the full range of acoustic information.
+However, these models face significant challenges in maintaining consistent long-range structure
+due to the high dimensionality of the representation space \cite{dhariwal2020jukebox}.
+The absence of explicit musical structure in raw audio representations necessitates that models
+simultaneously learn both low-level acoustic properties and high-level compositional principles -
+a challenging dual objective that often results in outputs with impressive local textures
+but incoherent global structure \cite{ji2020comprehensive}.
+
+Architecturally, autoregressive models such as Transformers \cite{huang2018music, huang2019bach, wu2022conditioned} generate music sequentially, 
+one element at a time. While this approach enables precise modeling of conditional dependencies, 
+it suffers from slow generation, error accumulation over long sequences, and difficulty in capturing simultaneous events - a fundamental aspect of polyphonic music \cite{hsiao2021compound}. Moreover, these models often struggle with maintaining consistent rhythm and tempo across extended generations, as timing information must be implicitly learned rather than explicitly encoded \cite{wu2021jazz}.
+
+Non-autoregressive approaches, including \gls{gan}-based models \cite{dong2018musegan} and recent diffusion-based systems \cite{yang2022diffsound}, 
+enable parallel generation but frequently struggle with coordinating the complex dependencies between musical elements. 
+This coordination challenge is particularly evident in the generation of polyphonic music with multiple instrumental parts, 
+where coherent harmony and counterpoint require precise alignment across parallel streams of musical events \cite{herremans2017functional, ji2020comprehensive}.
+
+The choice of representation space fundamentally shapes the capabilities and limitations of generative models for music.
+Current approaches to latent representation learning for music exhibit several critical deficiencies that constrain generation quality.
+
+First, many existing latent spaces fail to adequately disentangle the dimensions of musical structure.
+Models such as Music\gls{vae} \cite{engel2017neural, roberts2018hierarchical} and other variational approaches \cite{esling2018bridging} attempt to learn compact latent spaces that capture musical semantics, but frequently produce entangled representations where modifications to one attribute (e.g., instrumentation) inadvertently affect others (e.g., rhythm or harmony) \cite{ji2020comprehensive}. This entanglement complicates controlled generation and targeted manipulation of specific musical attributes.
+
+Second, current latent representations often inadequately capture the hierarchical structure of music across multiple time scales.
+Music inherently contains information at multiple temporal resolutions, from millisecond-level timbral characteristics to second-level phrases to minute-level sectional structures \cite{lerdahl1983generative, honing2013structure, chernyshev2022audio}. Existing approaches frequently fail to explicitly model this hierarchy, either focusing primarily on local structure at the expense of global coherence, or abstracting away important local details in an attempt to capture broader patterns \cite{hsiao2021compound}.
+
+Third, the representation of rhythm in current latent spaces is particularly problematic.
+Most approaches treat temporal information as implicit in the sequence ordering rather than as an explicit dimension of the latent space.
+This implicit treatment of rhythm complicates the generation of outputs with precise timing relationships,
+consistent tempo, and coherent metrical structure \cite{grachten2017modeling}.
+The absence of explicit rhythmic encoding is especially problematic for genres with complex
+metrical organization or expressive timing variations.
+
+Fourth, current approaches to latent space learning often fail to adequately balance reconstruction fidelity with meaningful semantic organization.
+Representations that prioritize perfect reconstruction (e.g., lossless compression approaches) may capture all
+relevant information but lack the semantic structure necessary for controlled generation and
+meaningful interpolation \cite{esling2018bridging}.
+Conversely, highly compressed representations may enable smooth navigation of the latent
+space but lose essential musical details in the process.
+
+Finally, the integration of conditioning information into latent spaces remains underdeveloped.
+While approaches such as conditional \glspl{vae} and adversarial methods have been explored \cite{dong2018musegan, donahue2019lakhnes},
+they frequently result in weak or inconsistent relationships between conditioning signals (e.g., textual descriptions)
+and the corresponding musical attributes in the latent space.
+This weak conditioning limits the precision with which generative models can respond to
+specific requests or instructions \cite{kreuk2022audiogen}.
+
+\subsection{Structural and Temporal Coherence during Synthesis}
+\label{subsec:structural-and-temporal-coherence-in-music-synthesis}
+
+The generation of structurally coherent music over extended time periods represents one of the most significant
+challenges in computational music generation.
+Current approaches exhibit several critical limitations in this regard.
+
+First, existing models frequently struggle with maintaining thematic consistency across a composition.
+While models such as Jukebox \cite{dhariwal2020jukebox} and Music Transformer \cite{huang2018music} can
+generate locally plausible sequences, they often fail to develop and elaborate on musical themes in a
+manner consistent with human compositional practice \cite{ji2020comprehensive}.
+This limitation manifests as a tendency toward musical "wandering," where generated outputs lack the
+motivic development and thematic transformation that characterize compelling compositions \cite{hsiao2021compound, castellon2021codified}.
+
+Second, the generation of well-defined sectional structure - a fundamental aspect of most musical forms -
+remains inadequately addressed in current approaches.
+Models frequently generate outputs with blurred boundaries between sections or inappropriate transitions that disrupt the formal organization of the composition \cite{hsiao2021compound}. This limitation is particularly problematic for generating formats such as pop songs, which rely on clearly delineated verse-chorus structures with appropriate transitions and developments.
+
+Third, the coordination of multiple musical dimensions across time presents a significant challenge.
+Coherent music requires synchronized evolution of harmony, melody, rhythm, and timbre,
+with appropriate relationships maintained throughout the composition \cite{herremans2017functional}.
+Current approaches often excel at generating convincing progressions within a single
+dimension (e.g., chord progressions or melodic lines) but struggle to coordinate these
+dimensions into a cohesive whole, particularly over extended time periods.
+
+Fourth, the modeling of hierarchical rhythmic structure - from fine-grained micro-timing to phrase-level organization to sectional boundaries - remains inadequately addressed. While some approaches incorporate explicit beat information \cite{dong2018musegan, meade2019marsyas}, they typically treat rhythm as a flat, one-dimensional attribute rather than as a hierarchical structure spanning multiple time scales \cite{lerdahl1983generative, grachten2017modeling}. This simplified treatment of rhythm limits the model's ability to generate outputs with the complex metrical relationships characteristic of sophisticated compositions.
+
+Finally, current approaches generally lack explicit mechanisms for ensuring global coherence across extended compositions.
+While attention mechanisms in Transformer architectures \cite{huang2018music} and long-range
+dependencies in autoregressive models theoretically enable the capture of relationships across arbitrary distances, in practice these models frequently exhibit a decay in coherence as the generation length increases \cite{hsiao2021compound, ji2020comprehensive}. This decay results in compositions that may be locally plausible but globally inconsistent, particularly for generations exceeding a minute in duration.
+
+\subsection{Pipelines and Neural Priors}
+\label{subsec:pipelines-and-neural-priors}
+
+The translation of textual descriptions into corresponding musical realizations represents a frontier in creative AI systems.
+Current \gls{t2m} pipelines exhibit several critical limitations that constrain their effectiveness as creative tools.
+
+First, the semantic gap between natural language descriptions and corresponding musical attributes presents a fundamental challenge.
+While models such as Music\gls{lm} \cite{agostinelli2023musiclm} and AudioGen \cite{kreuk2022audiogen}
+demonstrate promising capabilities in mapping textual descriptions to audio outputs,
+they frequently produce music that captures only the most salient or literal aspects of the textual
+prompt while missing nuanced or implicit characteristics \cite{huang2023noise2music}.
+This limitation is particularly evident for abstract musical concepts such as emotional
+tone or stylistic references, which may be difficult to specify precisely in natural language.
+
+Second, current \gls{t2m} systems exhibit weak controllability, limiting their utility as creative tools.
+While these systems accept textual inputs, they typically offer limited mechanisms for specifying particular musical
+attributes with precision or for refining generated outputs based on targeted feedback \cite{kreuk2022audiogen}.
+This lack of fine-grained control restricts the usefulness of these systems in creative workflows,
+where iterative refinement based on specific adjustments is essential.
+
+% Third, existing approaches frequently rely on simplistic mapping mechanisms between textual and musical domains.
+% Many systems employ projection methods that map text embeddings directly to conditioning signals for generative models,
+% without explicitly modeling the complex, many-to-many relationships between linguistic concepts
+% and musical attributes \cite{huang2023noise2music, agostinelli2023musiclm, goel2022s}. This direct mapping approach fails to capture the inherent ambiguity in musical descriptions - where a single textual phrase might correspond to multiple valid musical interpretations - as well as the compositional nature of musical semantics, where complex meanings emerge from the combination of simpler elements.
+
+Third, current \gls{t2m} systems struggle with generating outputs that display appropriate variation and development while maintaining fidelity to the prompt. 
+Generated music often exhibits either excessive repetition, failing to evolve in interesting ways over time,
+or insufficient thematic consistency, wandering away from the specified characteristics \cite{dhariwal2020jukebox, agostinelli2023musiclm}.
+This challenge stems from the difficulty in determining which aspects of the prompt should remain constant throughout the generation and which should serve as starting points for creative elaboration.
+
+Finally, existing approaches inadequately leverage musical knowledge or neural priors to guide the generation process.
+While some systems incorporate pretraining on large musical corpora \cite{dhariwal2020jukebox, huang2023noise2music}, 
+they typically treat this pretraining primarily as a means of learning the distribution of musical data rather than as a source of structured knowledge about musical grammar, stylistic conventions, or compositional principles. This limited utilization of musical priors restricts the ability of these systems to generate outputs that display sophisticated understanding of musical structure and style beyond what is directly observable in the training data.
+
+Collectively, these limitations underscore the need for novel approaches that 
+address the fundamental challenges in diffusion-based music generation. 
+By developing improved techniques for latent representation learning, structural conditioning, 
+rhythm modeling, and \gls{t2mali} aim to overcome these limitations and advance the state of generative music \gls{ai}. 
+The Soundsation framework presented in this paper represents a comprehensive attempt to 
+address these challenges through a carefully designed diffusion-based approach operating in a rhythmically-aware latent space.

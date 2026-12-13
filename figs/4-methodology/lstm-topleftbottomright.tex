@@ -1,0 +1,574 @@
+\documentclass[border=8pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning}
+\usetikzlibrary{3d}
+\usetikzlibrary{calc}
+
+\begin{document}
+\begin{tikzpicture}[scale=0.9]
+% Define colors
+\colorlet{input_color}{blue!50!white}
+\colorlet{hidden_color}{red!50!white}
+\colorlet{cell_color}{green!50!white}
+\colorlet{gate_color}{yellow!50!white}
+\colorlet{activation_color}{orange!70!white}
+\colorlet{operation_color}{gray!50!white}
+
+% Set up 3D view
+\begin{scope}[x={(0.866cm,-0.5cm)}, y={(0.866cm,0.5cm)}, z={(0cm,1cm)}]
+
+% Input layer
+\pic[shift={(0,0,0)}] at (0,0,0)
+    {Box={
+        name=input,
+        caption=Input $x_t$,
+        fill=input_color,
+        opacity=0.7,
+        height=6,
+        width=7,
+        depth=8,
+        scale=0.4
+    }
+};
+
+% Previous hidden state
+\pic[shift={(0,0,-6)}] at (0,0,0)
+    {Box={
+        name=prev_h,
+        caption=$h_{t-1}$,
+        fill=hidden_color,
+        opacity=0.7,
+        height=7,
+        width=7,
+        depth=5,
+        scale=0.4
+    }
+};
+
+% Previous cell state
+\pic[shift={(0,0,-12)}] at (0,0,0)
+    {Box={
+        name=prev_c,
+        caption=$c_{t-1}$,
+        fill=cell_color,
+        opacity=0.7,
+        height=7,
+        width=7,
+        depth=5,
+        scale=0.4
+    }
+};
+
+% Input processing boxes - Modified to have captions outside the boxes
+\pic[shift={(10,0,-3)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_in_i,
+        caption=,
+        fill=input_color!80!white,
+        bandfill=input_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.2cm of w_in_i-east] {Input Gate\\Weights $W_{xi}$};
+
+\pic[shift={(10,0,-7)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_in_f,
+        caption=,
+        fill=input_color!80!white,
+        bandfill=input_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.2cm of w_in_f-east] {Forget Gate\\Weights $W_{xf}$};
+
+\pic[shift={(10,0,-11)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_in_o,
+        caption=,
+        fill=input_color!80!white,
+        bandfill=input_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.2cm of w_in_o-east] {Output Gate\\Weights $W_{xo}$};
+
+\pic[shift={(10,0,-15)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_in_g,
+        caption=,
+        fill=input_color!80!white,
+        bandfill=input_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.2cm of w_in_g-east] {Transform Gate\\Weights $W_{xg}$};
+
+% Hidden state processing boxes - Modified to have captions outside the boxes
+\pic[shift={(10,7,-3)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_h_i,
+        caption=,
+        fill=hidden_color!80!white,
+        bandfill=hidden_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.5cm of w_h_i-east] {Hidden to\\Input Gate $W_{hi}$};
+
+\pic[shift={(10,7,-7)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_h_f,
+        caption=,
+        fill=hidden_color!80!white,
+        bandfill=hidden_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.5cm of w_h_f-east] {Hidden to\\Forget Gate $W_{hf}$};
+
+\pic[shift={(10,7,-11)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_h_o,
+        caption=,
+        fill=hidden_color!80!white,
+        bandfill=hidden_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.5cm of w_h_o-east] {Hidden to\\Output Gate $W_{ho}$};
+
+\pic[shift={(10,7,-15)}] at (0,0,0)
+    {RightBandedBox={
+        name=w_h_g,
+        caption=,
+        fill=hidden_color!80!white,
+        bandfill=hidden_color,
+        opacity=0.6,
+        bandopacity=0.8,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\tiny, align=center, below left=1.4cm and -0.5cm of w_h_g-east] {Hidden to\\Transform Gate $W_{hg}$};
+
+% Gate combination operations
+\pic[shift={(19,3.5,-3)}] at (0,0,0)
+    {Ball={
+        name=sum_i,
+        caption=$+$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.2,
+        scale=0.4
+    }
+};
+
+\pic[shift={(19,3.5,-7)}] at (0,0,0)
+    {Ball={
+        name=sum_f,
+        caption=$+$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.2,
+        scale=0.4
+    }
+};
+
+\pic[shift={(19,3.5,-11)}] at (0,0,0)
+    {Ball={
+        name=sum_o,
+        caption=$+$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.2,
+        scale=0.4
+    }
+};
+
+\pic[shift={(19,3.5,-15)}] at (0,0,0)
+    {Ball={
+        name=sum_g,
+        caption=$+$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.2,
+        scale=0.4
+    }
+};
+
+% Gate activation functions
+\pic[shift={(25,3.5,-3)}] at (0,0,0)
+    {Ball={
+        name=act_i,
+        caption=$\sigma$,
+        fill=activation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+\pic[shift={(25,3.5,-7)}] at (0,0,0)
+    {Ball={
+        name=act_f,
+        caption=$\sigma$,
+        fill=activation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+\pic[shift={(25,3.5,-11)}] at (0,0,0)
+    {Ball={
+        name=act_o,
+        caption=$\sigma$,
+        fill=activation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+\pic[shift={(25,3.5,-15)}] at (0,0,0)
+    {Ball={
+        name=act_g,
+        caption=$\tanh$,
+        fill=activation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+% Gate outputs - Using empty captions inside and positioning them outside
+\pic[shift={(31,3.5,-3)}] at (0,0,0)
+    {Box={
+        name=gate_i,
+        caption=,
+        fill=gate_color,
+        opacity=0.7,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\scriptsize, align=center, above=0.2cm of gate_i-north] {Input Gate $i_t$};
+
+\pic[shift={(31,3.5,-7)}] at (0,0,0)
+    {Box={
+        name=gate_f,
+        caption=,
+        fill=gate_color,
+        opacity=0.7,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\scriptsize, align=center, above=0.2cm of gate_f-north] {Forget Gate $f_t$};
+
+\pic[shift={(31,3.5,-11)}] at (0,0,0)
+    {Box={
+        name=gate_o,
+        caption=,
+        fill=gate_color,
+        opacity=0.7,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\scriptsize, align=center, above=0.2cm of gate_o-north] {Output Gate $o_t$};
+
+\pic[shift={(31,3.5,-15)}] at (0,0,0)
+    {Box={
+        name=gate_g,
+        caption=,
+        fill=gate_color,
+        opacity=0.7,
+        height=4,
+        width=4,
+        depth=4,
+        scale=0.4
+    }
+};
+\node[font=\scriptsize, align=center, above=0.2cm of gate_g-north] {Transform $g_t$};
+
+% Cell state operations
+\pic[shift={(37,3.5,-7)}] at (0,0,0)
+    {Ball={
+        name=mul_f,
+        caption=$\times$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+\pic[shift={(37,3.5,-15)}] at (0,0,0)
+    {Ball={
+        name=mul_i,
+        caption=$\times$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+\pic[shift={(43,3.5,-11)}] at (0,0,0)
+    {Ball={
+        name=add_c,
+        caption=$+$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+% New cell state
+\pic[shift={(50,3.5,-11)}] at (0,0,0)
+    {Box={
+        name=cell,
+        caption=Cell State $c_t$,
+        fill=cell_color,
+        opacity=0.7,
+        height=7,
+        width=7,
+        depth=5,
+        scale=0.4
+    }
+};
+
+% Tanh activation for cell state
+\pic[shift={(56,3.5,-11)}] at (0,0,0)
+    {Ball={
+        name=tanh_c,
+        caption=$\tanh$,
+        fill=activation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+% Final multiplication
+\pic[shift={(56,3.5,-15)}] at (0,0,0)
+    {Ball={
+        name=mul_h,
+        caption=$\times$,
+        fill=operation_color,
+        opacity=0.8,
+        radius=1.3,
+        scale=0.4
+    }
+};
+
+% Output hidden state
+\pic[shift={(62,3.5,-15)}] at (0,0,0)
+    {Box={
+        name=hidden,
+        caption=Hidden State $h_t$,
+        fill=hidden_color,
+        opacity=0.7,
+        height=7,
+        width=7,
+        depth=5,
+        scale=0.4
+    }
+};
+
+% Connections
+% Input to weights - isometric version
+\draw [very thick, draw=\edgecolor] (input-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(input-east)+(2,0,0)$) -- ++(0,0,-3);
+\draw [->, very thick, draw=\edgecolor] ($(input-east)+(2,0,-3)$) -- (w_in_i-west);
+
+\draw [very thick, draw=\edgecolor] (input-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(input-east)+(2,0,0)$) -- ++(0,0,-7);
+\draw [->, very thick, draw=\edgecolor] ($(input-east)+(2,0,-7)$) -- (w_in_f-west);
+
+\draw [very thick, draw=\edgecolor] (input-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(input-east)+(2,0,0)$) -- ++(0,0,-11);
+\draw [->, very thick, draw=\edgecolor] ($(input-east)+(2,0,-11)$) -- (w_in_o-west);
+
+\draw [very thick, draw=\edgecolor] (input-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(input-east)+(2,0,0)$) -- ++(0,0,-15);
+\draw [->, very thick, draw=\edgecolor] ($(input-east)+(2,0,-15)$) -- (w_in_g-west);
+
+% Previous hidden state to weights - isometric version
+\draw [very thick, draw=\edgecolor] (prev_h-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,0)$) -- ++(0,0,3);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,3)$) -- ++(0,7,0);
+\draw [->, very thick, draw=\edgecolor] ($(prev_h-east)+(2,7,3)$) -- (w_h_i-west);
+
+\draw [very thick, draw=\edgecolor] (prev_h-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,0)$) -- ++(0,0,-1);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,-1)$) -- ++(0,7,0);
+\draw [->, very thick, draw=\edgecolor] ($(prev_h-east)+(2,7,-1)$) -- (w_h_f-west);
+
+\draw [very thick, draw=\edgecolor] (prev_h-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,0)$) -- ++(0,0,-5);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,-5)$) -- ++(0,7,0);
+\draw [->, very thick, draw=\edgecolor] ($(prev_h-east)+(2,7,-5)$) -- (w_h_o-west);
+
+\draw [very thick, draw=\edgecolor] (prev_h-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,0)$) -- ++(0,0,-9);
+\draw [very thick, draw=\edgecolor] ($(prev_h-east)+(2,0,-9)$) -- ++(0,7,0);
+\draw [->, very thick, draw=\edgecolor] ($(prev_h-east)+(2,7,-9)$) -- (w_h_g-west);
+
+% Weights to sums with corrected arrow paths - isometric version
+\draw [very thick, draw=\edgecolor] (w_in_i-east) -- ++(2,0,0);
+\draw [->, very thick, draw=\edgecolor] ($(w_in_i-east)+(2,0,0)$) -- (sum_i-west);
+
+\draw [very thick, draw=\edgecolor] (w_h_i-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(w_h_i-east)+(2,0,0)$) -- ++(0,0,-3);
+\draw [->, very thick, draw=\edgecolor] ($(w_h_i-east)+(2,0,-3)$) -- (sum_i-north);
+
+\draw [very thick, draw=\edgecolor] (w_in_f-east) -- ++(2,0,0);
+\draw [->, very thick, draw=\edgecolor] ($(w_in_f-east)+(2,0,0)$) -- (sum_f-west);
+
+\draw [very thick, draw=\edgecolor] (w_h_f-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(w_h_f-east)+(2,0,0)$) -- ++(0,0,-3);
+\draw [->, very thick, draw=\edgecolor] ($(w_h_f-east)+(2,0,-3)$) -- (sum_f-north);
+
+\draw [very thick, draw=\edgecolor] (w_in_o-east) -- ++(2,0,0);
+\draw [->, very thick, draw=\edgecolor] ($(w_in_o-east)+(2,0,0)$) -- (sum_o-west);
+
+\draw [very thick, draw=\edgecolor] (w_h_o-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(w_h_o-east)+(2,0,0)$) -- ++(0,0,-3);
+\draw [->, very thick, draw=\edgecolor] ($(w_h_o-east)+(2,0,-3)$) -- (sum_o-north);
+
+\draw [very thick, draw=\edgecolor] (w_in_g-east) -- ++(2,0,0);
+\draw [->, very thick, draw=\edgecolor] ($(w_in_g-east)+(2,0,0)$) -- (sum_g-west);
+
+\draw [very thick, draw=\edgecolor] (w_h_g-east) -- ++(2,0,0);
+\draw [very thick, draw=\edgecolor] ($(w_h_g-east)+(2,0,0)$) -- ++(0,0,-3);
+\draw [->, very thick, draw=\edgecolor] ($(w_h_g-east)+(2,0,-3)$) -- (sum_g-north);
+
+% Sums to activations
+\draw [->, very thick, draw=\edgecolor] (sum_i-east) -- (act_i-west);
+\draw [->, very thick, draw=\edgecolor] (sum_f-east) -- (act_f-west);
+\draw [->, very thick, draw=\edgecolor] (sum_o-east) -- (act_o-west);
+\draw [->, very thick, draw=\edgecolor] (sum_g-east) -- (act_g-west);
+
+% Activations to gates
+\draw [->, very thick, draw=\edgecolor] (act_i-east) -- (gate_i-west);
+\draw [->, very thick, draw=\edgecolor] (act_f-east) -- (gate_f-west);
+\draw [->, very thick, draw=\edgecolor] (act_o-east) -- (gate_o-west);
+\draw [->, very thick, draw=\edgecolor] (act_g-east) -- (gate_g-west);
+
+% Gates to multiplications - isometric version
+\draw [->, very thick, draw=\edgecolor] (gate_f-east) -- (mul_f-west);
+
+\draw [very thick, draw=\edgecolor] (gate_i-east) -- ++(1,0,0);
+\draw [very thick, draw=\edgecolor] ($(gate_i-east)+(1,0,0)$) -- ++(0,0,-12);
+\draw [->, very thick, draw=\edgecolor] ($(gate_i-east)+(1,0,-12)$) -- (mul_i-north);
+
+\draw [->, very thick, draw=\edgecolor] (gate_g-east) -- (mul_i-west);
+
+% Previous cell state to multiplication - isometric version
+\draw [very thick, draw=\edgecolor] (prev_c-east) -- ++(10,0,0);
+\draw [very thick, draw=\edgecolor] ($(prev_c-east)+(10,0,0)$) -- ++(0,0,5);
+\draw [->, very thick, draw=\edgecolor] ($(prev_c-east)+(10,0,5)$) -- (mul_f-south);
+
+% Multiplications to addition
+\draw [very thick, draw=\edgecolor] (mul_f-east) -- ++(1,0,0) -- ++(0,0,-4);
+\draw [->, very thick, draw=\edgecolor] ($(mul_f-east)+(1,0,-4)$) -- (add_c-north);
+\draw [very thick, draw=\edgecolor] (mul_i-east) -- ++(1,0,0) -- ++(0,0,4);
+\draw [->, very thick, draw=\edgecolor] ($(mul_i-east)+(1,0,4)$) -- (add_c-south);
+
+% Addition to new cell state
+\draw [->, very thick, draw=\edgecolor] (add_c-east) -- (cell-west);
+
+% Cell state operations
+\draw [->, very thick, draw=\edgecolor] (cell-east) -- (tanh_c-west);
+\draw [->, very thick, draw=\edgecolor] (tanh_c-south) -- (mul_h-north);
+\draw [very thick, draw=\edgecolor] (gate_o-east) -- ++(10,0,0) -- ++(0,0,-4);
+\draw [->, very thick, draw=\edgecolor] ($(gate_o-east)+(10,0,-4)$) -- (mul_h-west);
+
+% Final hidden state
+\draw [->, very thick, draw=\edgecolor] (mul_h-east) -- (hidden-west);
+
+% Cell state to next time step - isometric version
+\draw [very thick, draw=\edgecolor] (cell-east) -- ++(4,0,0);
+\draw [very thick, draw=\edgecolor] ($(cell-east)+(4,0,0)$) -- ++(0,0,5);
+\draw [very thick, draw=\edgecolor] ($(cell-east)+(4,0,5)$) -- ++(0,6,0);
+\draw [->, very thick, draw=\edgecolor] ($(cell-east)+(4,6,5)$) -- ++(0,1,0);
+\node[font=\small, align=center, right] at ($(cell-east) + (5,0,5)$) {$c_t$ to next time step};
+
+% Hidden state to next time step - isometric version
+\draw [very thick, draw=\edgecolor] (hidden-east) -- ++(3,0,0);
+\draw [very thick, draw=\edgecolor] ($(hidden-east)+(3,0,0)$) -- ++(0,0,9);
+\draw [very thick, draw=\edgecolor] ($(hidden-east)+(3,0,9)$) -- ++(0,6,0);
+\draw [->, very thick, draw=\edgecolor] ($(hidden-east)+(3,6,9)$) -- ++(0,1,0);
+\node[font=\small, align=center, right] at ($(hidden-east) + (4,0,9)$) {$h_t$ to next time step};
+
+% Section labels - Increased font size
+\node[font=\large\bfseries, align=center] at (10,-18,0) {Weight Transformations};
+\node[font=\large\bfseries, align=center] at (25,-18,0) {Gate Computation};
+\node[font=\large\bfseries, align=center] at (43,-18,0) {Cell State Update};
+\node[font=\large\bfseries, align=center] at (58,-18,0) {Output Generation};
+
+% Title - Increased font size
+\node[font=\LARGE\bfseries, align=center] at (31,12,0) {LSTM Cell Architecture in 3D};
+
+% LSTM equations - Increased font size
+\node[draw=black, fill=white, opacity=0.8, rounded corners, align=left, font=\scriptsize]
+  at (31,-24,0) {
+    $i_t = \sigma(W_{xi} \cdot x_t + W_{hi} \cdot h_{t-1})$ \\
+    $f_t = \sigma(W_{xf} \cdot x_t + W_{hf} \cdot h_{t-1})$ \\
+    $o_t = \sigma(W_{xo} \cdot x_t + W_{ho} \cdot h_{t-1})$ \\
+    $g_t = \tanh(W_{xg} \cdot x_t + W_{hg} \cdot h_{t-1})$ \\
+    $c_t = f_t \times c_{t-1} + i_t \times g_t$ \\
+    $h_t = o_t \times \tanh(c_t)$
+};
+
+\end{scope}
+\end{tikzpicture}
+\end{document}

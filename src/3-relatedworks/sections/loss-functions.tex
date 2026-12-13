@@ -1,0 +1,139 @@
+\section{Loss Functions}
+\label{sec:loss-functions}
+
+\subsection{Regression Loss Functions}
+Fundamental regression losses serve as the backbone for many audio generation systems. 
+\gls{mse} is the most commonly used regression loss, 
+defined as:
+
+$$L_{\gls{mse}}(y, \hat{y}) = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+
+While \gls{mse} provides a differentiable objective with a single global minimum, 
+it is highly sensitive to outliers due to its quadratic penalty, 
+often leading to over-smoothed audio reconstructions \cite{Terven2025}. \gls{mae}, computed as:
+
+$$L_{\gls{mae}}(y, \hat{y}) = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+
+offers greater robustness to outliers through its linear penalty but suffers 
+from non-differentiability at zero, which can complicate gradient-based optimization \cite{Willmott2005}.
+
+The Huber loss \cite{Huber1992} attempts to address these limitations by combining \gls{mse} and \gls{mae} through a piecewise function:
+
+$$L_{Huber}(y, \hat{y}) = 
+\begin{cases}
+    \frac{1}{2}(y - \hat{y})^2, & \text{if } |y - \hat{y}| \leq \delta \\
+    \delta(|y - \hat{y}| - \frac{1}{2}\delta), & \text{otherwise}
+\end{cases}$$
+
+While Huber loss provides a balance between \gls{mse} and \gls{mae}, 
+it requires careful tuning of the threshold parameter $\delta$. 
+Log-Cosh loss offers a smooth approximation to Huber loss without requiring threshold tuning \cite{Saleh2022}:
+
+$$L_{LogCosh}(y, \hat{y}) = \frac{1}{n}\sum_{i=1}^{n}\log(\cosh(y_i - \hat{y}_i))$$
+
+This function behaves like \gls{mse} for small errors and like \gls{mae} for large errors, 
+with a smooth transition between regimes. For asymmetric error scenarios, 
+Quantile loss introduces flexibility \cite{Koenker2001}:
+
+$$L_{Quantile}(y, \hat{y}) = \sum_{i=1}^{n}(q(y_i - \hat{y}_i)_+ + (1-q)(\hat{y}_i - y_i)_+)$$
+
+where $(x)_+ = \max(0, x)$ and $q \in (0, 1)$ determines the quantile. 
+For audio generation with count data characteristics, 
+Poisson loss can be employed \cite{Lambert1992}:
+
+$$L_{Poisson}(y, \hat{y}) = \frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i\log(\hat{y}_i))$$
+
+\subsection{Perceptual and Spectral Losses}
+For music generation specifically, spectral losses have proven more effective than direct waveform losses, 
+as they better align with human auditory perception. 
+The \gls{stft} loss computes the distance between the spectrograms of generated and target audio:
+
+$$L_{\gls{stft}} = |||\text{\gls{stft}}(y)| - |\text{\gls{stft}}(\hat{y})|||_F$$
+
+Multi-resolution \gls{stft} loss \cite{Yamamoto2020} extends this concept across various window sizes and hop lengths:
+
+$$L_{\gls{stft}} = \sum_{m=1}^{M} \left( \lambda_{mag}^{(m)} \cdot |||\text{\gls{stft}}_m(y)| - |\text{\gls{stft}}_m(\hat{y})|||_F + \lambda_{sc}^{(m)} \cdot L_{sc}^{(m)} \right)$$
+
+where $M$ is the number of \gls{stft} resolutions and $L_{sc}^{(m)}$ is the spectral convergence term. 
+The Mel-Spectrogram loss similarly operates on mel-scaled spectrograms to better approximate human auditory perception \cite{Kumar2019}:
+
+$$L_{Mel} = ||\text{Mel}(y) - \text{Mel}(\hat{y})||_1$$
+
+Structural Similarity Index Measure (SSIM) \cite{Wang2004} evaluates similarities in luminance, contrast, 
+and structure between spectrograms:
+
+$$L_{SSIM} = 1 - \text{SSIM}(\text{Spec}(y), \text{Spec}(\hat{y}))$$
+
+\subsection{Adversarial and Feature-Based Losses}
+To capture high-level structural and timbral features, many recent models incorporate adversarial losses through discriminator networks. 
+The standard adversarial loss follows the \gls{gan} formulation \cite{Goodfellow2014}:
+
+$$L_{adv} = \mathbb{E}_{y \sim p_{data}}[\log D(y)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))]$$
+
+Wasserstein \gls{gan} loss \cite{Arjovsky2017} provides improved training stability:
+
+$$L_{WGAN} = \mathbb{E}_{y \sim p_{data}}[D(y)] - \mathbb{E}_{z \sim p_z}[D(G(z))]$$
+
+Feature matching losses derived from the discriminator's intermediate layers further enhance output quality \cite{Isola2017}:
+
+$$L_{feat} = \sum_{i=1}^{L} \frac{1}{N_i} ||D^i(y) - D^i(G(z))||_1$$
+
+The \gls{kl} divergence loss, crucial for training variational autoencoders, 
+is defined as \cite{Kingma2013}:
+
+$$L_{KL} = D_{KL}(q_\phi(z|x) || p(z)) = \frac{1}{2}\sum_{j=1}^{J}(1 + \log(\sigma_j^2) - \mu_j^2 - \sigma_j^2)$$
+
+where $\mu_j$ and $\sigma_j$ are the parameters of the approximated posterior.
+
+\subsection{Advanced Rectified Loss Functions}
+\label{subsec:advanced-rectified-loss-functions}
+
+Recent innovations have introduced specialized losses specifically designed for audio generation challenges. 
+The \gls{rehe} \cite{Terven2025} modifies the standard Huber loss by rectifying the error values:
+
+$$L_{\text{\gls{rehe}}}(y, \hat{y}) = 
+\begin{cases}
+    \frac{1}{2}\max(0, y - \hat{y})^2, & \text{if } \max(0, y - \hat{y}) \leq \delta \\
+    \delta(\max(0, y - \hat{y}) - \frac{1}{2}\delta), & \text{otherwise}
+\end{cases}$$
+
+This rectification constrains penalties to one-sided deviations that are perceptually more relevant for audio signals, 
+particularly for preserving rhythmic structures and musical dynamics. 
+The \gls{rehae} \cite{Terven2025} further extends this concept with asymmetric handling of positive and negative errors:
+
+$$L_{\text{\gls{rehae}}}(y, \hat{y}) = 
+\begin{cases}
+    \frac{1}{2}(y - \hat{y})^2, & \text{if } 0 \leq y - \hat{y} \leq \delta_1 \\
+    \delta_1(y - \hat{y} - \frac{1}{2}\delta_1), & \text{if } y - \hat{y} > \delta_1 \\
+    \frac{1}{2\alpha}(y - \hat{y})^2, & \text{if } \delta_2 \leq y - \hat{y} < 0 \\
+    \frac{\delta_2}{\alpha}(|y - \hat{y}| - \frac{1}{2}\delta_2), & \text{if } y - \hat{y} < \delta_2
+\end{cases}$$
+
+where $\delta_1$, $\delta_2$, and $\alpha$ are hyperparameters controlling the transition points and scaling factors for positive and negative errors.
+
+\subsection{Function Metric Selection}
+\label{subsec:function-metric-selection}
+
+Comparative analysis with alternative loss functions reveals that \gls{mse} often leads to over-smoothed audio lacking
+sharp transients essential for rhythmic clarity \cite{Saleh2022}, while \gls{mae} can struggle with appropriate 
+gradient scaling for different error magnitudes \cite{Willmott2005}.
+Standard Huber loss, though balanced, lacks the targeted penalization capabilities of ReHE and \gls{rehae} \cite{Huber1992}.
+Spectral losses like \gls{stft} provide frequency-domain sensitivity but may not adequately prioritize temporal 
+alignment critical for lyric-to-music synchronization \cite{Yamamoto2020}.
+
+Therefore, we adopt \gls{rehe} and \gls{rehae} as primary loss functions for several compelling reasons.
+First, audio signals, particularly music, exhibit asymmetric error sensitivity—certain types of errors 
+(e.g., missing note onsets or vocal misalignment) are perceptually more detrimental than others.
+The rectified nature of \gls{rehe} allows the model to prioritize these perceptually significant 
+errors while being robust to less critical deviations \cite{Terven2025}.
+
+Second, the asymmetric handling in \gls{rehae} enables fine-grained control over different error types.
+By configuring $\delta_1$, $\delta_2$, and $\alpha$ appropriately, Soundsation can impose 
+different penalties on errors that affect rhythmic integrity versus those that merely alter timbral characteristics. 
+This property is particularly crucial for lyrics-to-song generation,
+where maintaining rhythmic synchronization between vocals and accompaniment is paramount.
+
+Third, both \gls{rehe} and \gls{rehae} maintain differentiability throughout their domains,
+ensuring stable gradient flow during training while providing robust handling of outliers \cite{Terven2025}.
+This combination of mathematical properties makes them ideal for the complex multi-objective
+optimization required in music generation.

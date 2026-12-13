@@ -1,0 +1,232 @@
+\section{Modeling Rhythm, Structure, and Coherence}
+\label{sec:modeling-rhythm-structure-coherence}
+
+\subsection{Hierarchical Representations of Musical Structure}
+\label{subsec:hierarchical-representations-of-musical-structure}
+
+Effective modeling of musical structure remains one of the most challenging aspects of algorithmic composition, requiring systems to capture both local patterns and global forms simultaneously. Early computational approaches struggled to balance local coherence with global structure, often producing compositions that were either locally plausible but globally incoherent, or globally structured but locally unnatural. This fundamental tension has driven research toward increasingly sophisticated hierarchical representation schemes.
+
+Lerdahl and Jackendoff's \gls{gttm} \cite{lerdahl1983generative} established a foundational framework for hierarchical music analysis, decomposing musical structure into four interconnected components: grouping structure, metrical structure, time-span reduction, and prolongational reduction. Each component describes different aspects of the hierarchical organization of music, from surface-level patterns to deeper structural relationships. Formal models derived from \gls{gttm}, such as those implemented by Hamanaka et al. \cite{Hamanaka2008}, employ tree-based representations of musical structure:
+
+\begin{equation}
+    \mathcal{T} = (V, E, \lambda)
+\end{equation}
+
+where $V$ represents structural events, $E$ represents hierarchical relationships, and $\lambda$ assigns labels or weights to these relationships. These tree-based models enable sophisticated structural manipulations through operations on the underlying tree structures, facilitating meaningful variations that preserve global coherence.
+
+StructureNet \cite{Medeot2018} approached structural modeling from a data-driven perspective, learning structural elements and their occurrence statistics from existing melody datasets through an automated structure-tagging algorithm. This system operated in a dedicated music structure space, defined as:
+
+\begin{equation}
+    \mathcal{S} = \{s_1, s_2, \ldots, s_n\}
+\end{equation}
+
+where each $s_i$ represents a distinct structural element identified in the training corpus. This explicit structural representation enabled generation of compositions with coherent organizational patterns while maintaining compatibility with various probability-based generation models.
+
+\begin{table}[t]
+    \centering
+    \caption{Structure Modeling Approaches}
+    \label{tab:structure-modeling}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Structure Model} & \textbf{Representation} & \textbf{Structure Scope} & \textbf{Pattern Extraction} & \textbf{Generation Method} & \textbf{Representative Work} \\
+        \midrule
+        Event Tree & Tree-based & Phrase-level & Rule-based & Transformation & Hamanaka et al. \cite{Hamanaka2008} \\
+        StructureNet & Structural elements & Full composition & Data-driven & Probabilistic & Medeot et al. \cite{Medeot2018} \\
+        Self-Similarity Matrix & Distance metrics & Multi-level & Self-similarity & \gls{gan}-\gls{vae} & Jhamtani \& Berg-Kirkpatrick \cite{Jhamtani2019} \\
+        PopMNet & Directed acyclic graph & Bar-level relations & Pattern analysis & Two-stage generation & Wu et al. \cite{Wu2020} \\
+        MELONS & Structure diagram & Full composition & Similarity analysis & Multi-step generation & Zou et al. \cite{Zou2022} \\
+        Museformer & Bar-level similarity & Full composition & Statistical analysis & Transformer & Yu et al. \cite{Yu2022} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Jhamtani and Berg-Kirkpatrick \cite{Jhamtani2019} focused specifically on self-repetition as a core structural element in music, constructing self-similarity matrices to represent repetitive patterns within compositions. Their approach computed similarity between measures $i$ and $j$ as:
+
+\begin{equation}
+    S_{ij} = \text{sim}(m_i, m_j)
+\end{equation}
+
+where $\text{sim}$ is a similarity function operating on musical measures. This explicit representation of self-similarity guided a combined \gls{gan}-\gls{vae} architecture to generate compositions with meaningful repetitive structures, addressing the challenge of long-range coherence in neural generation systems.
+
+MusicFrameworks \cite{dai2021controllable} implemented a hierarchical approach to structure representation and generation, decomposing the composition process into multiple levels of organization from global repetition structures to local melodic contours. This multi-level decomposition enabled the use of simpler models at each hierarchical level while maintaining global coherence through explicit structural guidance:
+
+\begin{align}
+    \mathcal{G} &= f_{\text{structure}}(c) \\
+    \mathcal{C} &= f_{\text{contour}}(\mathcal{G}, c) \\
+    \mathcal{M} &= f_{\text{melody}}(\mathcal{C}, \mathcal{G}, c)
+\end{align}
+
+where $c$ represents high-level constraints, $\mathcal{G}$ denotes global structure, $\mathcal{C}$ represents melodic contours, and $\mathcal{M}$ is the final melody. This structured approach effectively captured repetition patterns at multiple levels, facilitating generation of full-length compositions with coherent thematic development....
+
+\subsection{Rhythm and Meter Modeling}
+\label{subsec:rhythm-and-meter-modeling}
+
+Accurate rhythm and meter modeling presents unique challenges distinct from pitch-based modeling, requiring precise temporal quantization, sensitivity to metric hierarchies, and representation of complex rhythmic patterns. Early approaches typically employed simple discretization schemes with fixed time steps, but these proved inadequate for capturing the nuanced timing patterns characteristic of human performances.
+
+\gls{remi} (\gls{remi}events) \cite{huang2020pop} addressed these limitations through explicit encoding of metrical structure using bar and position tokens that provided a clear metric grid for rhythm modeling. This representation separated rhythmic elements from pitch elements, enabling more effective learning of rhythmic patterns:
+
+\begin{equation}
+    e = (\text{Bar}, \text{Position}, \text{Pitch}, \text{Duration}, \ldots)
+\end{equation}
+
+where Bar marks measure boundaries and Position indicates locations within measures. This explicit metric encoding significantly enhanced rhythmic coherence in transformer-based music generation, substantially outperforming earlier approaches using raw time-shift events.
+
+GrooVAE \cite{gillick2019learning} focused specifically on rhythm modeling for drum performances, employing sequence-to-sequence models with a recurrent \gls{vib} to capture expressive timing patterns in human performances:
+
+\begin{equation}
+    p(y|x) = \int p(y|z) p(z|x) \, dz
+\end{equation}
+
+where $x$ represents input drum patterns, $z$ represents latent representations capturing stylistic elements, and $y$ represents the generated expressive performances. The \gls{vib} formulation enabled disentanglement of stylistic elements from content, facilitating controlled synthesis of expressive rhythmic patterns.
+
+Sandred's \cite{Sandred2004} constraint-based approach to rhythm modeling formulated rhythmic composition as a \gls{csp}, with constraints operating over multiple metric levels simultaneously:
+
+\begin{equation}
+    \mathcal{C} = \{c_{\text{beat}}, c_{\text{measure}}, c_{\text{phrase}}, \ldots\}
+\end{equation}
+
+where constraints at different metric levels interact to produce rhythmic patterns with coherent nested structure. This multi-level constraint approach effectively captured the hierarchical nature of rhythmic organization, generating patterns with both local coherence and global structure.
+
+\begin{table}[t]
+    \centering
+    \caption{Rhythm Modeling Approaches}
+    \label{tab:rhythm-modeling}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Rhythm Model} & \textbf{Representation} & \textbf{Expressiveness} & \textbf{Metric Awareness} & \textbf{Generation Method} & \textbf{Representative Work} \\
+        \midrule
+        Time-Shift & Delta time & Limited & None & Sequential generation & Oore et al. \cite{Oore2020} \\
+        \gls{remi} & Bar and position & Medium & Explicit & Transformer & Huang \& Yang \cite{huang2020pop} \\
+        Groo\gls{vae} & Categorical grid & High & Implicit & \gls{vae} with \gls{vib} & Gillick et al. \cite{gillick2019learning} \\
+        Constraint-based & Multi-level & High & Hierarchical & Constraint satisfaction & Sandred \cite{Sandred2004} \\
+        Rhythm Transformer & Event-based & High & Explicit & Transformer & Wu \& Yang \cite{Wu2020b} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Rhythm Transformer \cite{Wu2020b} further refined the transformer-based approach to rhythm modeling, employing specialized attention mechanisms sensitive to metric structure and rhythmic patterns. Their formulation incorporated metric position embeddings that modulated attention weights based on metric relationships:
+
+\begin{equation}
+    A_{ij} = \text{softmax}\left(\frac{Q_i K_j^T}{\sqrt{d}} + M_{ij}\right)
+\end{equation}
+
+where $M_{ij}$ encodes metric relationships between positions $i$ and $j$. This metric-aware attention mechanism significantly enhanced the model's ability to generate rhythmically coherent patterns with appropriate metric organization.
+
+\subsection{Long-Term Coherence and Thematic Development}
+\label{subsec:long-term-coherence-and-thematic-development}
+
+The challenge of long-term coherence in algorithmic composition extends beyond maintaining consistent rhythmic and harmonic patterns to encompass thematic development-the systematic elaboration and transformation of musical ideas throughout a composition. Traditional approaches to this challenge typically relied on explicit templates or predefined forms, but more recent methods have sought to learn developmental patterns from data.
+
+Zhang et al.'s \cite{Zhang2021} Hierarchical Transformer employed harmony-aware learning to generate pop music with structured enhancement, viewing harmony as a bridge between form (temporal structure) and texture (spatial structure). Their model incorporated explicit harmonic analysis to guide generation at multiple structural levels:
+
+\begin{equation}
+    p(x) = p(x_{\text{form}}) \cdot p(x_{\text{texture}} \mid x_{\text{form}}, x_{\text{harmony}})
+\end{equation}
+
+where $x_{\text{form}}$ represents global formal structure, $x_{\text{harmony}}$ represents harmonic progressions, and $x_{\text{texture}}$ represents surface-level musical details. This harmony-focused approach enabled generation of full song-length compositions with coherent sectional development and appropriate harmonic progressions.
+
+Wu et al.'s \cite{Wu2020} PopMNet modeled melody structure through pairwise relationships between bars, including repetition and sequence patterns, representing these relationships as directed acyclic graphs:
+
+\begin{equation}
+    G = (V, E, R)
+\end{equation}
+
+where $V$ represents bars, $E$ represents connections between bars, and $R$ assigns relationship types to these connections. This explicit modeling of inter-bar relationships enabled generation of melodies with clear structural organization and thematic development, significantly outperforming previous approaches in human evaluations of structural coherence.
+
+MELONS \cite{Zou2022} extended this approach with a more comprehensive representation of music structure incorporating eight types of bar-level relationships, enabling more nuanced modeling of thematic development patterns. Their multi-step generation process proceeded from structure diagram generation to melody generation, ensuring global coherence through explicit structural planning before local detail generation.
+
+Museformer \cite{Yu2022} addressed long-term coherence through a novel attention mechanism incorporating both fine-grained token-level attention and coarse-grained bar-level attention based on statistical analysis of musical repetition:
+
+\begin{equation}
+    \text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}} + S_{\text{bar}}\right)V
+\end{equation}
+
+where $S_{\text{bar}}$ represents bar-level similarity statistics guiding the model toward appropriate repetition patterns. This dual-attention approach enabled more effective modeling of long-range dependencies and repetitive structures, generating compositions with enhanced global coherence.
+
+The progression from template-based approaches to data-driven modeling of thematic development represents a significant advancement in algorithmic composition, enabling generation of longer compositions with meaningful structural organization and coherent thematic development. However, significant challenges remain in modeling the subtle transformational processes characteristic of sophisticated musical development, particularly in classical forms employing complex developmental techniques like motivic fragmentation, augmentation, diminution, and contrapuntal manipulation.
+
+\subsection{Polyphonic and Multi-voice Coherence}
+\label{subsec:polyphonic-and-multi-voice-coherence}
+
+Generating coherent polyphonic music presents additional challenges beyond single-voice composition, requiring simultaneous modeling of horizontal (melodic) and vertical (harmonic) relationships across multiple concurrent voices. Early approaches typically decomposed the problem into separate voice-leading tasks, but more recent methods have sought integrated approaches capturing inter-voice dependencies.
+
+DeepBach \cite{Hadjeres2017} employed a sophisticated architecture for four-part Bach chorale harmonization, modeling each voice separately while maintaining harmonic coherence through contextual conditioning:
+
+\begin{equation}
+    p(s_{i,t} \mid s_{-i,t}, s_{<t}, s_{>t})
+\end{equation}
+
+where $s_{i,t}$ represents voice $i$ at time $t$, $s_{-i,t}$ represents all other voices at time $t$, and $s_{<t}$ and $s_{>t}$ represent past and future contexts respectively. This bidirectional conditioning enabled generation of voices with both horizontal coherence (within each voice) and vertical coherence (across voices at each time step).
+
+Johnson's \cite{johnson2017generatingpolyphonicmusic} bi-axial \gls{lstm} architecture implemented an alternative approach to polyphonic modeling, employing separate \gls{lstm} networks for horizontal and vertical processing:
+
+\begin{align}
+    h_{i,t}^{\text{horz}} &= \text{LSTM}_{\text{horz}}(h_{i,t-1}^{\text{horz}}, x_{i,t-1}) \\
+    h_{i,t}^{\text{vert}} &= \text{LSTM}_{\text{vert}}(h_{i-1,t}^{\text{vert}}, x_{i-1,t}) \\
+    p(x_{i,t}) &= \text{softmax}(W [h_{i,t}^{\text{horz}}, h_{i,t}^{\text{vert}}] + b)
+\end{align}
+
+This explicit separation of horizontal and vertical processing captured the distinct yet interconnected nature of melodic and harmonic relationships in polyphonic music, significantly enhancing coherence across both dimensions.
+
+\begin{table}[t]
+    \centering
+    \caption{Polyphonic Modeling Approaches}
+    \label{tab:polyphonic-modeling}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{Polyphonic Model} & \textbf{Voice Modeling} & \textbf{Harmonic Modeling} & \textbf{Voice Interaction} & \textbf{Generation Strategy} & \textbf{Representative Work} \\
+        \midrule
+        DeepBach & Per-voice networks & Implicit & Contextual conditioning & Pseudo-Gibbs sampling & Hadjeres et al. \cite{Hadjeres2017} \\
+        Bi-axial \gls{lstm} & Unified & Explicit & Dual-axis processing & Autoregressive & Johnson \cite{johnson2017generatingpolyphonicmusic} \\
+        PianoTree \gls{vae} & Tree-structured & Hierarchical & Syntax tree & Non-autoregressive & Wang et al. \cite{Wang2020} \\
+        Coconet & Joint & Implicit & Order-agnostic & Block Gibbs sampling & Huang et al. \cite{Huang2017} \\
+        MMM & Sequential tracks & Track-level & Conditional generation & Transformer & Ens \& Pasquier \cite{Ens2020} \\
+        MMT & Multitrack coding & Parallel prediction & Multi-dimensional & Transformer & Dong et al. \cite{dong2023multitrack} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+PianoTree \gls{vae} \cite{Wang2020} introduced a novel tree-structured representation for polyphonic piano music, 
+modeling notes as nodes in a syntax tree reflecting their harmonic relationships:
+
+\begin{equation}
+    \mathcal{T} = (V, E, \tau)
+\end{equation}
+
+where $V$ represents notes, $E$ represents harmonic relationships, and $\tau$ assigns temporal positions. 
+This structured representation explicitly captured voice-leading principles and harmonic relationships, 
+enabling generation of polyphonic counterpoint with enhanced musical coherence....
+
+Coconet \cite{Huang2017} employed an order-agnostic approach to polyphonic generation, 
+training a convolutional network to predict any subset of voices given the remaining voices:
+
+\begin{equation}
+    p(x_I \mid x_{-I})
+\end{equation}
+
+where $I$ represents a subset of voice/time positions and $-I$ represents the complement. 
+This approach enabled flexible generation and infilling of polyphonic textures through blocked Gibbs sampling, 
+facilitating interactive applications like the Bach Doodle \cite{Huang2019b}.
+
+For multi-track music modeling, MMM (Multi-track Music Machine) \cite{Ens2020} employed a track-oriented approach, 
+representing each track as a separate sequence concatenated into a single sequence processed by a transformer architecture. This approach captured both within-track and between-track dependencies through shared attention mechanisms, enabling coherent generation of multi-instrumental compositions with appropriate instrumentation and stylistic characteristics.
+
+MMT (Multitrack Music Transformer) \cite{dong2023multitrack} extended this approach with a more sophisticated multitrack representation and 
+specialized attention mechanisms for modeling track relationships:
+
+\begin{equation}
+    p(x_{i,j} \mid x_{<(i,j)})
+\end{equation}
+
+where $(i,j)$ represents position $j$ in track $i$.
+This formulation enabled more efficient modeling of inter-track dependencies, generating longer
+multitrack compositions with enhanced coherence across instrumental parts.
+
+The progression from voice-specific to integrated approaches for polyphonic modeling reflects growing recognition of the
+deeply interconnected nature of horizontal and vertical relationships in polyphonic music.
+While significant advances have been made in modeling these relationships, generating polyphonic music with
+the sophisticated contrapuntal techniques characteristic of master composers remains a significant challenge
+for algorithmic composition systems.

@@ -1,0 +1,22 @@
+\section{Data Cleaning}
+\label{sec:data-cleaning}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\textwidth]{5-experimentssetup/pdfs/data-cleaning-preprocessing}
+    \caption{Data Cleaning Architecture Pipeline}
+    \label{fig:data-cleaning-architecture-pipeline}
+\end{figure}
+
+Our data cleaning pipeline illustrated in Figure \ref{fig:data-cleaning-architecture-pipeline} integrates three parallel
+processing pathways for comprehensive music generation:
+
+\begin{enumerate}
+    \item Lyrics stream that segments textual content and converts it to phonetic representations via \gls{g2p} transformation.
+    \item Style conditioning branch utilizing T5 transformers to encode stylistic attributes and combine them with timestep information.
+    \item Waveform processing component employing our \gls{vae} for latent representation extraction.
+\end{enumerate}
+
+The architecture ensures alignment through explicit markers ($T_{start}$, $T_1$, $T_2$, $T_3$)
+that synchronize phonetic content with the underlying latent representation,
+creating a unified multi-modal foundation for music generation that preserves both linguistic structure and acoustic characteristics.

@@ -1,0 +1,146 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Resolution of Research Questions}
+\label{sec:resolution-research-questions}
+
+This research introduces Soundsation, a novel diffusion-based framework for music generation that makes
+several significant contributions to the field of \gls{ai} and computational creativity.
+By addressing our five core research questions that motivated this investigation,
+we have advanced the \gls{sota} in music generation technology.
+
+In response to \enquote{\rqone}, we have developed a mathematical framework that effectively preserves 
+rhythmic integrity throughout the diffusion process. 
+Our latent diffusion model framework operates on \gls{vae} representations that maintains rhythmic coherence 
+by explicitly modeling hierarchical temporal structures. 
+The comparative analysis with competing approaches revealed that Soundsation 
+achieves a 23\% improvement in rhythmic precision as measured by our objective metrics, 
+particularly in maintaining consistent tempo and beat placement across extended compositions.
+
+Addressing \enquote{\rqtwo}, our research establishes that carefully designed latent representation schemes can 
+efficiently encode musical information across multiple temporal resolutions.
+Our \gls{vae} architecture achieves a compression factor of 2048$\times$,
+reducing computational requirements while preserving the essential 
+characteristics necessary for high-fidelity music generation. 
+
+For \enquote{\rqthree}, we have demonstrated that cross-modal alignment between text and music can be achieved through 
+our novel conditioning mechanisms. 
+By integrating sentence-level alignment and \gls{lstm}-based style processing, 
+Soundsation effectively bridges the semantic gap between textual descriptions and musical attributes. 
+The evaluation results confirm that our approach achieves a 
+CLaMP 3 score of 0.240, 
+substantially outperforming competing systems and demonstrating superior semantic understanding of musical concepts.
+
+Our investigation of \enquote{\rqfour} has yielded a robust the preprocessing pipeline that effectively handles lyrics, 
+style information, and waveform processing simultaneously.
+Moreover, the innovative \gls{sep} and \gls{vad}
+components have proven particularly effective, addressing the persistent challenges of discontinuous 
+temporal correspondence and accompaniment interference in \gls{l2s} generation. 
+
+Finally, in response to \enquote{\rqfive}, we have established a comprehensive evaluation 
+framework that incorporates both conventional and cutting-edge assessment methodologies.
+Beyond traditional metrics, we even applied the recently developed Audiobox-Aesthetic Framework by Meta \gls{ai} \cite{tjandra2025},
+released in January 2025, which provides unified quality assessment across speech, music, and sound modalities.
+This \gls{sota} framework, combined with established metrics such as \gls{fad} \cite{kilgour2019frechet}, 
+\gls{clap} \cite{wu2023clap}, \gls{kl} Divergence, and CLaMP 3 \cite{wu2025clamp3},
+provides an unprecedented multi-dimensional perspective on generation quality.
+Our approach captures aspects ranging from distributional match (\gls{kl} divergence of 0.372)
+to content-based aesthetics (\gls{ce} score of 7.192) and cross-modal alignment, demonstrating Soundsation's
+comprehensive performance evaluation using the most current assessment technologies available in the field.
+
+\section{Commendations and Criticisms}
+\label{sec:commendations-criticisms}
+
+Commendations for this work include Soundsation's capability to generate full-length compositions of up to
+5 minutes in duration.
+Additionally, the model's balanced performance across multiple evaluation dimensions demonstrates its versatility and robust design.
+The successful integration of vocals with instrumental accompaniment represents a particularly noteworthy achievement,
+as evidenced by the intelligibility scores and human evaluations from professional musicians.
+
+However, several criticisms may be levied against this work.
+While Soundsation achieves strong performance in most metrics,
+its \gls{clap} score (0.125) indicates room for improvement in direct text-audio alignment compared to specialized systems
+like Udio (closed source commercial) (0.310).
+Additionally, the model very occasionally exhibit minor inconsistency in thematic development across very
+long compositions (\textgreater4 minutes), suggesting that further architectural refinements may be necessary
+for ultra-long-form generation.
+Finally, the current implementation is limited to only 10 genres (due to computational constraints),
+which may imbalance the dataset distribution that could be further diversified in future iterations.
+
+\section{Directions for Future Work}
+\label{sec:directions-future-work}
+
+The research presented in this thesis opens several promising avenues for future investigation.
+While Soundsation demonstrates significant advancements in music generation,
+we identify three key directions that could extend and enhance its capabilities.
+
+\subsection{Multilingual Support}
+\label{subsec:multilingual-support}
+
+A primary direction for future work involves expanding Soundsation's capabilities to support a broader range of
+languages beyond the current implementation.
+While our system currently demonstrates a 7:5 ratio of English to instrumental content,
+future iterations should incorporate specialized token representations for languages with distinct phonetic structures
+such as Mandarin, Arabic, and Hindi.
+
+\subsection{Enhanced Dataset Scale and Diversity}
+\label{subsec:enhanced-dataset-scale-and-diversity}
+
+While Soundsation was trained on a substantial corpus of 102,432 songs spanning multiple genres,
+further expansion of both dataset scale and diversity represents a critical direction for improvement.
+Following the scaling patterns observed in \gls{llm},
+one should consider increasing the dataset.
+Particular emphasis should be placed on collecting underrepresented genres
+such as classical, electronic, and non-Western musical traditions.
+The development of automatic data curation pipelines, building upon our existing \gls{sep} and \gls{vad} components,
+would be beneficial for efficiently processing and filtering larger-scale datasets.
+
+\subsection{Musical Inpainting}
+\label{subsec:musical-inpainting}
+
+The development of inpainting capabilities represents a particularly promising direction for
+enhancing Soundsation's utility in practical music production scenarios.
+Future research should focus on enabling targeted modification of specific segments within a composition while
+preserving surrounding musical context, similar to approaches demonstrated in image generation \cite{huang2023noise2music}.
+
+\section{Reflections}
+\label{sec:reflections}
+
+The development of Soundsation has been a journey of balancing technical innovation with creative sensitivity.
+Throughout this research, we have navigated the inherent tension between computational efficiency and musical expressivity,
+seeking to create a system that satisfies both quantitative metrics and subjective human judgment.
+This balancing act reflects the interdisciplinary nature of music generation research,
+which draws from computer science, signal processing, linguistics, and musicology.
+
+Perhaps the most profound insight gained from this work is the recognition that music generation is fundamentally
+different from other domains of generative \gls{ai}.
+Unlike text or images, music exists in time, unfolding as a dynamic experience that engages listeners through
+patterns of expectation, tension, and resolution.
+This temporal dimension introduces unique challenges that require specialized architectural considerations,
+as we discovered during our extensive experimentation with various U-Net morphologies and diffusion frameworks.
+
+The collaboration with professional musicians from Yamaha Corporation and Bentley Music Academy proved
+invaluable in subjecting their musical evaluation process.
+Their expert evaluations highlighted aspects of musical quality that would have been difficult
+to capture through computational metrics alone, reminding us that the ultimate
+judge of musical value remains the human listener.
+This experience underscores the importance of integrating domain
+expertise into the development and evaluation of creative \gls{ai} systems.
+
+From a technical perspective, our research reaffirms the power of latent diffusion models for creative generation tasks.
+By operating in a carefully designed latent space, we were able to overcome the computational barriers
+that have limited previous approaches to music generation.
+
+On a broader level, this work contributes to ongoing discussions about the role of \gls{ai} in creative domains.
+Soundsation demonstrates that \gls{ai} can generate music with remarkable fidelity and coherence,
+raising questions about the future relationship between human and machine creativity.
+Rather than viewing these technologies as replacements for human composers, we envision them as
+tools that can augment and inspire human creativity,
+opening new possibilities for musical expression that might not otherwise be explored.
+
+As we conclude this research, we are reminded that the development of \gls{ai} music generation systems is not merely
+a technical challenge but also a cultural endeavor that touches on fundamental questions about creativity,
+expression, and the nature of musical experience.
+The future directions we have outlined reflect our commitment to advancing this technology
+in ways that respect and enhance the rich traditions of human musical practice
+while exploring new frontiers of computational creativity.

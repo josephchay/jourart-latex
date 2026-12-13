@@ -1,0 +1,74 @@
+\section{U-Net Architectures}
+\label{sec:unet-architectures}
+
+\subsection{Morphological Overview}
+\label{subsec:morphological-overview}
+
+The U-Net architecture has emerged as a dominant framework in deep learning, particularly for tasks involving image segmentation and generation.
+Originally developed for biomedical applications, its design principles have been adapted across various domains and dimensionalities, showcasing its versatility and effectiveness.
+This literature review explores the evolution of U-Net architectures, including 1D, 2D, and 3D variants, as well as specialized adaptations that enhance performance across diverse applications, with a specific focus on their potential benefits in the domain of music generation.
+
+The first foundational work \cite{ronneberger2015unet} introduction of the foundational U-Net architecture 
+features a symmetric encoder-decoder structure that facilitates precise localization. 
+The contracting path captures contextual information through convolutional layers and pooling operations, while the expansive path enables high-resolution output by concatenating features from corresponding layers in the contracting path. This architecture has demonstrated exceptional efficacy in biomedical image segmentation tasks, particularly in delineating complex anatomical structures.
+
+The 2D U-Net has found extensive application in various medical imaging modalities, such as MRI and CT scans.
+The \gls{dcunet} variation was introduced \cite{huang2017densely}, which integrates dense connections between layers to improve feature propagation and mitigate issues related to vanishing gradients. This adaptation has shown improved accuracy in segmenting small organs and intricate structures due to its capacity to leverage multi-layer features effectively.
+
+The extension of U-Net into three dimensions is encapsulated in the 3D U-Net architecture, 
+which is tailored for volumetric data such as CT or MRI scans \cite{cciccek20163d}, 
+and then further demonstrated that the 3D U-Net excels in tasks such as brain tumor segmentation \cite{isensee2018brain} by capturing spatial context across multiple slices.
+
+Emerging research has also explored the application of U-Net architectures to one-dimensional data scenarios, 
+such as time-series analysis and audio signal processing. The effectiveness of a 1D U-Net for speech enhancement tasks was illuminated \cite{defossez2019demucs} by its applicability beyond traditional image segmentation, through adaptation of convolutional operations to handle sequential data.
+
+More Specialized U-Net variants have been developed to address specific challenges and enhance performance. The Residual U-Net incorporates residual connections inspired by ResNet architectures to facilitate the training of deeper networks without encountering degradation issues \cite{zhang2018road}. UNet++ introduces nested skip pathways between the encoder and decoder networks, enhancing feature reuse and improving segmentation accuracy \cite{zhou2018unet++}. A multi-scale version approach – MUNet further demonstrated the dynamicity of the UNet++ architecture after its designed for medical image segmentation that utilize feature pyramids to connect encoder and decoder paths effectively \cite{xiang2020munet}.
+
+The versatility of U-Net variants has also been demonstrated across various fields beyond medical imaging. One such was a modified U-Net architecture for land cover classification from satellite imagery \cite{xu2018building}, illustrating its adaptability to different types of data. Recent advancements have seen bolder moves with applications of U-Nets in natural language processing tasks, where they are utilized for text segmentation and classification \cite{luo2018unet}.
+
+In the context of music generation, the U-Net architecture holds immense potential. The ability to capture and generate high-resolution features through multi-scale processing can be leveraged to generate complex musical structures and capture long-term dependencies in music. The success of 1D U-Nets in speech enhancement suggests their applicability in modeling sequential audio data, making them well-suited for music generation tasks.
+
+Moreover, the adaptability of U-Net variants to different dimensionalities and data types opens up possibilities for multi-modal music generation. For instance, combining 2D U-Nets for image-based music generation with 1D U-Nets for audio processing could enable the creation of visually-guided music compositions. The incorporation of specialized U-Net variants, such as the Residual U-Net or UNet++, could further enhance the modeling capacity and generation quality of music generation systems.
+
+Their ability to capture and generate high-resolution features, handle multi-scale information are desirable towards processing audio mel-spectrograms. Supplemented by its capabilities of morphing into different dimensionalities laid groundwork as promising candidates for music generation. Moreover, multiple studies have implemented numerical successful variants that prove its architecture to be reliable and powerful.
+
+\subsection{Current Limitations}
+\label{subsec:current-limitations}
+
+Despite the versatility of U-Net architectures, several significant limitations exist when adapting them for text-to-music generation tasks. \cite{stoller2018wave} identified a fundamental issue with many audio-based U-Net implementations: they often operate solely on magnitude spectrograms, which results in the loss of critical phase information. This decoupling of phase from magnitude introduces artifacts during reconstruction, especially noticeable in complex musical elements such as percussive sounds and bass lines.
+
+Additionally, most spectrogram-based approaches rely on fixed spectral transformations with hyperparameters that cannot be jointly optimized with the model parameters, resulting in suboptimal representations for the specific task. \cite{dhariwal2020jukebox} demonstrated that this inflexibility particularly affects the model's ability to correctly represent and generate subtle musical nuances.
+
+Another significant challenge is the need for extensive temporal context in music generation.
+The Wave-U-Net implementation \cite{stoller2018wave} highlighted boundary inconsistencies that emerge when processing audio in sequential chunks, causing abrupt changes in loudness and timbral qualities that disrupt the musical coherence. This temporal discontinuity becomes particularly problematic when generating music from text prompts, as semantic consistency must be maintained throughout the entire composition.
+
+Traditional U-Net approaches also struggle with the high dimensionality and multi-source nature of music.
+The standard practice involves training dedicated models for each instrument or source, resulting in inefficient resource utilization and potential inconsistencies across different models. \cite{meseguer2019conditioned} noted that this approach fails to leverage the commonalities between different instruments, limiting the model's ability to generate cohesive multi-instrumental music from textual descriptions.
+
+Furthermore, conventional U-Nets lack explicit mechanisms for incorporating textual conditioning in a way that effectively controls musical attributes. Recent text-to-music models require sophisticated conditioning schemes that go beyond simple concatenation or feature injection, as identified in the diffusion-based approaches \cite{huang2023noise2music}.
+
+\subsection{Improvements and Future Directions}
+\label{subsec:improvements-and-future-directions}
+
+To address these limitations, several promising directions for U-Net architecture improvements emerge.
+First, following the success of Wave-U-Net \cite{stoller2018wave} and Demucs \cite{defossez2019demucs},
+operating directly in the time domain rather than on spectrograms allows joint learning of phase and magnitude information, potentially producing higher-quality audio with fewer artifacts. Our proposed architecture incorporates this insight by processing waveforms directly while maintaining the multi-scale feature extraction capabilities of the U-Net structure.
+
+A second critical improvement involves the incorporation of effective text conditioning mechanisms.
+Drawing inspiration from the \gls{cunet} \cite{meseguer2019conditioned}, which uses \gls{film}
+to control separation tasks, we propose a more flexible text conditioning approach that integrates both global and local text representations at multiple levels of the network hierarchy. This multi-level conditioning allows for finer control over musical attributes based on textual descriptions.
+
+Addressing the boundary artifacts and temporal consistency issues requires modifications to handle longer contexts efficiently.
+Our approach incorporates bidirectional recurrent layers between convolutional blocks,
+similar to hybrid architectures like Demucs \cite{defossez2019demucs},
+which combines convolutional layers with LSTMs to capture long-range dependencies while maintaining computational efficiency.
+
+Additionally, the multi-channel U-Net approach by \cite{kadandale2020multi} suggests that weighted multi-task
+learning can improve performance across different sources simultaneously.
+We extend this concept by incorporating an adaptive weighting mechanism that balances different aspects of
+music generation based on the textual input.
+
+We intend to implement these improvements by featuring a multi-scale U-Net with specialized connections between
+encoder and decoder paths, normalization layers, and dedicated masking mechanisms.
+This design overcomes the identified limitations of traditional U-Nets while maintaining their core strengths,
+making it particularly suitable for text-to-music generation tasks.

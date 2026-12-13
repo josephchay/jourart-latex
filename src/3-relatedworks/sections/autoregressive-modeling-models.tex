@@ -1,0 +1,43 @@
+\section{Autoregressive Models for Music Generation}
+\label{ch:autoregressive-models-for-music-generation}
+
+Autoregressive (AR) models approach generation by factorizing the joint probability distribution over sequences into a product of conditional probabilities:
+\begin{equation}
+p(x_{1:T}) = \prod_{t=1}^{T} p(x_t \mid x_{<t})
+\end{equation}
+In music generation, this paradigm has been particularly successful in modeling symbolic music and, more recently, discretized audio representations.
+
+\subsection{Transformer-based Architectures for Music Modeling}
+The Music Transformer \cite{huang2018music} adapted the transformer architecture \cite{vaswani2017attention} for music sequence modeling, introducing relative attention mechanisms to better capture positional relationships:
+\begin{equation}
+\text{RelativeAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + QR^T}{\sqrt{d}}\right)V
+\end{equation}
+where $R$ represents learned relative position embeddings. This approach demonstrated the ability to generate minute-long piano compositions with coherent structure, significantly outperforming \gls{rnn}-based models in capturing long-range dependencies.
+
+Music\gls{lm} \cite{agostinelli2023musiclm} employs a cascade of transformer decoders to sequentially generate semantic and acoustic tokens based on joint textual-music representations from MuLan \cite{huang2022mulan}. The model first generates coarse semantic tokens, followed by fine-grained acoustic details:
+\begin{equation}
+p(x \mid c) = \prod_{l=1}^{L} \prod_{t=1}^{T_l} p(x_t^l \mid x_{<t}^l, x^{<l}, c)
+\end{equation}
+where $L$ is the number of token hierarchies, $T_l$ is the sequence length at hierarchy $l$, and $c$ is the conditioning information. This hierarchical approach enables high-quality generation but requires significant computational resources.
+
+MusicGEN \cite{copet2023simple} introduced a novel approach with codebook interleaving patterns to generate music codec tokens in a single transformer decoder. By arranging multiple codebooks in an interleaved pattern:
+\begin{equation}
+[q_1^1, q_1^2, \ldots, q_1^K, q_2^1, q_2^2, \ldots, q_2^K, \ldots]
+\end{equation}
+where $q_t^k$ represents the token from codebook $k$ at time step $t$, MusicGEN achieves efficient generation while maintaining quality. This was further enhanced by stack patterns in Le Lan et al. \cite{le2024stack}, which group tokens by time rather than by codebook:
+
+\begin{equation}
+[q_1^1, q_2^1, \ldots, q_T^1, q_1^2, q_2^2, \ldots, q_T^2, \ldots]
+\end{equation}
+These architectural innovations demonstrated that transformer-based models could effectively generate high-quality music when provided with sufficiently expressive token representations.
+
+\subsection{Hybrid Architectures and Multi-stage Approaches}
+To address the inherent limitations of both autoregressive and diffusion-based approaches, several works have explored hybrid architectures. MeLoDy \cite{lam2023melodyefficient} presents an \gls{lm}-guided diffusion model that efficiently generates music, combining the advantages of both paradigms. The model uses \gls{lm} predictions to guide the diffusion process:
+\begin{equation}
+\hat{\epsilon}_\theta(x_t, t, c) = \epsilon_\theta(x_t, t, c) + \alpha \cdot g(p_{\text{LM}}(x \mid c))
+\end{equation}
+where $g$ is a function mapping \gls{lm} predictions to the diffusion space, and $\alpha$ is a weighting parameter.
+
+SongCreator \cite{lei2024songcreator} and SongEditor \cite{yang2024songeditor} employ multi-stage approaches that first generate vocal content, followed by instrumental accompaniment. SongCreator generates vocal and accompaniment simultaneously, while SongEditor offers flexible editing capabilities. These approaches demonstrate the benefits of decomposing the complex music generation task into more manageable subtasks.
+
+A common limitation across these hybrid approaches is their increased complexity, which complicates both training and inference pipelines. This complexity often translates to extended inference times, higher computational requirements, and potential inconsistencies between generation stages. Additionally, these approaches typically focus on local coherence rather than global structural organization, resulting in compositions that may sound locally plausible but lack the hierarchical organization characteristic of human-composed music.

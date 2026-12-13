@@ -1,0 +1,46 @@
+
+\section{Correlation between Text and Music}
+\label{ch:text-to-music-generation}
+
+Generating musical compositions based on natural language descriptions 
+represents a particularly challenging form of conditional generation due to the semantic gap 
+between textual descriptions and musical realizations. Recent approaches have made significant progress in this domain, though substantial challenges remain.
+
+\subsection{Cross-Modal Alignment Strategies}
+A fundamental challenge in \gls{t2m} generation is establishing meaningful alignments between textual descriptions and musical characteristics. \gls{clap} \cite{elizalde2022clap} introduced a contrastive learning approach to align text and audio in a shared embedding space:
+\begin{equation}
+    \mathcal{L}_{\text{contrastive}} = -\log \frac{\exp(s_{i,i}/\tau)}{\sum_{j} \exp(s_{i,j}/\tau)}
+\end{equation}
+
+where $s_{i,j}$ represents the similarity between the $i$-th audio and the $j$-th text, and $\tau$ is a temperature parameter. This contrastive objective enables the model to learn meaningful associations between textual descriptions and audio characteristics, facilitating conditional generation.
+
+MuLan \cite{huang2022mulan} extended this approach to music specifically, introducing a joint embedding of music audio and natural language. The model employs a similar contrastive objective but incorporates music-specific architectural adaptations to better capture musical characteristics. This alignment framework has been leveraged by Music\gls{lm} \cite{agostinelli2023musiclm} and related approaches to enable high-quality \gls{t2m} generation.
+
+Beyond contrastive learning, cross-attention mechanisms have been widely employed to incorporate textual conditioning into generative processes. Audio\gls{ldm} \cite{liu2022audioldm} and Noise2Music \cite{huang2023noise2music} employ cross-attention layers within U-Net architectures to integrate text embeddings into the diffusion process:
+\begin{equation}
+    \text{CrossAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\end{equation}
+
+where $Q$ derives from audio features and $K, V$ derive from text embeddings. This approach allows for fine-grained conditioning of the generation process, though the effectiveness of the conditioning depends heavily on the quality of the text embeddings and the design of the cross-attention mechanism.
+
+\subsection{Prompt Engineering and Control}
+
+The design and interpretation of textual prompts represents a crucial component of \gls{t2m} generation systems. MusicGEN \cite{copet2023simple} found that including detailed descriptions of instrumentation, genre, mood, and tempo in prompts significantly improved generation quality and alignment. Similarly, Audio\gls{ldm} \cite{liu2022audioldm} benefited from structured prompts that explicitly specified musical characteristics.
+
+Beyond basic text prompts, several approaches have explored more structured forms of control. PromptSinger \cite{wang2024promptsinger} demonstrated that text descriptions could effectively guide singing voice generation, focusing on timbre control. Similarly, Music ControlNet \cite{wu2024music} incorporated structured control signals such as chord progressions and beat patterns alongside textual descriptions, enhancing control over specific musical aspects.
+
+Despite these advances, current systems still face significant challenges in interpreting and realizing complex or abstract textual descriptions. Descriptions of emotional qualities, narrative structures, or stylistic references often result in generations that capture only superficial aspects of the prompt, highlighting the continuing semantic gap between natural language and musical realization.
+
+\subsection{Text-Music Alignment}
+
+Assessing the alignment between textual prompts and generated music presents unique evaluation challenges. The \gls{clap} score \cite{wu2023clap, elizalde2022clap} has emerged as a widely used metric, 
+measuring cosine similarity between text and audio embeddings in a trained joint embedding space:
+\begin{equation}
+    \text{\gls{clap}}(t, a) = \frac{e_t \cdot e_a}{\|e_t\| \cdot \|e_a\|}
+\end{equation}
+
+where $e_t$ and $e_a$ are embeddings of text and audio respectively. While providing a quantitative measure of alignment, this metric may not capture subtle aspects of musical interpretation or creative alignment that human listeners can perceive.
+
+Human evaluation remains essential for comprehensive assessment of text-music alignment. Copet et al. \cite{copet2023simple} employed a \gls{t2mali}, where human raters assessed alignment on a 0-100 scale. Similarly, Agostinelli et al. \cite{agostinelli2023musiclm} conducted human evaluations to assess Music\gls{lm}'s adherence to textual prompts.
+
+These evaluation methodologies highlight the multi-faceted nature of text-music alignment, encompassing both technical aspects (e.g., adherence to specified instruments or genres) and interpretive aspects (e.g., capturing emotional qualities or narrative elements). Comprehensive evaluation requires consideration of both dimensions, presenting ongoing challenges for automated assessment.

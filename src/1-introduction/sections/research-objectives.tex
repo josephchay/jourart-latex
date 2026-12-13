@@ -1,0 +1,65 @@
+\section{Research Aims and Objectives}
+\label{sec:aims-objectives}
+
+Establishing on our research questions, we propose a set of objectives aimed at advancing the state of diffusion-based \gls{t2m} generation.
+
+\subsection{Diffusion Framework for Rhythmic Coherence}
+\label{subsec:diffusion-framework-rhythmic-coherence}
+
+The primary objective of this research is to develop a mathematically rigorous framework for generating
+rhythmically consistent music through diffusion processes operating in a carefully designed latent space.
+This entails the formulation of a \gls{sde} system that explicitly accounts for the hierarchical
+nature of musical rhythm, from beat-level micro-timing to phrase-level organization.
+By integrating principles from signal processing theory \cite{grachten2017modeling}
+with recent advances in diffusion modeling \cite{ho2020denoising, nichol2021improved},
+we aim to establish a generative process that preserves rhythmic integrity throughout the noising and denoising trajectories.
+
+\subsection{VAE Latent Representations for Efficient Musical Encoding}
+\label{subsec:multi-resolution-vae-latent-representations}
+
+The second objective is to design a \gls{vae} with a robust latent representation scheme that
+efficiently encodes musical information at multiple temporal resolutions.
+This representation must satisfy several mathematical properties:
+
+\begin{enumerate}
+    \item Sufficiently compact to enable efficient computation.
+    \item Preserve the essential spectro-temporal characteristics that define musical structure.
+    \item Facilitate precise control over rhythmic parameters during the generative process.
+\end{enumerate}
+
+Drawing inspiration from wavelet theory \cite{mallat1999wavelet} and time-frequency analysis methods
+in music signal processing \cite{muller2015fundamentals},
+we seek to develop a representation that optimally balances these competing constraints.
+
+\subsection{Feature Conditioning Mechanisms for Text-Music Alignment}
+\label{subsec:feature-conditioning-mechanisms}
+
+The third objective focuses on developing conditioning mechanisms that enable precise alignment between textual prompts and
+generated musical attributes.
+This necessitates the formulation of a cross-modal embedding space where semantic concepts from natural
+language can be meaningfully mapped to corresponding musical features.
+Building upon recent work in contrastive learning for audio-text
+alignment \cite{kreuk2022audiogen, huang2023noise2music}, we aim to develop a mathematically
+sound framework for injecting textual conditioning signals into the diffusion process,
+thereby ensuring that generated outputs faithfully reflect the specified textual descriptions.
+
+\subsection{Data Cleaning, Preprocessing, and Segregation}
+\label{subsec:data-cleaning-preprocessing-segregation}
+
+The fourth objective focuses on developing a robust and efficient data cleaning and preprocessing pipeline architecture specifically tailored for music generation systems.
+This entails designing a three-stream parallel processing framework that effectively handles lyrics, style conditioning, and waveform processing simultaneously \cite{defossez2023high}.
+The pipeline must incorporate advanced audio source separation techniques \cite{stoller2018wave}, phoneme-level alignment mechanisms \cite{liu2023audioregressive}, and efficient latent representation extraction to ensure high-quality training data.
+Drawing on principles from signal processing theory \cite{muller2015fundamentals} and computational linguistics \cite{copet2023simple}, we aim to establish a preprocessing methodology that preserves both spectral
+fidelity and temporal alignment between lyrics and musical elements, addressing the unique challenges of discontinuous temporal correspondence and accompaniment interference in song generation \cite{liu2023audioregressive}.
+
+\subsection{Evaluation Methodologies for Quality Assessment}
+\label{subsec:evaluation-methodologies-quality-assessment}
+
+The fifth objective involves selecting comprehensive evaluation methodologies for assessing the quality of 
+generated music across multiple dimensions \cite{tjandra2025}.
+This requires designing both objective metrics, such as \gls{fad} \cite{kilgour2019frechet}, 
+and subjective assessment frameworks such as \cite{dhariwal2020jukebox}, as well as having expert human evaluators and crowdsourced listeners \cite{copet2023simple}.
+that can effectively capture the nuanced aspects of musical quality, 
+including vocal performance, structural coherence, and text-audio alignment \cite{copet2023simple}.
+This evaluation framework will provide quantitative insights into the strengths and limitations of our framework approach
+while offering directions for future improvements.

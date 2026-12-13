@@ -1,0 +1,184 @@
+\documentclass[border=15pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning,3d,calc}
+
+\def\ConvColor{rgb:yellow,5;red,2.5;white,5}
+\def\ConvReluColor{rgb:yellow,5;red,5;white,5}
+\def\PoolColor{rgb:red,1;black,0.3}
+\def\DropoutColor{rgb:red,5.2;green,2.8;blue,1.3}
+\def\ActivationColor{rgb:red,3;green,3;blue,3;black,1}
+\def\FlattenColor{rgb:blue,6;green,0.7;black,0.4}
+\def\DenseColor{rgb:magenta,8;blue,4;black,0.2}
+\def\SmoothingColor{rgb:green,9;yellow,2;black,0.2}
+\def\HangoverColor{rgb:blue,1.5;black,8;white,0.2}
+\def\EnvelopeColor{rgb:black,1.5;white,8;blue,0.8}
+
+\begin{document}
+
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+
+% speech input
+\node[canvas is zy plane at x=0, anchor=center] (img-in) at (-3.4,0,0) {
+        \includegraphics[width=8cm,height=8cm]{./../../images/5-experimentsetup/input-speech-signal}
+};
+% Create a center point for the input image for better arrow placement
+\coordinate (img-in_center) at ($(img-in)+(0.7,0,0)$);
+
+\pic[shift={(0,0,0)}] at (1.4,0,0) {Box={name=c1,
+        xlabel={{"16","dummy"}},fill=\ConvColor,
+        height=40,width=2,depth=40}};
+\pic[shift={(0.8,0,0)}] at (c1-east) {Box={name=c2,
+        xlabel={{"16","dummy"}},fill=\DropoutColor,
+        height=40,width=2,depth=40}};
+\pic[shift={(0.8,0,0)}] at (c2-east) {Box={name=c3,
+        xlabel={{"16","dummy"}},fill=\ActivationColor,
+        height=40,width=2,depth=40}};
+
+%pool1
+\pic[shift={(0.8,0,0)}] at (c3-east) {Box={name=p1,
+        fill=\PoolColor,opacity=0.5,
+        height=32,width=1,depth=32}};
+
+\pic[shift={(2.8,0,0)}] at (p1-east) {Box={name=c4,
+        xlabel={{"32","dummy"}},fill=\ConvColor,
+        height=32,width=8,depth=32}};
+\pic[shift={(0.8,0,0)}] at (c4-east) {Box={name=c5,
+        xlabel={{"32","dummy"}},fill=\DropoutColor,
+        height=32,width=8,depth=32}};
+\pic[shift={(0.8,0,0)}] at (c5-east) {Box={name=c6,
+        xlabel={{"32","dummy"}},fill=\ActivationColor,
+        height=32,width=8,depth=32}};
+
+%pool2
+\pic[shift={(1.4,0,0)}] at (c6-east) {Box={name=p2,
+        fill=\PoolColor,opacity=0.5,
+        height=22,width=1,depth=22}};
+
+\pic[shift={(2.8,0,0)}] at (p2-east) {Box={name=c7,
+        xlabel={{"64","dummy"}},fill=\ConvColor,
+        height=22,width=10,depth=22}};
+\pic[shift={(1.4,0,0)}] at (c7-east) {Box={name=c8,
+        xlabel={{"64","dummy"}},fill=\DropoutColor,
+        height=22,width=10,depth=22}};
+\pic[shift={(1.4,0,0)}] at (c8-east) {Box={name=c9,
+        xlabel={{"64","dummy"}},fill=\ActivationColor,
+        height=22,width=10,depth=22}};
+
+%pool3
+\pic[shift={(1.4,0,0)}] at (c9-east) {Box={name=p3,
+        fill=\PoolColor,opacity=0.5,
+        height=14,width=1,depth=14}};
+
+%% Flatten
+\pic[shift={(2.8,0,0)}] at (p3-east) {Box={name=flatten,
+        xlabel={{"196","1D features"}},fill=\FlattenColor,
+        height=40,width=2,depth=40}};
+
+%% dense layer
+\pic[shift={(1.4,0,0)}] at (flatten-east) {Box={name=dense,
+        xlabel={{"1","output neurons"}},fill=\DenseColor,
+        height=40,width=2,depth=40}};
+
+% Framewise energy calculation
+\node[canvas is zy plane at x=0, anchor=center] (img-between) at ($(dense-east)+(3.4,0,0)$) {
+        \includegraphics[width=7cm,height=7cm]{./../../images/5-experimentsetup/framewise-energy}
+};
+% Create a center point for this image
+\coordinate (img-between_center) at ($(img-between)+(0.7,0,0)$);
+
+% Threshold comparison
+\pic[shift={(1.4,0,0)}] at (img-between_center) {Box={name=threshold,
+        xlabel={{"binary","decision boundary"}},fill=\SmoothingColor,
+        height=24,width=2,depth=24}};
+
+% Hangover/smoothing
+\pic[shift={(1.4,0,0)}] at (threshold-east) {Box={name=hangover,
+        xlabel={{"temporal","frames=N"}},fill=\HangoverColor,
+        height=20,width=2,depth=20}};
+
+% prediction
+\node[canvas is zy plane at x=0, anchor=center] (img-out) at ($(hangover-east)+(3.4,0,0)$) {
+        \includegraphics[width=7cm,height=7cm]{./../../images/5-experimentsetup/vad-decision-prediction}
+};
+% Create a center point for the output image for better arrow placement
+\coordinate (img-out_center) at ($(img-out)+(-0.7,0,0)$);
+
+% Legend
+% Find the horizontal center of the entire diagram
+\coordinate (diagram_center) at ($(img-in_center)!0.5!(img-out_center)$);
+
+% Define legend parameters
+\def\legendTotalWidth{28} % Total width of the legend row in cm
+\def\legendHeight{-10} % Vertical position below the diagram
+\def\legendSize{5} % Size of legend boxes
+\def\numLegendItems{7} % Number of legend items
+
+% Calculate spacing between items
+\pgfmathsetmacro{\legendSpacing}{(\legendTotalWidth - \numLegendItems*\legendSize) / (\numLegendItems-1)}
+
+% Calculate the starting position to center the legend
+\coordinate (legend_start) at ($(diagram_center) + (-\legendTotalWidth/2, \legendHeight, 0)$);
+
+% Create the legend items with proper even spacing
+\pic[shift={(0,0,0)}] at (legend_start) {Box={name=lg_cv,caption=Conv1D,
+        fill=\ConvColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(\legendSize + \legendSpacing,0,0)}] at (legend_start) {Box={name=lg_dp,caption=Dropout,
+        fill=\DropoutColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(2*\legendSize + 2*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_act,caption=Activation,
+        fill=\ActivationColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(3*\legendSize + 3*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_pool,caption=MaxPooling1D,
+        fill=\PoolColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(4*\legendSize + 4*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_flat,caption=Flatten,
+        fill=\FlattenColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(5*\legendSize + 5*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_dense,caption=Dense,
+        fill=\DenseColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(6*\legendSize + 6*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_thresh,caption=Threshold,
+        fill=\SmoothingColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(7*\legendSize + 7*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_hang,caption=Hangover,
+        fill=\HangoverColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\draw [connection]  (img-in_center)  -- node {\midarrow} (c1-west);
+\draw [connection]  (c1-east)  -- node {\midarrow} (c2-west);
+\draw [connection]  (c2-east)  -- node {\midarrow} (c3-west);
+\draw [connection]  (c3-east)  -- node {\midarrow} (p1-west);
+\draw [connection]  (p1-east)  -- node {\midarrow} (c4-west);
+\draw [connection]  (c4-east)  -- node {\midarrow} (c5-west);
+\draw [connection]  (c5-east)  -- node {\midarrow} (c6-west);
+\draw [connection]  (c6-east)  -- node {\midarrow} (p2-west);
+\draw [connection]  (p2-east)  -- node {\midarrow} (c7-west);
+\draw [connection]  (c7-east)  -- node {\midarrow} (c8-west);
+\draw [connection]  (c8-east)  -- node {\midarrow} (c9-west);
+\draw [connection]  (c9-east)  -- node {\midarrow} (p3-west);
+\draw [connection]  (p3-east)  -- node {\midarrow} (flatten-west);
+\draw [connection]  (flatten-east) -- node {\midarrow} (dense-west);
+\draw [connection]  (dense-east) -- node {\midarrow} (img-between_center);
+\draw [connection]  (img-between_center) -- node {\midarrow} (threshold-west);
+\draw [connection]  (threshold-east) -- node {\midarrow} (hangover-west);
+\draw [connection]  (hangover-east) -- node {\midarrow} (img-out_center);
+
+\draw[densely dashed]
+(p3-nearnortheast) -- (flatten-nearnorthwest)
+(p3-nearsoutheast) -- (flatten-nearsouthwest)
+(p3-farsoutheast)  -- (flatten-farsouthwest)
+(p3-farnortheast)  -- (flatten-farnorthwest)
+;
+
+\end{tikzpicture}
+\end{document}\grid

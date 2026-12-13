@@ -1,0 +1,148 @@
+\section{LSTM-RNN Style Processing for Feature Conditioning}
+\label{sec:lstm-rnn}
+
+%\begin{figure}[t]
+%    \centering
+%    \includegraphics[width=0.9\textwidth]{4-methodology/pdfs/lstm-isometric}
+%    \caption{Style Prompt Processing using LSTM-RNN Neural Network (Isometric View)}
+%    \label{fig:lstm-prompt-nn-style-prompt-processing-feature-conditioning-isometric}
+%\end{figure}
+
+We propose our own variant of \gls{lstm}-\gls{rnn} as illustrated in Figure~\ref{fig:lstm-prompt-nn-style-prompt-processing-feature-conditioning},
+the \gls{lstm}-\gls{rnn} component serves as a critical style encoding mechanism within Soundsation's architecture.
+While the diffusion process excels at generating high-quality local patterns, maintaining global coherence over extended sequences presents a significant challenge.
+The \gls{lstm}-\gls{rnn} addresses this limitation by providing robust temporal modeling capabilities that capture and encode high-level stylistic information from reference audio segments.
+
+The primary motivation for incorporating an \gls{lstm}-RNN stems from the need to encode global style information efficiently. 
+Unlike transformer-based approaches that often require extensive computational resources to process long sequences, 
+\glspl{lstm} offer a more parameter-efficient solution for capturing sequential dependencies. 
+This efficiency is particularly valuable in the context of Soundsation, where the model must 
+synthesize extended musical compositions while maintaining coherent stylistic elements across the entire duration.
+
+\subsection{LSTM Cell Architecture}
+\label{subsec:lstm-cell-architecture}
+
+The LSTM cell architecture follows a standard formulation with four interacting gates: input gate, forget gate, output gate, and transform gate (also known as the cell update gate), 
+as visualized in Figure~\ref{fig:lstm-prompt-nn-style-prompt-processing-feature-conditioning}. The computational flow through these gates can be formally described as follows:
+
+\begin{align}
+    \mathbf{i}_t &= \sigma(\mathbf{W}_{xi} \cdot \mathbf{x}_t + \mathbf{W}_{hi} \cdot \mathbf{h}_{t-1}) \\
+    \mathbf{f}_t &= \sigma(\mathbf{W}_{xf} \cdot \mathbf{x}_t + \mathbf{W}_{hf} \cdot \mathbf{h}_{t-1}) \\
+    \mathbf{o}_t &= \sigma(\mathbf{W}_{xo} \cdot \mathbf{x}_t + \mathbf{W}_{ho} \cdot \mathbf{h}_{t-1}) \\
+    \mathbf{g}_t &= \tanh(\mathbf{W}_{xg} \cdot \mathbf{x}_t + \mathbf{W}_{hg} \cdot \mathbf{h}_{t-1}) \\
+    \mathbf{c}_t &= \mathbf{f}_t \times \mathbf{c}_{t-1} + \mathbf{i}_t \times \mathbf{g}_t \\
+    \mathbf{h}_t &= \mathbf{o}_t \times \tanh(\mathbf{c}_t)
+\end{align}
+
+where:
+\begin{itemize}
+    \item $\mathbf{x}_t$ represents the input vector at time step $t$ (a segment of the latent VAE representation)
+    \item $\mathbf{h}_{t-1}$ and $\mathbf{c}_{t-1}$ are the hidden state and cell state from the previous time step
+    \item $\mathbf{i}_t$, $\mathbf{f}_t$, $\mathbf{o}_t$ represent the input gate, forget gate, and output gate activations
+    \item $\mathbf{g}_t$ is the transform gate (cell update) activation
+    \item $\mathbf{W}_{xi}$, $\mathbf{W}_{xf}$, $\mathbf{W}_{xo}$, $\mathbf{W}_{xg}$ are the weight matrices for
+    transforming the input
+    \item $\mathbf{W}_{hi}$, $\mathbf{W}_{hf}$, $\mathbf{W}_{ho}$, $\mathbf{W}_{hg}$ are the weight matrices for
+    transforming the previous hidden state
+    \item $\sigma$ and $\tanh$ are the sigmoid and hyperbolic tangent activation functions
+\end{itemize}
+
+The \gls{lstm} cell architecture is organized into four distinct functional blocks,
+as visualized in the isometric representation (Figure~\ref{fig:lstm-prompt-nn-style-prompt-processing-feature-conditioning}):
+
+\begin{enumerate}
+    \item \textbf{Weight Transformations}: The input vector and previous hidden state undergo separate linear
+    transformations through the respective weight matrices for each gate.
+    \item \textbf{Gate Computation}: The transformed inputs are passed through activation functions
+    (sigmoid for the gating mechanisms, tanh for the transform gate) to compute the activation values for each gate.
+    \item \textbf{Cell State Update}: The cell state is updated by forgetting information (via the forget gate)
+    and adding new information (via the input and transform gates).
+    \item \textbf{Output Generation}: The final hidden state is computed by applying the output gate to a
+    transformed version of the updated cell state.
+\end{enumerate}
+
+\subsection{Style Encoding Process}
+\label{subsec:style-encoding-process}
+
+The \gls{lstm}-RNN processes the style prompt, which is a randomly selected segment of
+the latent representation from the \gls{vae} encoder as described in Section~\ref{sec:vae}.
+This style prompt serves as a reference for the desired musical style and characteristics.
+The \gls{lstm} processes this sequence, and the final hidden state $\mathbf{h}_T$ is extracted and used as the global style condition.
+This representation captures the temporal dependencies and stylistic patterns present in the reference audio segment.
+
+The dimensionality of the \gls{lstm}'s hidden state aligns with the \gls{dit} model's condition input dimensions.
+Based on the model parameters described in Section~\ref{sec:diffusion-transformer}, with the \gls{dit} using a
+2048-dimensional hidden size, the LSTM's hidden state is configured to match this dimensionality to ensure seamless integration.
+
+\subsection{Training and Inference Dynamics}
+\label{subsec:training-and-inference-dynamics}
+
+During training, the \gls{lstm}-\gls{rnn} processes style prompts extracted from the same song as the target latent representation. 
+As outlined in Section~\ref{sec:vae}, a small segment of the latent representation is randomly selected to serve as the style prompt.
+This segment undergoes processing through the \gls{lstm} network, with the final hidden state extracted as the global style information.
+
+%The LSTM parameters are optimized alongside the DiT parameters to minimize the flow matching loss defined in the previous section.
+%This integrated training approach ensures that the LSTM learns to extract style features that are most beneficial for the diffusion process.
+
+To enhance the model's robustness and facilitate \gls{cfg} during inference, the style prompt
+undergoes dropout with a 20\% probability during training.
+This technique enables the model to generate content both with and without style conditioning,
+allowing for stronger guidance during inference through \gls{cfg} scaling.
+
+During inference, a reference audio segment is processed through the \gls{vae} encoder to obtain a latent representation,
+which is then fed through the \gls{lstm} to extract the global style embedding.
+This embedding is combined with the timestep embedding to form the global condition that guides the \gls{dit}'s generation process. 
+The \gls{cfg} scale of 4 amplifies the influence of this style conditioning during generation,
+resulting in outputs that more strongly reflect the stylistic characteristics encoded by the \gls{lstm}.
+
+%\subsection{Comparative Analysis of Style Encoding Approaches}
+%\label{subsec:comparative-analysis-of-style-encoding-approaches}
+%
+%The LSTM-RNN-based style encoding approach in Soundsation represents a significant departure from alternative conditioning mechanisms employed in contemporary music generation systems.
+%This design choice offers several advantages when compared to various architectural paradigms in recent literature.
+%
+%In contrast to transformer-based conditioning approaches used in systems like MusicLM \cite{agostinelli2023musiclm}, MusicGen \cite{copet2023simple},
+%and AudioLM \cite{borsos2023audiolm}, the LSTM provides a more parameter-efficient solution for encoding temporal information.
+%While these transformer architectures rely on attention mechanisms to model dependencies across the entire sequence,
+%requiring $O(n^2)$ computational complexity for sequence length $n$, the LSTM's recurrent structure processes sequential data with $O(n)$ complexity,
+%resulting in more efficient inference for long-form generation \cite{ren2021fastspeech, huang2024voicetuner}.
+
+%Recent works like SingSong \cite{donahue2023singsong} and MelodyLM \cite{li2024accompanied} employ sophisticated cross-attention mechanisms to
+%integrate conditioning information across multiple transformer layers.
+%While effective, these approaches have higher computational demands and can introduce additional latency during inference.
+%Our \gls{lstm}-based conditioning, by contrast, maintains low inference latency while still capturing essential stylistic features,
+%aligning with the efficiency-focused approaches in recent works such as MeLoDy \cite{lam2023melodyefficient} and TangoFlux \cite{hung2024tangoflux}.
+%
+%Compared to hierarchical attention models used in systems like Melodist \cite{hong2024melodist} and SongCreator \cite{lei2024songcreator},
+%which model style conditioning at multiple levels of abstraction, our single-representation
+%\gls{lstm} approach offers simplicity without sacrificing effectiveness.
+
+%The gating mechanisms in our \gls{lstm} architecture enable selective information retention,
+%a quality particularly valuable for music style encoding.
+%This selective retention capability draws inspiration from methods in VISinger 2 \cite{zhang2023visinger2} and StyleSinger \cite{zhang2024stylesinger},
+%which similarly use gated architectures to control information flow for stylistic transfer.
+%However, our approach extends these ideas to the broader context of full-song generation rather than isolated vocal synthesis.
+%
+%Our choice of using a final hidden state as a global conditioning vector is conceptually related to the approach used by
+%F5-\gls{t2s} \cite{chen2024f5tts} and E2 \gls{t2s} \cite{eskimez2024e2tts} for speaker conditioning.
+%However, we adapt this concept to the music domain, where style encompasses a broader set of attributes including rhythm, harmony, and timbre.
+%The effectiveness of this approach is further supported by work from Wang et al. \cite{wang2024promptsinger},
+%which shows that compact style representations can effectively guide generation while maintaining controllability.
+%
+%The integration of \gls{lstm}-based style encoding with diffusion-based generation creates a synergy that has been explored in
+%related domains by recent works such as DiffSinger \cite{liu2022diffsinger}, RMSSinger \cite{he2023rmssinger}, and Music\gls{ldm} \cite{chen2024musicldm}.
+%These approaches similarly use \gls{rnn}-derived representations to condition diffusion processes, though primarily in more constrained generation tasks.
+%Our work extends these concepts to full-length song generation, demonstrating their scalability to longer-form content.
+%
+%%More recent hybrid architectures like those in MusicLDM \cite{chen2024musicldm} and
+%%Freestyler \cite{ning2024drop} employ complex multi-stage conditioning schemes that require multiple models working in concert.
+%%While these approaches may offer more fine-grained control, they introduce additional complexity and potential points of failure.
+%%Our single-stage \gls{lstm} conditioning maintains architectural simplicity while still providing effective style guidance,
+%%similar to the design philosophy advocated by Evans et al. \cite{evans2024longform} for long-form music generation.
+%
+%The empirical success of our LSTM-based approach aligns with findings from SongEditor \cite{yang2024songeditor}
+%and Stable Audio 2 \cite{evans2024longform}, which similarly demonstrate that strategic simplification of conditioning
+%mechanisms can lead to more robust long-form generation capabilities.
+%By focusing on a compact but expressive style representation, we achieve a balance between modeling
+%capacity and computational efficiency that enables Soundsation to generate high-quality,
+%full-length songs with significantly faster inference times than comparable approaches.

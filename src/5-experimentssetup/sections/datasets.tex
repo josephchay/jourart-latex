@@ -1,0 +1,102 @@
+\section{Datasets}
+\label{sec:datasets}
+
+\subsection{Collection Rationale}
+\label{subsec:data-collection}
+
+Soundsation was trained on a comprehensive music dataset comprising 102,432 songs,
+totaling approximately 13,721 hours of audio content.
+The corpus features an average duration of 3.8 minutes per track, enabling the model to learn patterns necessary
+for generating full-length songs rather than short segments.
+The dataset maintains a multilingual composition ratio of 7:5 for English songs, and instrumental music respectively,
+allowing the model to develop robust cross-lingual capabilities while maintaining a strong foundation in purely instrumental composition.
+
+%The corpus spans a diverse range of musical genres, timbres, and structural patterns, providing exposure to varied rhythmic patterns,
+%melodic progressions, and song structures.
+%This diversity is particularly important for generating coherent, long-form compositions that maintain stylistic and structural consistency throughout their duration. The inclusion of both vocal and instrumental tracks in a controlled ratio enables the model to learn the distinct characteristics of both modalities and their interrelationships.
+
+All audio data was collected in high-quality formats to preserve acoustic fidelity, with a significant portion
+in lossless \gls{flac} format to maintain maximum audio quality during training.
+This approach contrasts with earlier systems such as Music\gls{lm} \cite{agostinelli2023musiclm} and Melody\gls{lm} \cite{li2024accompanied},
+which often relied on more heavily compressed audio formats,
+limiting their ability to capture high-frequency information and timbral nuances.
+
+%For evaluation purposes, the team selected 10 representative music genres, sampling three tracks per genre to form a 30-song test set.
+%From each of these tracks, five non-overlapping 10-second clips were randomly extracted for analysis,
+%creating a robust evaluation corpus that spans the stylistic breadth of the training data while maintaining manageable evaluation complexity.
+
+\subsection{Statistics and Distribution}
+\label{subsec:statistics-and-distribution}
+
+The average song duration of the dataset is 3.8 minutes, with supported audio content extending to multiple minutes.
+This extended duration capability represents a significant advancement over previous systems,
+which were typically limited to generating segments of 30 seconds or less.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\textwidth]{5-experimentssetup/pdfs/music_genre_distribution_line}
+    \caption{Genre Distribution of the Soundsation Dataset}
+    \label{fig:dataset-genre-dist}
+\end{figure}
+
+The genre distribution analysis (Figure \ref{fig:dataset-genre-dist}) insights into the stylistic composition of our dataset,
+revealing a deliberate emphasis on genres that support robust cross-lingual learning.
+Rock (21\%), Country (17\%), Jazz (11\%), and Relaxing (11\%) genres constitute the majority share,
+selected for their structural diversity and varied vocal-instrumental interactions.
+This genre stratification complements the 7:5 ratio of English:instrumental content,
+with Classical music (7\%) serving predominantly as instrumental training data, while Rock and Pop
+categories contribute significantly to the multilingual vocal corpus.
+The balanced representation of rhythm-focused genres (Hip-Hop at 8\%) alongside harmony-rich styles (Jazz at 11\%)
+ensures comprehensive coverage of musical parameters critical for audio synthesis tasks.
+Furthermore, genres with distinctive timbral characteristics such as Blues and Reggae (5\% each)
+provide valuable spectral diversity, enhancing the phoneme-level
+representations across language boundaries while supporting the system's capacity to
+generate authentic instrumental accompaniments that respect genre-specific conventions.
+
+%For the training of specific components, a curated dataset of 250,000 lossless audio samples was used,
+%focusing specifically on high-quality audio representation.
+%This specialized subset ensures that the learned representations effectively capture the full acoustic
+%richness present in high-fidelity audio recordings.
+%
+%The phoneme vocabulary derived from the \gls{g2p} conversion process provides comprehensive coverage of pronunciation
+%elements across the multilingual corpus.
+%This phonetic representation enables more precise vocal generation compared to character-level
+%or word-level approaches used in comparable systems.
+
+%\subsection{Dataset Limitations and Considerations}
+%\label{subsec:dataset-limitations-and-considerations}
+%
+%Despite its comprehensive coverage, the Soundsation dataset presents several limitations and considerations that influence model performance and generalization capabilities.
+%
+%\subsubsection{Linguistic Biases}
+%
+%The 7:4:2 ratio of English songs, Chinese Songs, and instrumental music introduces potential linguistic biases in the model's generative capabilities. With English content representing the majority of the training data, the model may develop stronger generative capabilities for English vocals compared to Chinese, despite the substantial representation of Chinese content. This imbalance could manifest in subtle differences in pronunciation accuracy, rhythmic alignment, or prosodic naturalism between languages.
+%
+%Furthermore, the limited or absent representation of other languages beyond Chinese and English restricts the model's cross-lingual generalization capabilities. This limitation is particularly relevant for applications requiring broader linguistic coverage or generation in languages not well-represented in the training data.
+%
+%\subsubsection{Alignment Challenges}
+%
+%The sentence-level alignment approach relies on the availability of accurate sentence-start annotations $(t^{start}_i, s_i)^N_{i=1}$. The acquisition and verification of these timestamp annotations at scale remains challenging, particularly for less commercially prominent music where high-quality transcriptions may be unavailable. The system's reliance on these annotations introduces a potential bias toward well-documented musical content with professional-grade transcriptions.
+%
+%The sentence-level approach, while reducing annotation requirements compared to word-level or phoneme-level alignment, represents a compromise between precision and scalability. This trade-off may impact performance on songs with complex rhythmic patterns, rapid lyrical delivery, or unconventional vocal phrasing that diverges significantly from the expected sentence-level segmentation.
+%
+%\subsubsection{\gls{mp3} Artifact Considerations}
+%
+%Although Soundsation incorporates innovative \gls{mp3} robustness training, the effects of \gls{mp3} compression artifacts remain a consideration in audio quality. The system trains to reconstruct high-quality outputs from lossy inputs, but the fundamental information loss in heavily compressed \gls{mp3} sources (particularly at lower quality settings) cannot be fully recovered. This limitation may manifest in subtle differences in high-frequency content or spatial imaging between generations derived from lossless versus heavily compressed training examples.
+%
+%The paper reports that for lossy-to-lossless reconstruction, the model achieves slightly lower performance metrics (STOI: 0.639, PESQ: 2.191, MCD: 9.319) compared to lossless-to-lossless reconstruction (STOI: 0.646, PESQ: 2.235, MCD: 8.024). While these differences are relatively small, they indicate that compression artifacts do impact reconstruction fidelity, even with specialized training to mitigate their effects.
+%
+%\subsubsection{Evaluation Considerations}
+%The evaluation corpus, while diverse in its coverage of 10 musical genres, represents a small fraction of the overall training data (30 songs selected from approximately 1 million). This limited evaluation scope may not fully capture the model's performance across the entire distribution of musical styles, structures, and vocal characteristics present in the training data.
+%
+%Furthermore, the extraction of five 10-second clips per evaluation song focuses assessment on short segments rather than full-song coherence. While this approach enables efficient evaluation of local quality, it may not fully assess the model's ability to maintain consistent style, theme, and structure across extended durations—one of the key claimed advantages of the Soundsation approach.
+
+%\subsection{Data Cleaning and Preprocessing}
+%\label{subsec:data-cleaning-and-preprocessing}
+
+%\begin{figure}[t]
+%    \centering
+%    \includegraphics[width=0.8\textwidth]{5-experimentssetup/pdfs/data-cleaning-preprocessing}
+%    \caption{Data Cleaning and Preprocessing Architecture Pipeline}
+%    \label{fig:data-cleaning-preprocessing-architecture-pipeline}
+%\end{figure}

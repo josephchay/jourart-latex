@@ -1,0 +1,134 @@
+\section{Training Lost}
+\label{sec:training-lost}
+
+We train our model using a variety of loss functions to evaluate their performance in generating high-quality audio.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/MSE_Worst}
+        \caption{\gls{mse} Training Loss.}
+        \label{fig:mse-loss}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/MAE_Poor}
+        \caption{\gls{mae} Training Loss.}
+        \label{fig:mae-loss}
+    \end{subfigure}
+    \caption{Training loss trajectories for \gls{mse} and \gls{mae} loss functions.}
+    \label{fig:training-loss}
+\end{figure}
+
+% The training loss trajectories illustrated in Figure \ref{fig:training-loss} reveal distinctive convergence patterns between our dual loss functions,
+% with \gls{rehae} demonstrating superior optimization characteristics throughout the 200,000-step training regimen.
+% Both loss functions exhibit rapid initial descent from approximately 10.5 to 5.0 within the first 10,000 steps,
+% indicating effective gradient propagation during early training stages.
+% However, \gls{rehae} displays markedly accelerated convergence, reaching the 4.0 threshold approximately 20,000 steps earlier
+% than \gls{rehe},
+% and maintaining a consistent advantage of approximately 0.3-0.5 loss units throughout the remainder of training.
+% While \gls{rehae} exhibits minor fluctuations between steps 25,000-50,000 without severe spikes that would indicate optimization instability,
+% these variations suggest a more dynamic exploration of the loss landscape that potentially contributes to its overall superior performance.
+% The mid-training phase (50,000-100,000 steps) demonstrates gradually diminishing returns for both functions,
+% with \gls{rehae} converging toward 3.0 and \gls{rehe} toward 3.3, before entering a final stabilization phase where the loss
+% reduction rate becomes minimal but consistent.
+% The terminal convergence values of approximately 2.9 for \gls{rehae} and 3.3 for \gls{rehe} after 200,000 steps represent a 12.1\%
+% relative improvement for the \gls{rehae} formulation,
+% confirming its enhanced capacity to optimal generative performance.
+
+\subsection{Mean Squared Error (MSE) Loss}
+\label{subsec:mse-loss}
+
+Figure~\ref{fig:mse-loss} for \gls{mse} loss function demonstrates the poorest training convergence profile
+among the evaluated approaches, exhibiting pronounced fluctuations throughout training and stabilizing at
+approximately 6.5 after 200,000 steps, significantly higher than other methods.
+This suboptimal performance aligns with \gls{mse}'s known sensitivity to outliers due to its quadratic penalty structure,
+which disproportionately amplifies larger errors and often leads to over-smoothed audio outputs
+lacking critical transient details that are perceptually significant in audio generation contexts.
+
+\subsection{Mean Absolute Error (MAE) Loss}
+\label{subsec:mae-loss}
+
+The \gls{mae} loss in Figure~\ref{fig:mae-loss} shows marginally improved training performance compared to \gls{mse}
+but still demonstrates significant limitations, with loss values converging only to approximately 5.0 and displaying persistent irregular fluctuations.
+While \gls{mae}'s linear penalty structure provides greater robustness to outliers than \gls{mse},
+its non-differentiability at zero creates optimization challenges, resulting in less stable gradient updates and
+consequently poorer convergence properties for complex audio pattern learning.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/Cross-Entropy_Good}
+        \caption{Cross-Entropy Training Loss.}
+        \label{fig:cross-entropy-loss}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/Huber_Loss_Medium}
+        \caption{Huber Training Loss.}
+        \label{fig:huber-loss}
+    \end{subfigure}
+    \caption{Training loss trajectories for Cross-Entropy and Huber Loss functions.}
+    \label{fig:cross-entropy-huber-loss}
+\end{figure}
+
+\subsection{Cross-Entropy Loss}
+\label{subsec:cross-entropy-loss}
+
+Cross-Entropy loss in Figure~\ref{fig:cross-entropy-loss} demonstrates substantially better convergence characteristics than
+regression-based loss functions, with training loss decreasing efficiently to approximately 2.5
+and showing notably more stable behavior in later phases.
+The superior performance can be attributed to Cross-Entropy's probability distribution
+focus that provides stronger gradient signals when predictions diverge from targets,
+enabling the model to better capture the complex distributional patterns inherent in audio data.
+
+\subsection{Huber Loss}
+\label{subsec:huber-loss}
+
+Huber Loss in Figure~\ref{fig:huber-loss} exhibits meaningfully improved training dynamics over
+\gls{mse} and \gls{mae}, with loss values decreasing more consistently to approximately 3.5 and 
+demonstrating fewer oscillations in later training stages. 
+This enhanced performance stems from Huber's balanced approach that effectively combines \gls{mse}'s 
+quadratic behavior for small errors with \gls{mae}'s linear penalty for larger deviations, 
+providing better stability while maintaining reasonable sensitivity to outlier values, 
+though still lacking specialized optimization for audio-specific perceptual characteristics.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/ReHE_Good}
+        \caption{Rectified Huber (ReHE) Training Loss.}
+        \label{fig:rehe-loss}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/ReHaE_Best}
+        \caption{Rectified Huber Asymmetric (ReHaE) Training Loss.}
+        \label{fig:rehae-loss}
+    \end{subfigure}
+    \caption{Training loss trajectories for ReHE and ReHaE Loss functions.}
+    \label{fig:rehe-rehae-loss}
+\end{figure}
+
+\subsection{Rectified Huber (ReHE) Loss}
+\label{subsec:rehe-loss}
+
+\gls{rehe} function (Figure~\ref{fig:rehe-loss}) shows remarkable improvement over conventional approaches,
+achieving a training loss of approximately 1.8 with minimal oscillation and exceptional stability during convergence phases. 
+\gls{rehe}'s superior performance derives from its specialized one-sided error rectification mechanism that selectively
+penalizes perceptually relevant errors while maintaining mathematical differentiability throughout its domain, enabling more effective optimization for audio generation tasks.
+
+\subsection{Rectified Huber Asymmetric (ReHaE) Loss}
+\label{subsec:rehae-loss}
+
+\gls{rehae} function (Figure~\ref{fig:rehae-loss}) achieves the most impressive convergence profile among all tested approaches,
+reaching the lowest final loss value of approximately 1.3 with outstanding stability throughout the training process. 
+This exceptional performance can be attributed to \gls{rehae}'s sophisticated asymmetric handling of different error types, 
+which provides optimal guidance for neural networks by precisely tailoring the penalty structure to the perceptual 
+importance of different error types in audio signals.

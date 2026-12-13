@@ -1,0 +1,88 @@
+\section{Multi-stage Generation and Cascading Architectures}
+\label{ch:multi-stage-generation-and-cascading-architectures}
+
+The complexity of music generation-particularly when encompassing both vocal and instrumental elements at 
+high fidelity-has led to the development of multi-stage and cascading architectural approaches. 
+These approaches decompose the challenging end-to-end generation task into a sequence of more manageable subtasks, 
+often yielding improved quality at the cost of increased architectural complexity.
+
+\subsection{Hierarchical Generation Frameworks}
+Hierarchical approaches to music generation have been explored across various representation domains. 
+In the symbolic domain, Music\gls{vae} \cite{roberts2018hierarchical} employed a hierarchical recurrent \gls{vae} to capture both local and global structure:
+\begin{equation}
+\mathcal{L} = \mathbb{E}_{z \sim q_\phi(z|x)}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))
+\end{equation}
+where the latent space $z$ is organized hierarchically to capture multiple levels of musical structure. 
+This approach demonstrated improved long-term coherence in symbolic music generation but remained limited to \gls{midi} representations.
+
+In the audio domain, Jukebox \cite{dhariwal2020jukebox} pioneered a hierarchical \gls{vqvae} framework, 
+employing multiple discrete codebooks at different temporal resolutions:
+\begin{equation}
+p(x|c) = \sum_{z_1}\sum_{z_2}...\sum_{z_L} p(z_L|c) \cdot p(z_{L-1}|z_L, c) \cdot ... \cdot p(z_1|z_2, ..., z_L, c) \cdot p(x|z_1, ..., z_L, c)
+\end{equation}
+where $z_l$ represents tokens at level $l$, with higher levels capturing coarser temporal resolution. 
+While effective for capturing multiple scales of musical structure, this approach introduces significant computational overhead during both training and inference.
+
+Noise2Music \cite{huang2023noise2music} employed a three-stage cascading approach: a base model generates low-resolution audio (3.2 kHz), 
+followed by a super-resolution model that enhances frequency content, and finally a vocoder that produces the full-bandwidth output. 
+This cascade design achieved high-quality generation but introduced potential consistency issues between stages and increased architectural complexity.
+\begin{table}[t]
+    \centering
+    \caption{Cascading Architectures}
+    \label{tab:cascading-architectures}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{4}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{System} & \textbf{Stages} & \textbf{Resolution Levels} & \textbf{Domain} & \textbf{Key Innovation} \\
+        \midrule
+        Music\gls{vae} & Single-stage & N/A & Symbolic & Hierarchical latent space \\
+        Jukebox & Multi-stage & 3 & Audio & \gls{vqvae} with sparse transformer \\
+        Noise2Music & Three-stage & Base $\rightarrow$ Super-res $\rightarrow$ Vocoder & Audio & Multi-stage audio synthesis \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Stem-wise and Component-wise Generation}
+Beyond temporal hierarchies, several approaches decompose music generation along stem or component dimensions. 
+SongCreator \cite{lei2024songcreator} and SongEditor \cite{yang2024songeditor} employ specialized modules for vocal and accompaniment generation, 
+allowing for more focused modeling of each component:
+\begin{equation}
+p(x_{\text{vocal}}, x_{\text{acc}}|c) = p(x_{\text{vocal}}|c) \cdot p(x_{\text{acc}}|x_{\text{vocal}}, c)
+\end{equation}
+where $x_{\text{vocal}}$ and $x_{\text{acc}}$ represent vocal and accompaniment components respectively. 
+This decomposition enables improved control over individual components but can introduce consistency challenges 
+in the integration of separately generated elements.
+
+Melodist \cite{hong2024melodist} utilizes two autoregressive transformers to sequentially produce vocal and accompaniment codec tokens, 
+conditioned on lyrics, musical scores, and natural language prompts. 
+This sequential approach ensures consistency between vocal and instrumental elements but introduces dependencies 
+that complicate the generation process and limit architectural flexibility.
+MelodyLM \cite{li2024accompanied} eliminates the need for music scores in Melodist and 
+instead relies solely on textual descriptions and vocal references. 
+While simplifying the conditioning requirements, this approach still maintains the sequential 
+generation paradigm and its associated challenges.
+\begin{table}[t]
+    \centering
+    \caption{Component-wise Generation Approaches}
+    \label{tab:component-generation}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{4}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{System} & \textbf{Components} & \textbf{Conditioning} & \textbf{Domain} & \textbf{Innovation} \\
+        \midrule
+        SongCreator & Vocal + Accompaniment & Text & Audio & Simultaneous generation \\
+        Melodist & Vocal $\rightarrow$ Accompaniment & Lyrics + Scores & Audio & Sequential generation \\
+        MelodyLM & Vocal $\rightarrow$ Accompaniment & Text + Vocal & Audio & Zero-shot generation \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Limitations of Cascading Architectures}
+Despite their effectiveness in improving generation quality, cascading architectures introduce several significant limitations:
+
+\textbf{Architectural Complexity}: The design and implementation of multi-stage cascading architectures is inherently more complex than single-stage approaches, requiring careful coordination between components and increasing development overhead.
+\textbf{Error Propagation}: Errors or artifacts introduced in early stages of the cascade can propagate to later stages, potentially amplifying quality issues rather than resolving them.
+\textbf{Computational Overhead}: Each additional stage in a cascading architecture introduces additional computational requirements during both training and inference, limiting scalability and real-time applications.
+\textbf{Integration Challenges}: When different components or stems are generated separately, ensuring their seamless integration into a coherent whole presents significant challenges, particularly for aspects like timing alignment and harmonic compatibility.
+
+These limitations highlight the need for approaches that can achieve high-quality generation through simpler, more streamlined architectures. Soundsation addresses these challenges by employing a single-stage diffusion-based approach that maintains high quality while reducing architectural complexity and computational requirements.

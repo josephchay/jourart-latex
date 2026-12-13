@@ -1,0 +1,117 @@
+\section{Word Error Rate}
+\label{sec:word-error-rate}
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/wer-across-genres}
+        \caption{\textbf{\gls{wer} over time.} Measured across all generated music pieces with various conditioning approaches throughout the duration of complete songs for all genres.}
+        \label{fig:wer-across-genres-time}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/wer-across-genres-vanilla}
+        \caption{\textbf{\gls{wer} - Vanilla Conditioning.} Measured across all generated music pieces with the Vanilla approach throughout the duration of complete songs for all genres.}
+        \label{fig:wer-across-genres-vanilla}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/wer-across-genres-curriculum}
+        \caption{\textbf{\gls{wer} over time - Curriculum Conditioning.} Measured across all generated music pieces with Curriculum appraoch throughout the duration of complete songs for all genres.}
+        \label{fig:wer-across-genres-curriculum}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{6-results-discussions/pdfs/wer-across-genres-abf}
+        \caption{\textbf{\gls{wer} - \gls{abf} Conditioning.} Measured across all generated music pieces with the ABF approach throughout the duration of complete songs for all genres.}
+        \label{fig:wer-across-genres-abf}
+    \end{subfigure}
+    \caption{Distribution of \gls{wer} across various conditioning approaches.}
+    \label{fig:dist-of-wer}
+\end{figure}
+
+% \subsection{Performance Across Conditioning Approaches}
+% \label{subsec:perf-across-conditioning-approaches}
+
+% The \gls{wer} analysis across three distinct conditioning approaches (Figure \ref{subsec:perf-across-conditioning-approaches}) reveals
+% significant performance variations and temporal patterns worthy of detailed examination.
+% The Vanilla approach demonstrates superior overall performance, achieving optimal results at approximately
+% 100 seconds with a remarkably low 13\% \gls{wer}, establishing a clear performance advantage over alternative methods.
+% This approach exhibits notable variability, however, with \gls{wer} fluctuating between 13-20\%
+% across the 300-second evaluation period, suggesting sensitivity to content complexity.
+% The ABF (Adjusted Base Frequency) method displays remarkable consistency, maintaining \gls{wer} values consistently between 17-20\%
+% throughout the duration, with minimal deviation even during challenging segments,
+% indicating enhanced stability through modified RoPE base frequency parameters.
+% In contrast, the Curriculum approach consistently produces higher error rates ranging from 23-28\%,
+% remaining approximately 5-10 percentage points above other methods across all time points.
+% All three approaches demonstrate a synchronized pattern of degradation between the 150-200 second interval,
+% where \gls{wer} increases by approximately 2-4 percentage points before recovering,
+% suggesting this temporal region contains universally challenging content regardless of conditioning method.
+% Notably, the performance gap between approaches narrows at evaluation endpoints (0 and 300 seconds),
+% with differences of only 3-5 percentage points, compared to mid-duration variations of up to 10 percentage points, potentially indicating conditioning effects diminish for both very short and extended content durations.
+
+% \subsection{Underlying Mechanisms of Conditioning}
+% \label{subsec:underlying-mechanisms-conditioning}
+
+% The observed performance patterns likely stem from fundamental differences in how each conditioning approach handles temporal dependencies and complex audio structures.
+% The Vanilla method's superior performance, particularly at moderate durations, suggests its unmodified conditioning approach captures natural speech patterns more effectively without introducing artifacts from specialized training regimes.
+% Its optimal performance around 100 seconds indicates an ideal balance point where sufficient context is available without encountering the challenges of longer-range dependencies.
+% The ABF method's consistency suggests that modifying RoPE base frequency parameters effectively stabilizes performance across varying durations, potentially sacrificing peak performance for reliability –
+% a valuable trade-off in applications requiring predictable error rates regardless of content length.
+% The Curriculum approach's higher but stable error rates likely reflect a generalization-specialization tradeoff, where progressive difficulty training enhances model robustness at the expense of specialized performance on standard speech patterns.
+% The synchronized performance degradation around 150-200 seconds across all approaches indicates an intrinsic challenge point in the evaluation content, potentially corresponding to increased linguistic complexity,
+% speaker variability, or acoustic challenges that universally impact speech recognition regardless of conditioning methodology, reinforcing the value of multiple
+% complementary approaches for comprehensive speech processing systems.
+
+\subsection{Performance Across Conditioning Approaches}
+\label{subsec:perf-across-conditioning-approaches}
+
+Experimental results in Figure \ref{fig:wer-across-genres-time} demonstrate 
+remarkably consistent lyrical coherence across all music genres,
+with all three conditioning methods achieving impressively low \gls{wer} values even at extended durations of 300 seconds (5 minutes), 
+which substantially surpasses typical academic systems limited to 30-second clips. 
+The temporal stability of \gls{wer} metrics across the evaluated duration spectrum indicates robust maintenance of lyrical 
+alignment throughout entire songs, validating our model's capacity to preserve semantic content while 
+generating musically coherent compositions that maintain lyrical 
+fidelity through complex musical arrangements and temporal dynamics.
+
+\subsection{Performance of Vanilla Conditioning}
+\label{subsec:performance-of-vanilla-conditioning}
+
+While the Vanilla conditioning approach (Figure \ref{fig:wer-across-genres-vanilla})
+exhibits the highest \gls{wer} among tested methods at 25.0\%, 
+this performance remains notably strong given the inherent complexity of 
+\gls{l2s} generation, particularly considering the challenges of maintaining 
+coherence across extended durations and diverse musical styles.
+The relatively stable \gls{wer} trajectory of the Vanilla method demonstrates its effectiveness as a 
+foundational approach despite lacking the specialized adaptations of other methods, 
+indicating that even basic text prepend conditioning can achieve meaningful lyrical coherence in 
+generated musical content without requiring more complex architectural modifications.
+
+\subsection{Performance of Curriculum Conditioning}
+\label{subsec:performance-of-curriculum-conditioning}
+
+Curriculum conditioning (Figure \ref{fig:wer-across-genres-curriculum}) demonstrates
+intermediate performance between Vanilla and ABF approaches, showing clear improvements 
+over the basic Vanilla method through its progressive training strategy.
+By gradually increasing the text prepend data with incrementally longer durations during training,
+Curriculum conditioning enables the model to develop enhanced capabilities for handling extended contexts 
+while maintaining lyrical coherence throughout generated compositions.
+This measured improvement over baseline methods validates the effectiveness of curriculum learning strategies
+in addressing the challenges of long-form music generation,
+providing a valuable intermediate solution that balances implementation simplicity with improved performance.
+
+\subsection{Performance of ABF Conditioning}
+\label{subsec:performance-of-abf-conditioning}
+
+The \gls{abf} approach (Figure \ref{fig:wer-across-genres-abf}) achieves the most impressive
+performance with the lowest observed WER of 7.2\%, demonstrating exceptional 
+lyrical alignment capabilities across varied musical contexts and extended durations. 
+This superior performance validates the effectiveness of dynamically adjusting the rope base frequency from 10k to 100k during
+finetuning, which significantly enhances the model's ability to maintain contextual awareness over longer 
+sequences by optimizing position encoding for extended temporal dependencies.
+The consistently low \gls{wer} trajectory of \gls{abf} proves our model has 
+substantial improvements in lyrics-following performance.

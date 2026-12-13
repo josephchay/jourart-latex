@@ -1,0 +1,208 @@
+\documentclass[border=15pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning, fit, arrows.meta, shapes, calc}
+
+% Define colors for LSTM components
+\colorlet{InputColor}{blue!50!green!25!white!50}
+\colorlet{StateColor}{yellow!50!red!25!white!50}
+\colorlet{GateColor}{red!10!black!3!white}
+\colorlet{CellColor}{yellow!20!red!20!white!50}
+\colorlet{OutputColor}{blue!50!red!25!white!50}
+\colorlet{ArrowColor}{blue!40!red!10!green!10!black!30}
+\colorlet{OperationColor}{green!20!blue!10!white!50}
+
+% Set arrow style with proper arrow heads
+\tikzset{
+  midarrow/.style={postaction={decorate,decoration={
+    markings,
+    mark=at position .5 with {\arrow[scale=1.5]{stealth}}
+  }}}
+}
+
+% Define node spacing
+\def\nodespacing{2.5}
+\def\timestepspacing{10}  % Increased spacing between timesteps
+
+\begin{document}
+\begin{tikzpicture}
+% Use tikzstyle instead of tikzset for compatibility
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=ArrowColor,opacity=0.8]
+\tikzstyle{copyconnection}=[ultra thick,densely dashed,every node/.style={sloped,allow upside down},draw=ArrowColor,opacity=0.8]
+\tikzstyle{gate}=[circle, draw, thick, minimum size=1.2cm, fill=GateColor, opacity=0.8]
+\tikzstyle{operation}=[circle, draw, thick, minimum size=1cm, fill=OperationColor, opacity=0.8]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Draw LSTM Cell Structure for Timestep t-1 (previous state)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Input at t-1
+\pic[shift={(0,0,0)}] at (0,0,0)
+    {Box={name=input_tm1, caption={Input $x_{t-1}$}, fill=InputColor, height=3, width=3, depth=3}};
+
+% LSTM Cell at t-1
+\pic[shift={(\nodespacing,0,0)}] at (input_tm1-east)
+    {Box={name=lstm_tm1, caption={LSTM Cell $t-1$}, fill=CellColor, height=6, width=6, depth=6}};
+
+% Hidden state from t-1
+\pic[shift={(\nodespacing,0,0)}] at (lstm_tm1-east)
+    {Box={name=hidden_tm1, caption={Hidden $h_{t-1}$}, fill=OutputColor, height=3, width=2, depth=3}};
+
+% Cell state from t-1
+\pic[shift={(0,4,0)}] at (lstm_tm1-anchor)
+    {Box={name=cell_tm1, caption={Cell State $C_{t-1}$}, fill=StateColor, height=1.5, width=6, depth=1.5}};
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Draw LSTM Cell Structure for Timestep t (current) with detailed components
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Input at t
+\pic[shift={(\timestepspacing,0,0)}] at (input_tm1-east)
+    {Box={name=input_t, caption={Input $x_t$}, fill=InputColor, height=3, width=3, depth=3}};
+
+% Create a central point for the LSTM cell at t
+\coordinate (lstm_t_center) at ([xshift=\nodespacing*2.5cm]input_t-east);
+
+% LSTM Cell bounding box at t - Made wider and taller for better spacing
+\coordinate (lstm_t_top_left) at ([xshift=-7.5cm, yshift=7cm]lstm_t_center);
+\coordinate (lstm_t_bottom_right) at ([xshift=7.5cm, yshift=-7cm]lstm_t_center);
+\node[draw, thick, fill=CellColor, opacity=0.2, fit=(lstm_t_top_left) (lstm_t_bottom_right)] (lstm_t) {};
+\node[below=6.5cm of lstm_t.south] {LSTM Cell $t$};
+
+% Cell state line for t - Made wider
+\pic[shift={(0,6,0)}] at (lstm_t_center)
+    {Box={name=cell_t, caption={Cell State $C_t$}, fill=StateColor, height=1.5, width=14, depth=1.5}};
+
+% Gates and operations for timestep t - Improved spacing
+% Forget gate - Moved left and up
+\node[gate] (forget_gate) at ([xshift=-5cm, yshift=2.5cm]lstm_t_center) {$f_t$};
+
+% Input gate - Moved more to the left for clarity
+\node[gate] (input_gate) at ([xshift=-5cm, yshift=-3.5cm]lstm_t_center) {$i_t$};
+
+% Cell candidate - Moved further down and to the right for better separation
+\node[gate] (cell_candidate) at ([xshift=-1cm, yshift=-5cm]lstm_t_center) {$\tilde{C}_t$};
+
+% Output gate - Moved right for better spacing
+\node[gate] (output_gate) at ([xshift=5cm, yshift=0cm]lstm_t_center) {$o_t$};
+
+% Element-wise operations - Repositioned for better flow
+\node[operation] (mul_forget) at ([xshift=-3cm, yshift=4.5cm]lstm_t_center) {$\times$};
+\node[operation] (mul_input) at ([xshift=0cm, yshift=-2cm]lstm_t_center) {$\times$};
+\node[operation] (add_cell) at ([xshift=2cm, yshift=4.5cm]lstm_t_center) {$+$};
+\node[operation] (tanh_cell) at ([xshift=4cm, yshift=2.5cm]lstm_t_center) {tanh};
+\node[operation] (mul_output) at ([xshift=5.5cm, yshift=0cm]lstm_t_center) {$\times$};
+
+% Hidden state at t
+\pic[shift={(\nodespacing*3.5,0,0)}] at (lstm_t_center)
+    {Box={name=hidden_t, caption={Hidden $h_t$}, fill=OutputColor, height=3, width=2, depth=3}};
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Draw LSTM Cell Structure for Timestep t+1 (next)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Input at t+1
+\pic[shift={(\timestepspacing,0,0)}] at (hidden_t-east)
+    {Box={name=input_tp1, caption={Input $x_{t+1}$}, fill=InputColor, height=3, width=3, depth=3}};
+
+% LSTM Cell at t+1
+\pic[shift={(\nodespacing,0,0)}] at (input_tp1-east)
+    {Box={name=lstm_tp1, caption={LSTM Cell $t+1$}, fill=CellColor, height=6, width=6, depth=6}};
+
+% Hidden state from t+1
+\pic[shift={(\nodespacing,0,0)}] at (lstm_tp1-east)
+    {Box={name=hidden_tp1, caption={Hidden $h_{t+1}$}, fill=OutputColor, height=3, width=2, depth=3}};
+
+% Cell state from t+1
+\pic[shift={(0,4,0)}] at (lstm_tp1-anchor)
+    {Box={name=cell_tp1, caption={Cell State $C_{t+1}$}, fill=StateColor, height=1.5, width=6, depth=1.5}};
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Draw connections between timesteps
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Input connections
+\draw [connection] (input_tm1-east) -- node {\midarrow} (lstm_tm1-west);
+\draw [connection] (input_t-east) -- node {\midarrow} ([xshift=-7.5cm]lstm_t_center);
+\draw [connection] (input_tp1-east) -- node {\midarrow} (lstm_tp1-west);
+
+% LSTM to hidden state connections
+\draw [connection] (lstm_tm1-east) -- node {\midarrow} (hidden_tm1-west);
+\draw [connection] (mul_output) -- ++(1,0) -- node {\midarrow} (hidden_t-west);
+\draw [connection] (lstm_tp1-east) -- node {\midarrow} (hidden_tp1-west);
+
+% Cell state connections between timesteps
+\draw [copyconnection] (cell_tm1-east) -- node {\midarrow} (cell_t-west);
+\draw [copyconnection] (cell_t-east) -- node {\midarrow} (cell_tp1-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IMPROVING THE RECURRENT CONNECTIONS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Recurrent connection from h_{t-1} to LSTM cell t - Rerouted for clarity
+\coordinate (recurrent_entry_point) at ([xshift=-7.5cm, yshift=-4cm]lstm_t_center);
+\draw [copyconnection] (hidden_tm1-east) -- ++(1,0) -- ++(0,-3) -| node {\midarrow} (recurrent_entry_point);
+
+% Recurrent connection from h_t to LSTM cell t+1 - Rerouted for clarity
+\draw [copyconnection] (hidden_t-east) -- ++(1,0) -- ++(0,-4) -| node {\midarrow} (lstm_tp1-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Connect internal LSTM gates - IMPROVED ROUTING FOR CLARITY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Separate distribution points for input and recurrent connections
+\coordinate (input_split) at ([xshift=-6.5cm, yshift=0cm]lstm_t_center);
+\coordinate (recurrent_split) at ([xshift=-6.5cm, yshift=-4cm]lstm_t_center);
+
+% Input to split point - clearer routing
+\coordinate (input_entry) at ([xshift=-7.5cm]lstm_t_center);
+\draw [connection] (input_entry) -- node {\midarrow} (input_split);
+
+% Recurrent to split point - clearer routing
+\draw [connection] (recurrent_entry_point) -- node {\midarrow} (recurrent_split);
+
+% Split to gates - Improved separation of paths with curved routes
+% Input connections to gates
+\draw [connection] (input_split) -- ++(0.5,0) |- node {\midarrow} (forget_gate);
+\draw [connection] (input_split) -- ++(0.5,0) |- node {\midarrow} (input_gate);
+\draw [connection] (input_split) -- ++(0.5,0) |- node {\midarrow} (cell_candidate);
+\draw [connection] (input_split) -- ++(1,0) -| node {\midarrow} (output_gate);
+
+% Recurrent connections to gates - with better vertical separation
+\draw [connection] (recurrent_split) -- ++(0.5,0) |- node {\midarrow} (forget_gate);
+\draw [connection] (recurrent_split) -- ++(0.5,0) |- node {\midarrow} (input_gate);
+\draw [connection] (recurrent_split) -- ++(0.5,0) |- node {\midarrow} (cell_candidate);
+\draw [connection] (recurrent_split) -- ++(1,0) -| node {\midarrow} (output_gate);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Internal Cell State Pathway - IMPROVED ROUTING
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Cell state to forget gate pathway - clearer routing
+\coordinate (cell_branch) at ([xshift=-3cm, yshift=6cm]lstm_t_center);
+\draw [connection] (cell_t-west) -- ++(-1,0) -- node {\midarrow} (cell_branch);
+\draw [connection] (cell_branch) -- ++(0,-1.5) -- node {\midarrow} (mul_forget);
+\draw [connection] (forget_gate) -- ++(0,2) -- node {\midarrow} (mul_forget);
+
+% Input gate and cell candidate to mul_input - improved routing
+\draw [connection] (input_gate) -- ++(2,0) |- node {\midarrow} (mul_input);
+\draw [connection] (cell_candidate) -- ++(1,1.5) -- node {\midarrow} (mul_input);
+
+% Combine forget and input information - clearer routes
+\draw [connection] (mul_forget) -- ++(3,0) -- node {\midarrow} (add_cell);
+\draw [connection] (mul_input) -- ++(0,3) -| node {\midarrow} (add_cell);
+
+% Update cell state - clear routing with intermediate points
+\coordinate (cell_update) at ([xshift=2cm, yshift=6cm]lstm_t_center);
+\draw [connection] (add_cell) -- ++(0,1.5) -- node {\midarrow} (cell_update);
+
+% Tanh activation of cell state - clearer routing
+\coordinate (tanh_input) at ([xshift=4cm, yshift=6cm]lstm_t_center);
+\draw [connection] (tanh_input) -- ++(0,-3.5) -- node {\midarrow} (tanh_cell);
+
+% Output gate connection - clearer routing
+\draw [connection] (tanh_cell) -- ++(0,-1) -| node {\midarrow} (mul_output);
+\draw [connection] (output_gate) -- node {\midarrow} (mul_output);
+
+% Improved labels for operations - more visible
+\node[font=\normalsize, fill=white, fill opacity=0.7, text opacity=1, align=center] at ([yshift=-1cm]mul_forget) {Forget\\Gate};
+\node[font=\normalsize, fill=white, fill opacity=0.7, text opacity=1, align=center] at ([yshift=-1cm]mul_input) {Input\\Gate};
+\node[font=\normalsize, fill=white, fill opacity=0.7, text opacity=1, align=center] at ([yshift=-1cm]add_cell) {Update\\Cell};
+\node[font=\normalsize, fill=white, fill opacity=0.7, text opacity=1, align=center] at ([yshift=-1cm]tanh_cell) {Activation};
+\node[font=\normalsize, fill=white, fill opacity=0.7, text opacity=1, align=center] at ([yshift=-1cm]mul_output) {Output\\Gate};
+
+\end{tikzpicture}
+\end{document}

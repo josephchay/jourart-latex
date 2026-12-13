@@ -1,0 +1,40 @@
+\section{Efficiency Considerations in Music Generation}
+\label{ch:efficiency-considerations-in-music-generation}
+
+As music generation models have grown in complexity and capability, computational efficiency has emerged as a critical consideration, particularly for real-time applications and user-facing systems. Various approaches have been explored to enhance generation efficiency while maintaining quality.
+
+\subsection{Efficient Tokenization Strategies}
+The choice of tokenization strategy significantly impacts both generation quality and computational efficiency. Discrete token-based approaches like SoundStream \cite{zeghidour2021soundstream} and EnCodec \cite{defossez2023high} enable efficient representation of audio content through hierarchical quantization:
+\begin{equation}
+    x \approx D(Q_K(Q_{K-1}(\ldots Q_1(E(x))\ldots)))
+\end{equation}
+where $E$ is an encoder, $D$ is a decoder, and $Q_k$ represents the $k$-th quantization layer. These approaches achieve high compression rates while maintaining audio quality, making them particularly suitable for transformer-based generation models.
+
+AudioLM \cite{borsos2023audiolm} employs a two-level tokenization approach, first modeling semantic tokens that capture high-level content, followed by detailed acoustic tokens. This hierarchical approach enables efficient modeling of long-form audio:
+\begin{equation}
+    p(x \mid c) = \sum_{z_s} p(x \mid z_s, c) \cdot p(z_s \mid c)
+\end{equation}
+where $z_s$ represents semantic tokens.
+By factorizing generation into semantic and acoustic stages, AudioLM achieves improved efficiency while maintaining quality.
+
+\subsection{Architecture Optimizations}
+Beyond tokenization, various architectural optimizations have been explored to enhance generation efficiency.
+MusicGEN \cite{copet2023simple} introduced a delayed token algorithm that reduces the effective sequence length, enabling more efficient training and inference:
+\begin{equation}
+    p(x^k_t \mid x_{<t}, x^{<k}_t) = p(x^k_t \mid x_{<t-d}, x^{<k}_t, x^{\geq k}_{t-d})
+\end{equation}
+where $d$ is a delay factor.
+This approach achieves comparable quality to standard autoregressive generation while significantly reducing computational requirements.
+
+MeLoDy \cite{lam2023melodyefficient} employs an \gls{lm}-guided diffusion model that combines the structural benefits of \gls{lm} with the parallelizable generation capabilities of diffusion models. This hybrid approach achieves efficient generation while maintaining high quality:
+\begin{equation}
+    \mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}[|\epsilon - \epsilon_\theta(x_t, t, c, g(p_{\text{LM}}))|^2_2]
+\end{equation}
+where $g$ maps \gls{lm} predictions to the diffusion space. By incorporating \gls{lm} guidance, MeLoDy achieves improved quality and coherence while maintaining the efficiency advantages of diffusion-based generation.
+
+\subsection{Trade-offs Between Quality and Efficiency}
+Despite these advancements, significant trade-offs between generation quality and computational efficiency persist in current music generation systems. Autoregressive models like Music\gls{lm} \cite{agostinelli2023musiclm} and Jukebox \cite{dhariwal2020jukebox} achieve high-quality generation but require substantial computational resources and exhibit slow inference times. Conversely, single-stage diffusion models like Audio\gls{ldm} \cite{liu2022audioldm} offer improved efficiency but often struggle with maintaining coherence in longer generations.
+
+A common approach to navigating these trade-offs involves cascade architectures, where initial stages model coarse global structure, followed by refinement stages that add detailed local information. While effective in terms of quality, these approaches introduce architectural complexity and potential inconsistencies between stages.
+
+These efficiency considerations motivate the development of approaches like Soundsation, which aim to achieve high-quality generation with reasonable computational requirements through efficient, single-stage architectures.

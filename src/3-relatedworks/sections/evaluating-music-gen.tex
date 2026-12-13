@@ -1,0 +1,69 @@
+\section{Evaluating Music Generation Systems}
+\label{ch:evaluating-music-generation-systems}
+
+The evaluation of generative music models presents unique challenges due to the subjective nature of musical quality and the multiple dimensions along which generated music can be assessed. Previous work has employed various evaluation methodologies, each with distinct strengths and limitations.
+
+\subsection{Objective Evaluation Metrics}
+Objective evaluation metrics attempt to quantify generation quality without human judgment, typically through statistical measures or automatic classifiers. In the symbolic domain, metrics like note entropy, pitch class entropy, and scale consistency \cite{yang2020evaluation} assess statistical properties of generated compositions:
+\begin{equation}
+H(X) = -\sum_{x \in X} p(x) \log p(x)
+\end{equation}
+where $H(X)$ represents the entropy of a distribution over musical elements such as pitches or rhythmic values. These metrics provide quantifiable assessments of diversity and structure but often fail to capture perceptual qualities important to human listeners.
+
+For audio-domain generation, \gls{fad} \cite{kilgour2019frechet} has emerged as a widely used metric, measuring the distance between distributions of real and generated audio in a learned feature space:
+\begin{equation}
+\text{\gls{fad}}(p_r, p_g) = \| \mu_r - \mu_g \|^2 + \text{Tr}(\Sigma_r + \Sigma_g - 2(\Sigma_r\Sigma_g)^{1/2})
+\end{equation}
+where $\mu_r, \Sigma_r$ and $\mu_g, \Sigma_g$ represent the mean and covariance of real and generated feature distributions respectively. While \gls{fad} correlates with human judgments of audio quality, it primarily measures distributional similarity rather than musical coherence or expressivity.
+
+\gls{kl} divergence \cite{kullback1951information} between label distributions predicted by a trained classifier on real versus generated samples has also been employed as a quality metric:
+\begin{equation}
+\text{\gls{kl}}(p_r \| p_g) = \sum_{i} p_r(i) \log\frac{p_r(i)}{p_g(i)}
+\end{equation}
+This approach assesses the similarity between real and generated data in terms of semantic content but may not adequately capture structural or temporal aspects of music.
+For text-conditioned generation, the \gls{clap}\footnote{Regarded as the audio counterpart to \gls{clip}.} score \cite{wu2023large, elizalde2022clap} measures alignment between textual prompts and generated audio through cosine similarity in a joint embedding space:
+\begin{equation}
+\text{\gls{clap}}(t, a) = \frac{e_t \cdot e_a}{\|e_t\| \cdot \|e_a\|}
+\end{equation}
+where $e_t$ and $e_a$ are embeddings of text and audio respectively. This metric provides a useful assessment of text-audio alignment but may not capture finer aspects of musical quality or coherence.
+
+\subsection{Subjective Evaluation Methods}
+Given the limitations of objective metrics, subjective evaluation methods involving human judgment remain crucial for comprehensive assessment of generative music models. \gls{mos} \cite{streijl2016mean} has been widely adopted, with human raters assessing generation quality on a numerical scale (typically 1-5):
+\begin{equation}
+\text{MOS} = \frac{1}{N} \sum_{i=1}^{N} s_i
+\end{equation}
+where $s_i$ represents an individual rating. \gls{mos} provides a direct measure of perceived quality but can be influenced by rater subjectivity and context effects.
+
+More sophisticated subjective evaluation methodologies include \gls{mushra} \cite{series2014method}, which requires raters to evaluate multiple stimuli simultaneously on a 0-100 scale, including hidden references and low-quality anchors. This approach provides more reliable comparisons between systems but requires careful experimental design and more extensive human evaluation resources.
+Pairwise preference testing, where raters choose between outputs from different systems, offers an alternative approach that simplifies the judgment task while maintaining discriminative power. Various forms of preference testing have been employed, including AB testing (choosing between two alternatives) and ABX testing (comparing two alternatives to a reference).
+\begin{table}[t]
+    \centering
+    \caption{Evaluation Methodologies for Music Generation}
+    \label{tab:evaluation-methodologies}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{4}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Metric} & \textbf{Type} & \textbf{Application} & \textbf{Strengths} & \textbf{Limitations} \\
+    \midrule
+    \gls{mos} & Subjective & Quality assessment & Direct human judgment & High subjectivity \\
+    \gls{fad} & Objective & Audio quality & Distributional similarity & Limited coherence capture \\
+    \gls{clap} & Objective & Text-audio alignment & Quantifiable alignment & Genre-dependent \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Multi-dimensional Evaluation Frameworks}
+Recognizing that music quality encompasses multiple dimensions, several studies have employed multi-dimensional evaluation frameworks. Dhariwal et al. \cite{dhariwal2020jukebox} assessed Jukebox along dimensions including overall quality, musicality, and following of lyrics. Similarly, Copet et al. \cite{copet2023simple} evaluated MusicGEN on both \gls{t2mqlt} and alignment to the \gls{t2mali}.
+These multi-dimensional approaches provide more nuanced assessments of generation quality but require careful definition of dimensions to ensure reliability and validity. Additionally, they typically require more extensive human evaluation resources, limiting their scalability.
+\subsection{Challenges in Evaluation}
+Despite the variety of evaluation methodologies employed, significant challenges remain in comprehensively assessing music generation systems:
+
+\textbf{Subjectivity}: Musical preference is inherently subjective, with significant individual variations in taste and aesthetic judgment, complicating the development of universally applicable evaluation criteria.
+
+\textbf{Multi-dimensionality}: Music quality encompasses multiple dimensions, including technical aspects (e.g., audio fidelity, rhythmic precision), structural aspects (e.g., coherence, form), and aesthetic aspects (e.g., emotional impact, expressivity), making comprehensive evaluation challenging.
+
+\textbf{Context-dependence}: Appropriate evaluation criteria may vary by musical genre, cultural context, and intended application, limiting the generalizability of evaluation results.
+
+\textbf{Reference Availability}: In conditional generation tasks, appropriate reference examples may not be available, complicating the design of comparison-based evaluation methodologies.
+
+These challenges highlight the need for diverse and complementary evaluation approaches, combining objective metrics with carefully designed subjective assessments to provide a comprehensive understanding of model capabilities and limitations.

@@ -1,0 +1,43 @@
+\section{Framework Pipeline}
+\label{sec:framework-pipeline}
+
+\begin{figure}[ht!]
+  \centering
+  \resizebox{\textwidth}{!}{
+    \includegraphics[width=0.9\textwidth]{4-methodology/pdfs/pipeline}
+  }
+  \caption{Framework Pipeline Architecture}
+  \label{fig:framework-pipeline}
+\end{figure}
+
+\subsection{Overview}
+\label{subsec:overview}
+
+To address the limitations of existing approaches and overcome the challenges in full-length song generation, 
+we present Soundsation - the first full-diffusion-based model specifically designed for end-to-end song generation.
+Figure~\ref{fig:framework-pipeline} illustrates the architectural pipeline that enables Soundsation to generate 
+complete songs with both vocal and accompaniment components while maintaining high musicality and intelligibility.
+
+Soundsation produces full-length stereo musical compositions (up to 5m 10s) at 44.1kHz sampling rate, guided by lyrics and style prompts.
+The architecture consists of two consecutively trained models:
+
+\begin{enumerate}
+  \item A \gls{vae} that learns compact latent representations of waveforms while preserving perceptual audio details,
+  effectively resolving the sequence length constraints in raw audio modeling.
+  \item A \gls{dit} operating in the learned latent space that generates songs through iterative denoising.
+\end{enumerate}
+
+This architectural design offers distinct advantages over previous approaches such as
+MusicLM \cite{agostinelli2023musiclm} and Audio\gls{lm} \cite{borsos2023audiolm}.
+Compared with conventional discrete tokens in language model-based approaches,
+our continuous latent representation captures richer music details
+and vocal nuances, enabling high-fidelity audio reconstruction.
+Meanwhile, the \gls{dit}'s strong modeling capabilities and the reduced sequence length of 
+continuous \gls{vae} latents ensure superior long-term musical
+structure consistency and vocal intelligibility across full-length songs.
+
+Furthermore, to tackle the critical challenge of lyric-vocal alignment
+in full-song generation, we propose a novel sentence-level
+alignment mechanism to establish semantic correspondence between dense lyrical content and sparse singing vocals.
+This mechanism allows the model to effectively handle the unique challenges of song generation, where vocal content is
+often interspersed with instrumental sections.

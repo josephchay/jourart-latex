@@ -1,0 +1,168 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usepackage{xifthen}
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+\usepackage{import}
+
+\subimport{./../tikz-nn/}{init}
+
+\begin{document}
+\begin{tikzpicture}
+
+% Define spacing parameters with diagonal perspective
+\def\hsep{9}    % Horizontal separation
+\def\vsep{3.5}  % Vertical separation
+\def\dsep{3}    % Depth separation
+\def\psep{1.5}  % Processing stage separation
+
+% Title and subtitles
+\node[align=center, font=\LARGE\bfseries] at (1.5*\hsep, 2.5*\vsep, 0) {LSTM-RNN Architecture};
+
+% Time step indicators
+\node[align=center, font=\large\bfseries] at (0.5*\hsep, 2*\vsep, 0) {Time step $t-1$};
+\node[align=center, font=\large\bfseries] at (1.5*\hsep, 2*\vsep, 0) {Time step $t$};
+\node[align=center, font=\large\bfseries] at (2.5*\hsep, 2*\vsep, 0) {Time step $t+1$};
+
+% Section labels - similar to second image
+\node[align=left, font=\bfseries] at (0, \vsep+\psep, -\dsep*0.5) {Weight Transformations};
+\node[align=left, font=\bfseries] at (0, \vsep-\psep, -\dsep*0.5) {Gate Computations};
+\node[align=left, font=\bfseries] at (0, 0, -\dsep*0.5) {Cell State Update};
+\node[align=left, font=\bfseries] at (0, -\vsep, -\dsep*0.5) {Output Generation};
+
+% Input layer with 3D perspective
+\pic at (0,-0.5*\vsep,-0.5*\dsep) {Box={name=inputtm1, caption=Input $x_{t-1}$, height=4, width=2, depth=4, fill=blue!20, opacity=0.7}};
+\pic at (\hsep,-0.5*\vsep,-0.5*\dsep) {Box={name=inputt, caption=Input $x_t$, height=4, width=2, depth=4, fill=blue!20, opacity=0.7}};
+\pic at (2*\hsep,-0.5*\vsep,-0.5*\dsep) {Box={name=inputtp1, caption=Input $x_{t+1}$, height=4, width=2, depth=4, fill=blue!20, opacity=0.7}};
+
+% Cell states with 3D perspective
+\pic at (0.25*\hsep,\vsep+\psep,0.5*\dsep) {RightBandedBox={name=cellstatetm1, caption=Cell State $c_{t-1}$, height=2, width=4, depth=2, fill=blue!40, bandfill=blue!80, opacity=0.7, bandopacity=0.9}};
+\pic at (1.25*\hsep,\vsep+\psep,0.5*\dsep) {RightBandedBox={name=cellstatet, caption=Cell State $c_t$, height=2, width=4, depth=2, fill=blue!40, bandfill=blue!80, opacity=0.7, bandopacity=0.9}};
+\pic at (2.25*\hsep,\vsep+\psep,0.5*\dsep) {RightBandedBox={name=cellstatetp1, caption=Cell State $c_{t+1}$, height=2, width=4, depth=2, fill=blue!40, bandfill=blue!80, opacity=0.7, bandopacity=0.9}};
+
+% Hidden states with 3D perspective
+\pic at (0.4*\hsep,-1.5*\vsep,0.4*\dsep) {RightBandedBox={name=hiddentm1, caption=Hidden State $h_{t-1}$, height=2, width=4, depth=2, fill=red!40, bandfill=red!80, opacity=0.7, bandopacity=0.9}};
+\pic at (1.4*\hsep,-1.5*\vsep,0.4*\dsep) {RightBandedBox={name=hiddent, caption=Hidden State $h_t$, height=2, width=4, depth=2, fill=red!40, bandfill=red!80, opacity=0.7, bandopacity=0.9}};
+\pic at (2.4*\hsep,-1.5*\vsep,0.4*\dsep) {RightBandedBox={name=hiddentp1, caption=Hidden State $h_{t+1}$, height=2, width=4, depth=2, fill=red!40, bandfill=red!80, opacity=0.7, bandopacity=0.9}};
+
+% Output sequence with 3D perspective
+\pic at (0.5*\hsep,-2.5*\vsep,0) {Box={name=outputtm1, caption=Output $y_{t-1}$, height=4, width=2, depth=4, fill=red!20, opacity=0.7}};
+\pic at (1.5*\hsep,-2.5*\vsep,0) {Box={name=outputt, caption=Output $y_t$, height=4, width=2, depth=4, fill=red!20, opacity=0.7}};
+\pic at (2.5*\hsep,-2.5*\vsep,0) {Box={name=outputtp1, caption=Output $y_{t+1}$, height=4, width=2, depth=4, fill=red!20, opacity=0.7}};
+
+% LSTM Cell Gates for time t (middle column) - arranged diagonally like in image 2
+% Input transforms and gates
+\pic at (1.2*\hsep,\vsep+0.5*\psep,0.3*\dsep) {Ball={name=inputweight, caption=Input Weights, scale=0.15, fill=blue!50, logo=$W_x$, opacity=0.8}};
+\pic at (1.35*\hsep,\vsep+0.25*\psep,0.25*\dsep) {Ball={name=hiddenweight, caption=Hidden Weights, scale=0.15, fill=red!50, logo=$W_h$, opacity=0.8}};
+
+% Gate computations - arranged in vertical sequence similar to image 2
+\pic at (1.5*\hsep-1.5,\vsep-0.5*\psep,0.2*\dsep) {Ball={name=forgett, caption=Forget Gate, scale=0.18, fill=red!70, logo=$\sigma$, opacity=0.9}};
+\pic at (1.5*\hsep-0.5,\vsep-0.5*\psep,0.2*\dsep) {Ball={name=inputgatet, caption=Input Gate, scale=0.18, fill=green!70, logo=$\sigma$, opacity=0.9}};
+\pic at (1.5*\hsep+0.5,\vsep-0.5*\psep,0.2*\dsep) {Ball={name=outputgatet, caption=Output Gate, scale=0.18, fill=purple!70, logo=$\sigma$, opacity=0.9}};
+\pic at (1.5*\hsep+1.5,\vsep-0.5*\psep,0.2*\dsep) {Ball={name=cellupdatet, caption=Cell Update, scale=0.18, fill=orange!70, logo=$tanh$, opacity=0.9}};
+
+% Cell state update operations - arranged in sequence
+\pic at (1.5*\hsep-1,-0.2*\vsep,0.1*\dsep) {Ball={name=multforgett, caption=, scale=0.15, fill=gray!50, logo=$\times$, opacity=0.9}};
+\pic at (1.5*\hsep+1,-0.2*\vsep,0.1*\dsep) {Ball={name=multinputt, caption=, scale=0.15, fill=gray!50, logo=$\times$, opacity=0.9}};
+\pic at (1.5*\hsep,0,0.15*\dsep) {Ball={name=addcellt, caption=, scale=0.15, fill=gray!50, logo=$+$, opacity=0.9}};
+
+% Output generation operations
+\pic at (1.5*\hsep,-0.7*\vsep,0.1*\dsep) {Ball={name=outtanht, caption=, scale=0.15, fill=orange!50, logo=$tanh$, opacity=0.9}};
+\pic at (1.5*\hsep,-1*\vsep,0.05*\dsep) {Ball={name=multoutt, caption=, scale=0.15, fill=gray!50, logo=$\times$, opacity=0.9}};
+
+% Cell state horizontal connections
+\draw[blue!80, line width=0.6mm, -Stealth] (cellstatetm1-east) -- (cellstatet-west);
+\draw[blue!80, line width=0.6mm, -Stealth] (cellstatet-east) -- (cellstatetp1-west);
+
+% Hidden state horizontal connections
+\draw[red!80, line width=0.6mm, -Stealth] (hiddentm1-east) -- (hiddent-west);
+\draw[red!80, line width=0.6mm, -Stealth] (hiddent-east) -- (hiddentp1-west);
+
+% Vertical data flow connections - using diagonal routes similar to image 2
+% Weight transformations to gates
+\draw[blue!60!black!60, line width=0.3mm, -Stealth]
+    (inputt-north) to[out=60, in=-110] (inputweight-west);
+\draw[red!60!black!60, line width=0.3mm, -Stealth]
+    (hiddentm1-east) to[out=30, in=-150] (hiddenweight-west);
+
+% Weight outputs to gates
+\draw[blue!60, line width=0.3mm, -Stealth, dashed]
+    (inputweight-south) to[out=-60, in=120] (forgett-north);
+\draw[blue!60, line width=0.3mm, -Stealth, dashed]
+    (inputweight-south) to[out=-45, in=120] (inputgatet-north);
+\draw[blue!60, line width=0.3mm, -Stealth, dashed]
+    (inputweight-south) to[out=-30, in=120] (outputgatet-north);
+\draw[blue!60, line width=0.3mm, -Stealth, dashed]
+    (inputweight-south) to[out=-15, in=120] (cellupdatet-north);
+
+\draw[red!60, line width=0.3mm, -Stealth, dashed]
+    (hiddenweight-south) to[out=-135, in=60] (forgett-north);
+\draw[red!60, line width=0.3mm, -Stealth, dashed]
+    (hiddenweight-south) to[out=-120, in=60] (inputgatet-north);
+\draw[red!60, line width=0.3mm, -Stealth, dashed]
+    (hiddenweight-south) to[out=-100, in=60] (outputgatet-north);
+\draw[red!60, line width=0.3mm, -Stealth, dashed]
+    (hiddenweight-south) to[out=-80, in=60] (cellupdatet-north);
+
+% Cell state processing flow
+\draw[blue!80, line width=0.3mm, -Stealth]
+    (cellstatetm1-east) to[out=0, in=90] (1.3*\hsep,\vsep,0.4*\dsep) to[out=-90, in=45] (multforgett-north);
+\draw[red!70, line width=0.3mm, -Stealth]
+    (forgett-south) to[out=-90, in=135] (multforgett-north);
+\draw[green!70, line width=0.3mm, -Stealth]
+    (inputgatet-south) to[out=-90, in=135] (multinputt-north);
+\draw[orange!70, line width=0.3mm, -Stealth]
+    (cellupdatet-south) to[out=-90, in=45] (multinputt-north);
+
+% Combine operations
+\draw[gray!70, line width=0.3mm, -Stealth]
+    (multforgett-south) to[out=-90, in=135] (addcellt-west);
+\draw[gray!70, line width=0.3mm, -Stealth]
+    (multinputt-south) to[out=-90, in=45] (addcellt-east);
+\draw[blue!80, line width=0.3mm, -Stealth]
+    (addcellt-south) to[out=-90, in=90] (cellstatet-south);
+
+% Output generation flow
+\draw[blue!80, line width=0.3mm, -Stealth]
+    (cellstatet-south) to[out=-90, in=90] (outtanht-north);
+\draw[purple!70, line width=0.3mm, -Stealth]
+    (outputgatet-south) to[out=-90, in=45] (multoutt-east);
+\draw[orange!70, line width=0.3mm, -Stealth]
+    (outtanht-south) to[out=-90, in=135] (multoutt-north);
+\draw[red!80, line width=0.3mm, -Stealth]
+    (multoutt-south) to[out=-90, in=90] (hiddent-north);
+
+% Output connections
+\draw[red!70!blue!30, line width=0.5mm, -Stealth] (hiddentm1-south) -- (outputtm1-north);
+\draw[red!70!blue!30, line width=0.5mm, -Stealth] (hiddent-south) -- (outputt-north);
+\draw[red!70!blue!30, line width=0.5mm, -Stealth] (hiddentp1-south) -- (outputtp1-north);
+
+% Add mathematical formulas for the main LSTM operations
+\node[align=left, font=\footnotesize] at (1.2*\hsep, -1.9*\vsep, 0.3*\dsep) {
+$f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)$ \\
+$i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)$ \\
+$o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)$ \\
+$\tilde{c}_t = tanh(W_c \cdot [h_{t-1}, x_t] + b_c)$ \\
+$c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t$ \\
+$h_t = o_t \odot tanh(c_t)$
+};
+
+% Legend
+\node[align=left, font=\small, text width=7cm] at (0.5*\hsep, -3.5*\vsep, 0) {
+\textbf{Legend:}\\
+$x_t$: Input at time $t$\\
+$h_t$: Hidden state at time $t$\\
+$c_t$: Cell state at time $t$\\
+$y_t$: Output at time $t$
+};
+
+% LSTM Internals Legend
+\node[align=left, font=\small, text width=7cm] at (2.5*\hsep, -3.5*\vsep, 0) {
+\textbf{LSTM Gates:}\\
+$\sigma$: Sigmoid activation\\
+$tanh$: Hyperbolic tangent\\
+$\times$: Element-wise multiplication\\
+$+$: Element-wise addition
+};
+
+\end{tikzpicture}
+\end{document}

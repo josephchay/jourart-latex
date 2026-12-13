@@ -1,0 +1,24 @@
+\begin{abstract}
+This thesis introduces Soundsation, a novel diffusion-based framework for high-fidelity 
+long-form text-to-music and lyrics-to-song synthesis that addresses fundamental challenges in generative music modeling. 
+Despite significant advances in generative AI, existing music generation systems struggle 
+with maintaining rhythmic coherence, structural organization, 
+and alignment between textual prompts and musical attributes, particularly over extended durations. 
+These limitations severely constrain the practical utility and creative potential of current systems.
+We overcome these limitations through a rigorous latent diffusion approach operating in a carefully designed representation space. 
+The architecture comprises two key components: a \gls{vae} that compresses high-dimensional audio into compact latent representations, 
+and a \gls{dit} that generates songs through iterative denoising. 
+This design enables the generation of full-length stereo musical compositions (up to 5m 10s) at 44.1kHz 
+sampling rate while maintaining high musicality and lyrical intelligibility.
+The framework introduces several innovative elements, including: 
+(1) a hierarchical \gls{vae} representation scheme that captures musical information at multiple temporal resolutions, 
+(2) a novel sentence-level alignment mechanism that addresses the unique challenges of discontinuous vocal content in songs, 
+(3) an \gls{lstm}-based style processing component that enhances global coherence, and 
+(4) a comprehensive three-stream preprocessing pipeline that handles lyrics, style conditioning, 
+and waveform processing simultaneously. 
+These innovations collectively enable precise alignment between textual descriptions and generated musical attributes.
+\end{abstract}
+
+% \begin{IEEEkeywords}
+% Text-to-music, lyrics-to-song, diffusion models, music generation, latent diffusion, variational autoencoder, diffusion transformer, audio processing
+% \end{IEEEkeywords}

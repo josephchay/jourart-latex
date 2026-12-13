@@ -1,0 +1,72 @@
+\section{Vocal Synthesis and Multi-modal Conditioning}
+\label{sec:vocal-synthesis-and-multi-modal-conditioning}
+
+The generation of vocal content, particularly singing voices, represents a distinct challenge within music
+generation due to the complex interplay between linguistic content, melodic expression, and timbral characteristics.
+Recent approaches have made significant advances in this domain, with implications for integrated song generation.
+
+\subsection{Singing Voice Synthesis}
+\label{subsec:singing-voice-synthesis}
+
+Traditional \gls{svs} approaches focused on synthesizing natural singing voices based on lyrics, musical scores, and corresponding durations.
+VISinger 2 \cite{zhang2023visinger2} introduced an end-to-end system utilizing a \gls{dsp} synthesizer to enhance sound quality.
+The model employs a two-stage process:
+\begin{equation}
+    p(a \mid l, m, d) = p(a_{\text{acoustic}} \mid a_{\text{param}}) \cdot p(a_{\text{param}} \mid l, m, d)
+\end{equation}
+where $a$ represents the audio output, $l$ represents lyrics, $m$ represents melody, $d$ represents duration,
+and $a_{\text{param}}$ represents intermediate acoustic parameters.
+This approach achieves high-quality synthesis but requires detailed musical score annotations.
+
+StyleSinger \cite{zhang2024stylesinger} employs a reference voice clip for timbre and style extraction,
+enabling style transfer and zero-shot synthesis:
+\begin{equation}
+    p(a \mid l, m, d, s) = p(a \mid h_{\text{content}}, h_{\text{style}})
+\end{equation}
+where $h_{\text{content}}$ encodes content information from $(l,m,d)$, and $h_{\text{style}}$ encodes style information from reference audio $s$.
+This approach enhances expressive control but still requires explicit melodic annotations.
+
+PromptSinger \cite{wang2024promptsinger} pioneered guiding singing voice generation through text descriptions, placing greater emphasis on timbre control.
+The model employs a text-to-parameter mapping:
+\begin{equation}
+    p(a \mid l, t) = p(a \mid l, f_\theta(t))
+\end{equation}
+where $t$ represents textual prompts describing vocal characteristics, and $f_\theta$ is a function mapping these descriptions to acoustic control parameters. This represents a significant step toward natural language control of vocal synthesis but still struggles with integrating vocals into full musical compositions.
+
+\subsection{Multi-modal Conditioning for Music Generation}
+\label{subsec:multi-modal-conditioning-for-music-generation}
+
+Integrating multiple conditioning modalities presents both challenges and opportunities for music generation systems.
+Recent approaches have explored various combinations of textual, acoustic, and structural conditioning.
+
+Music\gls{lm} \cite{agostinelli2023musiclm} conditions on textual descriptions, generated captions of music, and melody inputs, enabling versatile generation capabilities. The model employs a joint embedding space for text and music:
+\begin{equation}
+    \mathcal{L}_{\text{align}} = -\log \frac{\exp(sim(e_m, e_t)/\tau)}{\sum_{j} \exp(sim(e_m, e_t^j)/\tau)}
+\end{equation}
+where $e_m$ and $e_t$ are music and text embeddings respectively, $sim$ is a similarity function, and $\tau$ is a temperature parameter.
+This alignment objective enables effective \gls{t2m} generation but struggles with maintaining coherence in longer generations.
+
+Mustango \cite{melechovsky2023mustango} and Music ControlNet \cite{wu2024music} incorporate control signals for music generation,
+including chords and beats, similar to the approach used in image generation with ControlNet \cite{zhang2023adding}.
+These approaches enhance controllability by incorporating structured musical information:
+\begin{equation}
+    \epsilon_\theta(x_t, t, c, s) = \epsilon_\theta(x_t, t, c) + f_\phi(x_t, t, s)
+\end{equation}
+where $s$ represents structural control signals such as chord progressions or beat patterns, and $f_\phi$ is a function mapping
+these signals to the diffusion space.
+While effective for localized control, these approaches still struggle with maintaining coherence across longer temporal spans.
+
+\subsection{Integrated Song Generation}
+\label{subsec:integrated-song-generation}
+
+Recent efforts have begun addressing full-song lyrics-to-music generation, moving beyond the limitations of treating
+vocal and instrumental generation as separate tasks.
+SongCreator \cite{lei2024songcreator} simultaneously generates vocal
+and accompaniment tracks, while SongEditor \cite{yang2024songeditor} offers flexible song editing capabilities in addition to generation.
+These approaches represent significant progress toward integrated song generation but still face challenges in maintaining consistency across longer durations.
+
+A common limitation across these approaches is their reliance on complex, multi-stage cascading architectures.
+This complexity not only complicates design and implementation but also limits scalability, particularly for longer audio
+synthesis where maintaining consistency is challenging.
+Additionally, most existing integrated approaches follow a \gls{lm}-based paradigm, with autoregressive
+generation introducing significant computational overhead and challenges in maintaining consistent style and rhythm over long sequences.

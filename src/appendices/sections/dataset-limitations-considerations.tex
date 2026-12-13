@@ -1,0 +1,61 @@
+\chapter{Dataset Limitations and Considerations}
+\label{ch:dataset-limitations-considerations}
+
+Despite its comprehensive coverage, the Soundsation dataset presents several limitations and considerations that 
+are noteworthy to be addressed that may influence model performance and generalization capabilities.
+
+\section{Representation Trade-offs}
+\label{sec:representation-trade-offs}
+
+The choice of a 21.5 Hz frame rate for latent representation introduces a temporal quantization that, while enabling efficient modeling of long-form content, 
+may compromise fine-grained rhythmic detail.
+This trade-off between sequence length and temporal precision is inherent in current approaches to
+long-form generation but may limit the model's ability to capture extremely subtle rhythmic patterns or micro-timing nuances that contribute to human perception of musical expressivity.
+
+The compression factor of $f = 2048$ in the \gls{vae}, while enabling efficient sequence modeling,
+may introduce information loss in high-frequency components or
+rapid spectral transitions.
+This is partially mitigated by the MP3 robustness training, but remains a fundamental constraint in the latent diffusion approach.
+
+\section{Alignment Challenges}
+\label{sec:alignment-challenges}
+
+While the sentence-level alignment mechanism presents a significant advancement over prior approaches, 
+it still relies on the availability of accurate sentence-start annotations $(t^{start}_i, s_i)^N_{i=1}$.
+The acquisition and verification of these timestamp annotations at scale remains challenging, particularly for less commercially prominent music
+where high-quality transcriptions may be unavailable.
+The system's reliance on these annotations introduces a potential
+bias toward well-documented musical content with professional-grade transcriptions.
+
+The paper acknowledges that the sentence-level approach, while reducing annotation requirements compared to word-level or phoneme-level alignment, 
+represents a compromise between precision and scalability.
+This trade-off may impact performance on songs with complex rhythmic patterns,
+rapid lyrical delivery, or unconventional vocal phrasing that diverges significantly from the expected sentence-level segmentation.
+
+\section{MP3 Artifact Considerations}
+\label{sec:mp3-artifact-considerations}
+
+Although Soundsation incorporates innovative MP3 robustness training, the effects of MP3 compression artifacts remain a consideration in audio quality. 
+The system trains to reconstruct lossless outputs from lossy inputs, but the fundamental information loss in heavily compressed MP3 sources 
+(particularly at lower quality settings) cannot be fully recovered.
+This limitation may manifest in subtle differences in high-frequency
+content or spatial imaging between generations derived from lossless versus heavily compressed training examples.
+
+We report that for lossy-to-lossless reconstruction, the model achieves slightly lower performance metrics (STOI: 0.639, PESQ: 2.191, MCD: 9.319) 
+compared to lossless-to-lossless reconstruction (STOI: 0.646, PESQ: 2.235, MCD: 8.024). 
+While these differences are relatively small, they indicate that compression artifacts do impact reconstruction fidelity, 
+even with specialized training to mitigate their effects.
+
+\section{Evaluation Considerations}
+\label{sec:evaluation-considerations}
+
+The evaluation corpus, while diverse in its coverage of 10 musical genres, represents a small fraction of the overall training data 
+(30 songs selected from approximately 102,432).
+This limited evaluation scope may not fully capture the model's performance across
+the entire distribution of musical styles, structures, and vocal characteristics present in the training data.
+
+Furthermore, the extraction of five 10-second clips per evaluation song focuses assessment on short segments rather than 
+full-song coherence.
+While this approach enables efficient evaluation of local quality, it may not fully assess the model's
+ability to maintain consistent style, theme, and structure across
+extended durations-one of the key claimed advantages of the Soundsation approach.

@@ -1,0 +1,201 @@
+\section{Prompt Conditioning and Cross-Modal Generation}
+\label{ch:prompt-conditioning-cross-modal-gen}
+
+\subsection{Textual Conditioning and Semantic Control}
+The ability to condition music generation on textual descriptions represents a significant advancement in algorithmic composition, enabling intuitive, semantically meaningful control over generative processes. Early approaches to text-conditioned music generation typically relied on hand-crafted mappings between textual descriptors and musical parameters, but more recent methods have leveraged large-scale multimodal datasets and sophisticated neural architectures to learn these mappings directly from data.
+
+AIVA \cite{Pachet2017} pioneered neural approaches to emotion-conditioned composition, mapping textual emotional descriptors to musical parameters through supervised learning from labeled datasets. Their approach encoded emotional states as vectors in a continuous space:
+
+\begin{equation}
+    e = f_{\text{emotion}}(t)
+\end{equation}
+
+where $t$ represents textual emotional descriptors and $e$ represents the corresponding position in emotion space. This emotional encoding conditioned generation processes to produce compositions with appropriate emotional characteristics as specified by text input.
+
+Music FaderNets \cite{Tan2020} implemented a more sophisticated approach to attribute-conditional generation, learning high-level feature representations from latent low-level patterns:
+
+\begin{align}
+    z &= \mathcal{E}(x) \\
+    \hat{x} &= \mathcal{D}(z, a)
+\end{align}
+
+where $\mathcal{E}$ and $\mathcal{D}$ represent encoder and decoder networks respectively, $z$ represents latent features, and $a$ represents attribute vectors derived from textual descriptors. This approach enabled continuous control over multiple musical attributes simultaneously, facilitating fine-grained adjustment of generated compositions according to textual specifications.
+
+\begin{table}[t]
+    \centering
+    \caption{Text-Conditioned Music Generation Systems}
+    \label{tab:text-conditioned}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{System} & \textbf{Text Representation} & \textbf{Conditioning Method} & \textbf{Control Granularity} & \textbf{Attribute Space} & \textbf{Representative Work} \\
+        \midrule
+        AIVA & Emotion categories & Direct mapping & Global & Discrete emotions & Pachet et al. \cite{Pachet2017} \\
+        Music FaderNets & Attribute vectors & Feature modulation & Continuous & Arousal, valence & Tan \& Herremans \cite{Tan2020} \\
+        Music\gls{lm} & Token embeddings & Cross-attention & Hierarchical & Learned semantic space & Agostinelli et al. \cite{agostinelli2023musiclm} \\
+        MusicGEN & Text embeddings & Cross-attention & Section-level & Open vocabulary & Copet et al. \cite{copet2023simple} \\
+        % Moûsai & \gls{cfg} & Attention modulation & Fine-grained & Open vocabulary & Schneider et al. \cite{schneider2024mousai} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+More recent approaches have leveraged \gls{llm}ntrastive learning to establish semantic connections between textual descriptions and musical characteristics. Music\gls{lm} \cite{agostinelli2023musiclm} employed a sophisticated cascade of models translating textual descriptions into hierarchical semantic tokens, subsequently decoded into audio signals:
+
+\begin{align}
+z_{\text{semantic}} &= f_{\text{text-to-semantic}}(t) \\
+z_{\text{acoustic}} &= g_{\text{semantic-to-acoustic}}(z_{\text{semantic}}) \\
+x &= h_{\text{acoustic-to-waveform}}(z_{\text{acoustic}})
+\end{align}
+
+This cascaded approach enabled generation of music with characteristics matching complex textual descriptions, including stylistic references, emotional attributes, and instrumentation specifications.
+
+MusicGEN \cite{copet2023simple} implemented a single-stage approach to text-conditioned generation through a transformer architecture with cross-attention between text and music tokens:
+
+\begin{equation}
+p(x \mid t) = \prod_{i=1}^{|x|} p(x_i \mid x_{<i}, t)
+\end{equation}
+
+where $t$ represents text tokens and $x$ represents music tokens. This approach enabled more direct learning of text-music relationships, generating compositions with characteristics matching a wide range of textual descriptions.
+
+% Moûsai \cite{schneider2024mousai} extended this approach with \gls{cfg}, interpolating between unconditional and conditional generation to enhance alignment with textual descriptions:
+
+\begin{equation}
+p_{\text{CFG}}(x_t \mid t) \propto p(x_t)^{1-w} \cdot p(x_t \mid t)^w
+\end{equation}
+
+where $w$ controls the strength of conditioning. This approach enabled more precise control over the influence of textual conditioning, facilitating generation of compositions with varying degrees of alignment to textual specifications.
+
+The progression from rule-based mappings to learned semantic relationships between text and music represents a significant advancement in algorithmic composition, enabling more intuitive and expressive control over generative processes. While challenges remain in interpreting ambiguous or abstract textual descriptions, these approaches have substantially enhanced the accessibility and controllability of music generation systems.
+
+\subsection{Multi-Modal Conditioning and Control}
+Beyond purely textual conditioning, multi-modal approaches incorporating additional control signals such as existing musical material, performance gestures, or visual content have further expanded the expressive capabilities of algorithmic composition systems. These approaches typically employ specialized encoding networks for each modality, mapping diverse inputs into a shared latent space for conditioning generation processes.
+
+MusIAC \cite{Guo2022} implemented a multi-level control framework for music infilling, enabling specification of global attributes like key and tempo alongside local characteristics like bar-level tensile strain and track density:
+
+\begin{equation}
+p(x_{\text{missing}} \mid x_{\text{context}}, c_{\text{global}}, c_{\text{local}})
+\end{equation}
+
+where $x_{\text{context}}$ represents surrounding musical context, $c_{\text{global}}$ represents global control parameters, and $c_{\text{local}}$ represents bar-level control parameters. This multi-level approach enabled precise control over both global and local characteristics of generated musical segments, facilitating seamless integration with existing material.
+
+SongMASS \cite{Liu2022} addressed the challenge of multi-modal music generation through a sophisticated attention mechanism integrating melody, lyrics, and structural information:
+
+\begin{equation}
+p(x \mid m, l, s) = \prod_{i=1}^{|x|} p(x_i \mid x_{<i}, m, l, s)
+\end{equation}
+
+where $m$ represents melody, $l$ represents lyrics, and $s$ represents structural information. This integrated approach enabled generation of coherent songs incorporating multiple musical elements simultaneously, with appropriate alignment between melodic phrases, lyrical content, and structural sections.
+
+\begin{table}[t]
+    \centering
+    \caption{Multi-Modal Conditioning Systems}
+    \label{tab:multimodal-systems}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{System} & \textbf{Input Modalities} & \textbf{Integration Method} & \textbf{Output Format} & \textbf{Alignment Mechanism} & \textbf{Representative Work} \\
+        \midrule
+        MusIAC & Context, attributes & Feature concatenation & Symbolic \gls{midi} & Structure tokens & Guo et al. \cite{Guo2022} \\
+        SongMASS & Melody, lyrics, structure & Cross-attention & Piano arrangement & Attention mechanism & Liu et al. \cite{Liu2022} \\
+        Mustango & Text, melody & Cross-attention & Audio signal & Classifier guidance & Yuan et al. \cite{melechovsky2023mustango} \\
+        MeloForm & Structure, constraints & Hierarchical modeling & Symbolic melody & Template-based & Zou et al. \cite{Zou2022} \\
+        Jukebox & Genre, artist, lyrics & Conditioning vectors & Raw audio & Upsampling layers & Dhariwal et al. \cite{dhariwal2020jukebox} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Mustango \cite{melechovsky2023mustango} addressed text-and-melody conditioned music generation through diffusion models with classifier guidance, enabling generation of compositions that simultaneously followed melodic constraints while matching textual descriptions:
+
+\begin{equation}
+\epsilon_\theta(x_t, t, c_{\text{text}}, c_{\text{melody}})
+\end{equation}
+
+where $\epsilon_\theta$ predicts noise components based on noisy input $x_t$, timestep $t$, and conditioning signals from text and melody. This approach enabled fine-grained control over both thematic content and melodic structure, generating compositions with precisely specified characteristics across multiple dimensions.
+
+MeloForm \cite{Zou2022b} implemented a structure-constrained approach to melody generation, incorporating both global structural templates and local constraints into a hierarchical generative process:
+
+\begin{equation}
+p(m \mid s, c) = p(s) \cdot p(m \mid s, c)
+\end{equation}
+
+where $s$ represents structural organization and $c$ represents local constraints. This explicit structural modeling enabled generation of melodies with coherent global form and adherence to specific local constraints, facilitating creation of compositions with sophisticated organizational patterns.
+
+Jukebox \cite{dhariwal2020jukebox} demonstrated large-scale multi-modal conditioning for raw audio generation, incorporating genre, artist, and lyrical information into a hierarchical \gls{vqvae} architecture:
+
+\begin{equation}
+p(z \mid g, a, l) = \prod_{i=1}^{|z|} p(z_i \mid z_{<i}, g, a, l)
+\end{equation}
+
+where $g$ represents genre, $a$ represents artist, and $l$ represents lyrics. This integrated conditioning approach enabled generation of music with stylistic characteristics of specific genres and artists, while following specified lyrical content with appropriate timing and prosody.
+
+The integration of multiple conditioning modalities represents a significant advancement toward more controlled and expressive algorithmic composition, enabling specification of musical characteristics across multiple dimensions simultaneously. While challenges remain in balancing potentially conflicting constraints from different modalities, these approaches have substantially enhanced the flexibility and expressiveness of music generation systems.
+
+\subsection{Interactive and Collaborative Generation}
+Interactive and collaborative approaches to algorithmic composition extend beyond passive generation to establish dynamic feedback loops 
+between human creators and computational systems. These approaches typically employ real-time generative models responsive to ongoing musical input, enabling collaborative improvisation, interactive exploration, and dynamic adaptation to evolving creative contexts.
+
+The Continuator \cite{Pachet2002} pioneered interactive music generation through variable-order Markov models capable of learning and extending a musician's style in real time:
+
+\begin{equation}
+p(x_{t+1+n} \mid x_{1})
+\end{equation}
+
+where $x_{1}$ represents the musician's input and $x_{t+1+n}$ represents the system's continuation. This interactive approach enabled seamless collaborative improvisation, with the system generating stylistically consistent continuations of a musician's phrases while maintaining harmonic and rhythmic coherence.
+
+Cypher \cite{Rowe1992} implemented a more sophisticated interactive framework employing Society of Mind principles to analyze incoming musical performances and generate responsive accompaniment:
+
+\begin{align}
+r &= f_{\text{analyze}}(x) \\
+y &= g_{\text{generate}}(r)
+\end{align}
+
+where $x$ represents incoming performance, $r$ represents analyzed features, and $y$ represents generated response. This analysis-synthesis framework enabled dynamic adaptation to evolving musical contexts, generating accompaniments sensitive to a performer's stylistic, harmonic, and rhythmic choices.
+
+\begin{table}[t]
+    \centering
+    \caption{Interactive Generation Systems}
+    \label{tab:interactive-systems}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{5}{>{\raggedright\arraybackslash}X}}
+        \toprule
+        \textbf{System} & \textbf{Interaction Mode} & \textbf{Adaptation Speed} & \textbf{Learning Method} & \textbf{Response Strategy} & \textbf{Representative Work} \\
+        \midrule
+        Continuator & Continuation & Real-time & Variable-order Markov & Pattern extension & Pachet \cite{Pachet2002} \\
+        Cypher & Accompaniment & Real-time & Feature extraction & Rule-based response & Rowe \cite{Rowe1992} \\
+        RL-duet & Accompaniment & Real-time & Reinforcement learning & Policy optimization & Jiang et al. \cite{jiang2020rl} \\
+        Piano Genie & Control mapping & Instantaneous & Autoencoder & Discrete mapping & Donahue et al. \cite{donahue2019pianogenie} \\
+        Factor Oracle & Improvisation & Real-time & Statistical learning & Pattern recombination & Assayag \& Dubnov \cite{Assayag2004} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+RL-duet \cite{jiang2020rl} employed reinforcement learning for real-time accompaniment generation,
+learning reward functions directly from training data considering both inter-part and intra-part harmonization:
+
+\begin{equation}
+\pi^* = \argmax_\pi \mathbb{E}_{\tau \sim \pi}[R(\tau)]
+\end{equation}
+
+where $\pi$ represents the accompaniment policy and $R(\tau)$ represents rewards for trajectory $\tau$. 
+This learning-based approach enabled generation of accompaniments with enhanced musical quality and responsiveness to human input, 
+adapting in real time to evolving musical contexts without explicit rule encoding.
+
+Piano Genie \cite{donahue2019pianogenie} implemented an intuitive control interface for non-musicians, 
+mapping simplified input patterns to full piano performances through a \gls{vae} architecture:
+
+\begin{align}
+z &= \mathcal{E}(x) \\
+\hat{x} &= \mathcal{D}(z)
+\end{align}
+
+where simple control patterns were mapped to latent representations $z$, subsequently decoded into full piano performances $\hat{x}$. This approach enabled expressive musical interaction for users without formal musical training, facilitating collaborative creation between humans and algorithmic systems.
+
+Factor Oracle \cite{Assayag2004} implemented a pattern-based approach to interactive improvisation, learning statistical patterns from musician input and recombining them to generate stylistically consistent responses:
+
+\begin{equation}
+p(x_{t+1} \mid x_{1}, S)
+\end{equation}
+
+where $S$ represents the suffix structure learned from previous input. This approach enabled sophisticated pattern recombination during real-time improvisation, generating responses that balanced repetition of established motifs with introduction of novel variations.
+
+The evolution of interactive and collaborative systems reflects growing recognition of algorithmic composition as a dynamic creative partnership rather than a passive generation process. While challenges remain in achieving the responsiveness, adaptability, and musical sensitivity of skilled human collaborators, these approaches have substantially expanded the creative potential of human-computer musical interactions.

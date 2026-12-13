@@ -1,0 +1,243 @@
+\documentclass[border=80pt, multi, tikz]{standalone}
+\usepackage{import}
+\usepackage{xcolor}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning,calc,backgrounds}
+
+\def\CellColor{rgb:yellow,5;red,2.5;white,5}
+\def\InputColor{rgb:blue,6;green,0.7;black,0.4}
+\def\HiddenColor{rgb:magenta,8;blue,4;black,0.2}
+\def\ComputeColor{rgb:purple,5;blue,3;black,3}
+\def\OperationColor{rgb:yellow,5;orange,3;black,3}
+\def\TanhColor{rgb:red,0.5;green,0.8;blue,0.2}
+\def\EnvelopeColor{rgb:black,1.5;white,8;blue,0.8}
+
+\newcommand{\secondmidarrow}{\tikz \draw[-Stealth, line width=0.8mm, draw={rgb:blue,4;red,1;green,1;black,3}] (-0.3,0) -- ++(0.3,0);}
+
+\begin{document}
+\begin{tikzpicture}
+
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+\tikzstyle{secondconnection}=[ultra thick,every node/.style={sloped,allow upside down},draw={rgb:blue,4;red,1;green,1;black,3},opacity=0.7]
+
+% LSTM 1
+\pic[shift={(0,0,0)}] at (0,0,0) {Box={name=c1,caption=Input,
+        xlabel={{"$C_{t-1}$","dummy"}},fill=\CellColor,
+        height=2.8,width=8,depth=4}};
+\pic[shift={(-4,-8,0)}] at (c1-east) {Box={name=c2,caption=Input,
+        xlabel={{"$x_{t-1}$","dummy"}},fill=\InputColor,
+        height=4,width=4,depth=4}};
+\pic[shift={(1.4,0,0)}] at (c2-east) {Box={name=c3,caption=LSTM Cell,
+        xlabel={{"t-1", "dummy"}},fill=\CellColor,
+        height=8,width=8,depth=8}};
+\pic[shift={(1.4,0,0)}] at (c3-east) {Box={name=c4,caption=Hidden,
+        xlabel={{"$h_{t-1}$","dummy"}},fill=\HiddenColor,
+        height=4,width=2,depth=4}};
+
+% LSTM 2 (Inner)
+\pic[shift={(6.8,10,0)}] at (c4-east) {Box={name=c5,caption=Cell State,
+        xlabel={{"$C_{t}$","dummy"}},fill=\CellColor,
+        height=2.8,width=18,depth=4}};
+\pic[shift={(1.4,5,0)}] at (c4-east) {Box={name=c6,caption=Cell State,
+        xlabel={{"$x_{t}$","dummy"}},fill=\InputColor,
+        height=4,width=4,depth=4}};
+
+% Compute and Operation Activations
+\pic[shift={(7.4,2.8,0)}] at (c4-east) {Ball={name=g_t,
+        xlabel=$c_{t}$,fill=\ComputeColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(7.4,0.4,0)}] at (c4-east) {Ball={name=f_t,
+        xlabel=$f_{t}$,fill=\ComputeColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(7.4,-2,0)}] at (c4-east) {Ball={name=o_t,
+        xlabel=$o_{t}$,fill=\ComputeColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(7.4,-4.4,0)}] at (c4-east) {Ball={name=i_t,
+        xlabel=$i_{t}$,fill=\ComputeColor,
+        radius=1.5,logo=$||$}};
+
+\pic[shift={(1.4,0,0)}] at (g_t-east) {Ball={name=g_g,caption=Transform Gate,
+        fill=\OperationColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(1.4,0,0)}] at (f_t-east) {Ball={name=f_g,caption=Forget Gate,
+        fill=\OperationColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(1.4,0,0)}] at (o_t-east) {Ball={name=o_g,caption=Output Gate,
+        fill=\OperationColor,
+        radius=1.5,logo=$||$}};
+\pic[shift={(1.4,0,0)}] at (i_t-east) {Ball={name=i_g,caption=Input Gate,
+        fill=\OperationColor,
+        radius=1.5,logo=$||$}};
+
+\pic[shift={(3.8,0,0)}] at (o_g-east) {Ball={name=tanh,caption=Tanh Activation,
+        fill=\TanhColor,
+        radius=1.5,logo=$||$}};
+
+% LSTM Inner Cell Envelope
+\begin{scope}[on background layer]
+        \pic[shift={(-0.4,0,0)}, overlay] at (f_t-west) {Box={name=encoder-env,caption=LSTM Cell (Inner),
+            xlabel={{"","dummy"}},fill=\CellColor,opacity=0.2,
+            height=52,width=42,depth=44}};
+\end{scope}
+
+\pic[shift={(4,0,0)}] at (tanh-east) {Box={name=c7,caption=Hidden,
+        xlabel={{"$h_{t}$","dummy"}},fill=\HiddenColor,
+        height=4,width=2,depth=4}};
+
+% LSTM 3
+\pic[shift={(14.4,-2.4,0)}] at (c5-east) {Box={name=c8,caption=Input,
+        xlabel={{"$C_{t+1}$","dummy"}},fill=\CellColor,
+        height=2.8,width=8,depth=4}};
+\pic[shift={(-4,-8,0)}] at (c8-east) {Box={name=c9,caption=Input,
+        xlabel={{"$x_{t+1}$","dummy"}},fill=\InputColor,
+        height=4,width=4,depth=4}};
+\pic[shift={(1.4,0,0)}] at (c9-east) {Box={name=c10,caption=LSTM Cell,
+        xlabel={{"t+1", "dummy"}},fill=\CellColor,
+        height=8,width=8,depth=8}};
+\pic[shift={(1.4,0,0)}] at (c10-east) {Box={name=c11,caption=Hidden,
+        xlabel={{"$h_{t+1}$","dummy"}},fill=\HiddenColor,
+        height=4,width=2,depth=4}};
+
+% Connections
+\draw [connection]  (c2-east)    -- node {\midarrow} (c3-west);
+\draw [connection]  (c3-east)    -- node {\midarrow} (c4-west);
+
+% First define the position to place a coordinate point after c4-east
+\path (c4-east) -- ++(1.5,0) coordinate[pos=1] (after_hidden);
+
+% Define the position for vertical line
+\path (c4-anchor) ++(5,0) coordinate (vertical_line);
+
+% Draw the initial dotted segment from hidden state
+\draw [connection,dotted] (c4-east) -- node {\midarrow} (after_hidden);
+
+% Draw from after_hidden to the vertical line at i_t height
+\draw [connection,dotted] (after_hidden) -- ++(1.5,0) -- ++(0,-4.4) -- node {\midarrow} (vertical_line |- i_t-west);
+
+% Draw the vertical line connecting all heights
+\draw [connection,dotted] (vertical_line |- i_t-west) -- (vertical_line |- g_t-west);
+
+% Draw connections from vertical line to each ball with exact endpoints
+\draw [connection,dotted] (vertical_line |- g_t-west) -- node {\midarrow} (g_t-west);
+\draw [connection,dotted] (vertical_line |- f_t-west) -- node {\midarrow} (f_t-west);
+\draw [connection,dotted] (vertical_line |- o_t-west) -- node {\midarrow} (o_t-west);
+\draw [connection,dotted] (vertical_line |- i_t-west) -- node {\midarrow} (i_t-west);
+
+\path (c6-east) -- ++(2.6,0) coordinate (after_hidden2);
+\path (c6-east) ++(2.6,0) coordinate (vertical_line2);
+
+\draw [connection] (c6-east) -- node {\midarrow} (after_hidden2);
+
+% Draw from after_hidden to the vertical line at i_g height
+\draw [connection] (after_hidden2) -- ++(0,0) -- ++(0,0) -- node {\midarrow} (vertical_line2 |- i_g-west);
+
+% Draw the vertical line connecting all heights
+\draw [connection] (vertical_line |- g_t-west) -- node {\midarrow} (g_t-west);
+\draw [connection] (vertical_line |- f_t-west) -- node {\midarrow} (f_t-west);
+\draw [connection] (vertical_line |- o_t-west) -- node {\midarrow} (o_t-west);
+\draw [connection] (vertical_line |- i_t-west) -- node {\midarrow} (i_t-west);
+
+\draw [connection]  (g_t-east)    -- node {\midarrow} (g_g-west);
+\draw [connection]  (f_t-east)    -- node {\midarrow} (f_g-west);
+\draw [connection]  (o_t-east)    -- node {\midarrow} (o_g-west);
+\draw [connection]  (i_t-east)    -- node {\midarrow} (i_g-west);
+
+\coordinate (f_g_right) at ($(f_g-east) + (1.5,0)$);  % Move right from f_g-east
+\coordinate (f_g_up) at ($(f_g_right) + (0,2.4)$);    % Move up to g_g height
+\coordinate (g_g_left) at ($(g_g-east) + (1.5,0)$);   % Position right of g_g-east
+
+% Draw the bent connection
+\draw [connection,dotted] (f_g-east) -- node {\midarrow} (f_g_right) -- node {\midarrow} (f_g_up) -- node {\midarrow} (g_g_left) -- node {\midarrow} (g_g-east);
+
+% Create a connection from Input Gate (i_g) bending upward to Transform Gate (g_g)
+% Define intermediate coordinates for the path
+\coordinate (i_g_right) at ($(i_g-east) + (1.5,0)$);  % Move right from i_g-east
+\coordinate (i_g_up) at ($(i_g_right) + (0,7.2)$);    % Move up to g_g height
+\coordinate (g_g_left) at ($(g_g-east) + (0,0)$);    % Position further right of g_g-east
+
+% Draw the bent connection
+\draw [connection] (i_g-east) -- node {\midarrow} (i_g_right) -- node {\midarrow} (i_g_up) -- node {\midarrow} (g_g_left) ;
+
+% Connection from Transform Gate (g_g) to Cell State (c5)
+% Define intermediate coordinates for the path
+\coordinate (g_g_top) at ($(g_g-north) + (0,1.5)$);          % Top of transform gate
+\coordinate (g_g_left) at ($(g_g_top) + (-4,0)$);      % Bend left
+\coordinate (g_g_up) at ($(g_g_left) + (0,5.4)$);        % Go vertically up
+\coordinate (c5_west) at ($(c5-west) + (-1,0)$);       % Point left of c5-west
+
+% Draw the bent connection
+\draw [connection] (g_g-north) -- node {\midarrow} (g_g_top) --
+                   node {\midarrow} (g_g_left) --
+                   node {\midarrow} (g_g_up) --
+                   node {\midarrow} (c5_west) --
+                   node {\midarrow} (c5-west);
+
+% Connection from C_{t-1} (c1) to Cell State (c5)
+% Define intermediate coordinates for the path
+\coordinate (c1_right) at ($(c1-east) + (3,0)$);           % Move right from c1-east
+\coordinate (c1_up) at ($(c1_right) + (0,2)$);            % Move up to c5 height
+\coordinate (c5_approach) at ($(c5-west) + (-2,0)$);       % Position left of c5-west
+
+\draw [secondconnection]
+    (c1-east) -- node {\secondmidarrow} (c1_right) --
+    node {\secondmidarrow} (c1_up) --
+    node {\secondmidarrow} (c5_approach) --
+    node {\secondmidarrow} (c5-west);
+
+% Connection from Cell State (c5) to Tanh Activation (tanh)
+% Define intermediate coordinates for the path
+\coordinate (c5_east_point) at ($(c5-east) + (2.8,0)$);    % Point right of cell state
+\coordinate (c5_down) at ($(c5_east_point) + (0,-7.2)$); % Go down vertically to tanh height
+\coordinate (tanh_top) at ($(tanh-north) + (0,0.5)$);    % Point above tanh
+
+\draw [connection]
+    (c5-east) -- node {\midarrow} (c5_east_point) --
+    node {\midarrow} (c5_down) --
+    node {\midarrow} (tanh_top) --
+    node {\midarrow} (tanh-north);
+
+\draw [connection]  (tanh-west)    -- node {\midarrow} (o_g-east);
+
+% Connection from Output Gate (o_g) to Hidden State (c7)
+% Define intermediate coordinates for the path
+\coordinate (o_g_up) at ($(o_g-north) + (0,0.6)$);         % Point above output gate
+\coordinate (o_g_right) at ($(o_g_up) + (6,0)$);        % Bend right to align with c7
+\coordinate (c7_top) at ($(c7-north) + (0,0.5)$);        % Point above c7
+
+\draw [secondconnection]
+    (o_g-north) -- node {\secondmidarrow} (o_g_up) --
+    node {\secondmidarrow} (o_g_right) --
+    node {\secondmidarrow} (c7_top) --
+    node {\secondmidarrow} (c7-north);
+
+% Connection from Cell State (c5) to next Cell State (c8)
+% Define intermediate coordinates for the path
+\coordinate (c5_right) at ($(c5-east) + (8,0)$);          % Move right from c5-east
+\coordinate (c5_down) at ($(c5_right) + (0,-2.4)$);      % Go down to c8 height
+\coordinate (c8_approach) at ($(c8-west) + (-2,0)$);      % Position left of c8-west
+
+% Draw the connection with consistent styling
+\draw [secondconnection]
+    (c5-east) -- node {\secondmidarrow} (c5_right) --
+    node {\secondmidarrow} (c5_down) --
+    node {\secondmidarrow} (c8_approach) --
+    node {\secondmidarrow} (c8-west);
+
+% Connection from Hidden (c7) to LSTM Cell (c10)
+% Define intermediate coordinates for the path
+\coordinate (c7_right) at ($(c7-east) + (2,0)$);         % Move right from c7-east
+\coordinate (c7_up) at ($(c7_right) + (0,4)$);           % Move up
+\coordinate (c10_above) at ($(c10-north) + (0,2)$);      % Position above c10
+
+% Draw the connection with consistent styling
+\draw [connection,dotted]
+    (c7-east) -- node {\midarrow} (c7_right) --
+    node {\midarrow} (c7_up) --
+    node {\midarrow} (c7_up -| c10_above) --
+    node {\midarrow} (c10-north);
+
+\draw [connection]  (c9-east)    -- node {\midarrow} (c10-west);
+\draw [connection]  (c10-east)    -- node {\midarrow} (c11-west);
+
+\end{tikzpicture}
+\end{document}

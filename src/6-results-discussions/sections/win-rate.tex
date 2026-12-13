@@ -1,0 +1,25 @@
+\section{Win Rate}
+\label{sec:win-rate}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\textwidth]{6-results-discussions/imgs/win-rate}
+    \caption{Win Rate on Musicality and Lyrics Adherence}
+    \label{fig:scaling-win-rate-comparison}
+\end{figure}
+
+We use Inception Score (ISc) to evaluate the Win Rate of the model's generated music on
+Musicality and Lyrics Adherence (Figure \ref{fig:scaling-win-rate-comparison}).
+demonstrating a systematic progression from rudimentary to sophisticated output capabilities with notable differences
+in development trajectories between musicality and lyrics adherence metrics.
+At initialization (0k steps), the model exhibits minimal competitive capability with a
+musicality win rate of approximately 0.17 and lyrics adherence win rate of 0.23,
+indicating fundamental but underdeveloped generative capacities.
+The intermediate training phase (100k steps) displays significant divergence in developmental rates,
+with musicality demonstrating accelerated improvement to approximately 0.47 (a 176\% increase),
+substantially outpacing lyrics adherence which reaches only 0.40 (a 74\% improvement),
+suggesting that structural musical elements develop more rapidly than semantic lyrical alignment during mid-stage training.
+Most remarkably, the fully trained model (200k steps) achieves near-convergence
+between both metrics at approximately 0.86-0.87,
+representing extraordinary win rates that approach theoretical maximums and indicating the model has developed
+comprehensive generative capabilities that simultaneously satisfy both musical quality and lyrical integrity requirements.

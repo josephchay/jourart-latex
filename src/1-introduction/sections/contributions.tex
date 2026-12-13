@@ -1,0 +1,50 @@
+\section{Contributions}
+\label{sec:contributions}
+
+This research introduces Soundsation, a novel diffusion-based framework with \gls{lstm} for generating rhythmically coherent music from textual prompts.
+Soundsation represents a fundamental advancement in latent diffusion modeling for audio music,
+introducing a hierarchical \gls{vae} representation scheme that explicitly captures musical information at multiple temporal resolutions.
+By operating in this carefully designed latent space,
+our approach achieves rhythmic precision while maintaining computational efficiency -
+generating full-length compositions up to 5 minutes in duration with much fewer computational resources than previous methods.
+Our mathematical formulation extends the theory of diffusion processes to account for the unique challenges of musical structure,
+establishing formal guarantees on the preservation of rhythmic coherence throughout the generative process.
+
+We present a novel conditioning mechanism that enables fine-grained control over musical attributes through 
+natural language descriptions. 
+This mechanism leverages a cross-modal transformer architecture that projects textual embeddings 
+into the latent diffusion space, allowing for precise specification of instrumentation, 
+tempo, mood, and stylistic elements. 
+Empirical evaluations demonstrate that Soundsation achieves substantially stronger alignment 
+between textual prompts and generated outputs compared to existing approaches, 
+particularly for rhythmic attributes and structural organization. This alignment is 
+quantified through both objective metrics and subjective human evaluations, 
+establishing a new \gls{sota} in text-conditional music generation.
+
+% A key contribution of our work is the development of an accelerated sampling procedure specifically optimized for musical applications. This procedure exploits the mathematical properties of our latent representation to reduce the number of denoising steps required for high-quality generation, enabling practical deployment in resource-constrained environments. The sampling algorithm incorporates adaptive step sizing based on the rhythmic complexity of the emerging composition, allocating computational resources where they are most needed to preserve musical integrity. This innovation represents a significant advance in the efficiency-quality trade-off for diffusion-based audio generation.
+
+A key contribution of our work is introducing a novel structural conditioning 
+framework that enables the generation of musically coherent 
+long-form compositions with well-defined sections and natural transitions. 
+By incorporating soft structural constraints into the diffusion process, 
+our approach produces outputs with consistent thematic development, appropriate repetition, 
+and coherent sectional organization - characteristics that have proven elusive in previous generative approaches. 
+This capability is particularly evident in our generation of full songs with vocals, 
+where the framework maintains coordination between lyrical content, melodic progression, 
+and rhythmic structure throughout extended compositions.
+
+We also present comprehensive empirical evaluations and frameworks demonstrating that Soundsation outperforms existing methods across multiple 
+dimensions of generation quality. These evaluations employ a novel battery of metrics that quantify both 
+objective signal characteristics and subjective perceptual judgments, 
+providing a rigorous basis for comparing generative approaches. The results show statistically significant 
+improvements in rhythmic consistency, structural coherence, and prompt alignment, 
+particularly for compositions exceeding one minute in duration. 
+Furthermore, our user studies with professional musicians and music producers confirm that 
+Soundsation generates outputs that approach human-composed music in terms of rhythmic precision and structural organization.
+
+Finally, our research contributes to the theoretical understanding of diffusion, U-Nets, Transformers, and \gls{lstm} processes. 
+Our framework establishes connections between diffusion theory and concepts from signal processing, 
+time-frequency analysis, and music cognition. 
+These connections yield insights that extend beyond music generation to other domains involving structured temporal data, 
+including speech synthesis, video generation, and gesture animation. By formalizing these relationships, 
+our work lays the groundwork for future research in domains of generative modeling and temporal signal processing.

@@ -1,0 +1,59 @@
+\section{Background and Impetus}
+\label{sec:background-motivation}
+
+The automatic generation of music has captivated researchers, especially in the domains of \gls{ai}, \gls{ml},
+and creative arts for decades.
+Recent advances in generative modeling have significantly accelerated progress in this domain,
+transitioning from rule-based systems to data-driven approaches capable of producing increasingly sophisticated 
+musical compositions \cite{briot2019deep}.
+Music generation presents unique challenges due to its multi-dimensional nature,
+encompassing harmonic progression, melodic contour, rhythmic structure,
+and temporal coherence across potentially long time spans \cite{dong2018musegan, ji2020comprehensive}.
+
+Diffusion models, which have demonstrated remarkable success in image generation \cite{ho2020denoising, nichol2021improved, rombach2022high},
+have recently emerged as powerful tools for audio and music generation \cite{kong2021diffwave, popov2021grad}.
+These probabilistic models learn to reverse a gradual noising process, enabling the generation of complex data distributions with unprecedented fidelity.
+The extension of diffusion models to music generation is particularly promising due to their ability to model
+intricate dependencies across multiple time scales - a critical requirement for capturing musical structure \cite{huang2018music, dhariwal2020jukebox}.
+
+The representation of music plays a crucial role in generative modeling.
+While symbolic representations (e.g., \gls{midi})
+capture discrete musical events \cite{huang2018music, huang2019bach}, audio representations directly model the 
+acoustic signal \cite{dhariwal2020jukebox, chen2020wavegrad}.
+Latent representations, which compress high-dimensional data into
+lower-dimensional manifolds, offer an elegant compromise between computational efficiency and expressive capacity \cite{engel2017neural, esling2018bridging}. 
+Recent work on \gls{ldm} \cite{rombach2022high} demonstrates that operating in a learned latent space significantly reduces computational 
+requirements while preserving generative quality.
+
+\gls{t2m} generation represents a particularly challenging frontier, requiring models to bridge semantic descriptions with 
+appropriate musical realizations \cite{kreuk2022audiogen, huang2023noise2music}.
+Unlike text-to-image generation,
+which has seen rapid maturation \cite{ramesh2022hierarchical, saharia2022photorealistic}, \gls{t2m} generation must 
+address the temporal evolution of musical structure, harmonic consistency, and rhythmic coherence over extended 
+durations \cite{agostinelli2023musiclm, copet2023simple}.
+These challenges are compounded when generating full-length
+songs with vocals and instrumental accompaniment, which necessitate coordination between lyrical content, melodic progression, 
+and rhythmic structure \cite{dhariwal2020jukebox, copet2023simple}.
+
+Despite significant progress, existing approaches often struggle with maintaining consistent rhythm and musical coherence across longer time scales. 
+Many generative models produce outputs that lack the rhythmic precision and structural organization characteristic 
+of human compositions \cite{hsiao2021compound, wu2021jazz}. Moreover, current \gls{t2m} systems frequently generate outputs with weak alignment 
+between textual prompts and musical attributes, limiting their utility as creative tools \cite{agostinelli2023musiclm}. 
+These limitations are particularly acute when generating full-length songs, where maintaining thematic consistency and 
+rhythmic stability throughout the composition is essential \cite{dhariwal2020jukebox}.
+
+The challenge of generating rhythmically coherent music stems from the hierarchical nature of musical time, which spans 
+from micro-timing variations at the millisecond level to phrase structures extending over minutes \cite{lerdahl1983generative, grachten2017modeling}. 
+This hierarchical organization is intrinsically linked to human perception and cognition of musical time \cite{honing2013structure}, 
+suggesting that generative models should explicitly account for rhythmic structure at multiple time scales. 
+Furthermore, the integration of rhythm with harmonic and melodic elements requires sophisticated modeling approaches 
+that can capture dependencies across these musical dimensions \cite{herremans2017functional, ji2020comprehensive}.
+
+These considerations motivate the development of Soundsation\footnote{Pronunciation: \textprimstress saUnd \textprimstress seI \textesh \textschwa n ("sound-SAY-shun"). Inspired by the words \emph{sound} and \emph{sensation}.}, 
+a novel diffusion-based approach specifically designed to address the challenges of generating rhythmically coherent music from textual descriptions, 
+and more crucially, lyrics.
+
+%By operating in a carefully designed latent space that encodes musical information at multiple temporal resolutions,
+%Soundsation aims to produce compositions with consistent rhythm, coherent structure, and strong alignment with textual prompts.
+%The architecture leverages recent advances in diffusion modeling and representation learning to efficiently generate full-length musical pieces
+%while preserving the rhythmic integrity essential to musical perception and appreciation.

@@ -1,0 +1,154 @@
+\chapter{Implementations on U-Net Morphologies}
+\label{ch:experimentations-unet-morphologies}
+
+\section{1D and 2D U-Net Architectures Implementation}
+\label{sec:appx-u-net-architecture}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{appendices/PDFs/1d-unet}
+    \caption{Initial 1D U-Net architecture}
+    \label{fig:1d-unet-architecture}
+\end{figure}
+
+We experimented with a unique implementation 1D U-Net architecture, specifically
+designed to achieve high efficiency while maintaining expressive capabilities for \gls{t2m} generation.
+
+\subsection{Design and Functional Role}
+\label{subsec:design-and-functional-role}
+
+As shown in Figure~\ref{fig:1d-unet-architecture}, each UNetBlock (top) consists of several U-Net items (bottom).
+In each U-Net item (bottom), a 1D convolutional ResNet (R) is used, and a modulation unit (M) to provide
+the diffusion noise level as a feature vector conditioning ($\sigma$).
+For Stage 1, we use an inject item (I) to inject external channels as conditioning ($z$),
+and for Stage 2, we use an attention item (A) to share time-wise information,
+and a cross-attention item (C) to condition on an external (text) embedding ($e$).
+Moreover, for the UNetBlocks, we can recursively nest them, which we indicate by the inner dashed region on the top.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.6\textwidth]{appendices/PDFs/2d-unet}
+  \caption{2D U-Net architecture}
+  \label{fig:2d-unet-architecture}
+\end{figure}
+
+The vanilla U-Net architecture, first introduced for medical image segmentation~\cite{ronneberger2015unetconvolutional},
+uses an hourglass convolutional-only 2D architecture with skip connections.
+This design, while effective, has limitations in terms of efficiency and processing speed when applied to audio generation tasks.
+To address these limitations, we experimented with the proposed U-Net with 1D convolutional kernels that maintains the essential
+hourglass skeleton while incorporating modern architectural innovations.
+
+Our 1D U-Net design offers several advantages over the vanilla 2D architecture:
+\begin{itemize}
+    \item Higher computational efficiency with reduced parameter count
+    \item Faster processing speed due to 1D operations
+    \item Ability to work directly on waveforms or on spectrograms (treating each frequency as a separate channel)
+    \item Enhanced capacity to capture long-range dependencies in audio through specialized attention mechanisms
+\end{itemize}
+
+The U-Net serves two distinct roles in our two-stage diffusion framework:
+\begin{enumerate}
+    \item In Stage 1 \gls{dmae}, it functions as a decoder that reconstructs the waveform from a compressed latent representation while performing noise removal
+    \item In Stage 2 \gls{tcld}, it generates the music latent space conditioned on text embeddings
+\end{enumerate}
+
+\subsection{Architectural Components and Configuration}
+\label{subsec:architectural-components-and-configuration}
+
+As illustrated in Figure~\ref{fig:2d-unet-architecture}, Our 1D U-Net consists of a hierarchical structure of UNetBlocks,
+which can be recursively nested to create deeper architectures.
+Each UNetBlock comprises a sequence of specialized U-Net items, each introducing specific functionality:
+
+\begin{itemize}
+    \item \textbf{ResNet (R)}: A residual 1D convolutional unit that processes the input representation
+    \item \textbf{Modulation unit (M)}: Alters the channels based on features from the diffusion noise level ($\sigma$)
+    \item \textbf{Inject item (I)}: Used in Stage 1 to inject external channels from the latent representation ($z$) as conditioning
+    \item \textbf{Attention item (A)}: Employed in Stage 2 to share time-wise information, enabling the model to capture long-term audio structure
+    \item \textbf{Cross-attention item (C)}: Used in Stage 2 to condition on external text embeddings ($e$)
+\end{itemize}
+
+The 1D U-Net maintains the classic encoder-decoder structure with skip connections, where each level in the
+encoder is connected to its corresponding level in the decoder.
+This allows high-resolution features from the encoder to be combined with upsampled features in the decoder,
+preserving fine-grained information throughout the network.
+
+\subsubsection{Stage 1: DMAE Configuration}
+
+For the \gls{dmae} stage, Our U-Net has 185M parameters with 7 nested UNetBlocks of increasing channel count [256, 512, 512, 512, 1024, 1024, 1024].
+We downsample by a factor of 2 at each level, except for the first block, resulting in downsample factors of [1, 2, 2, 2, 2, 2, 2].
+This configuration achieves a total compression factor of 64x for our autoencoder.
+
+The DMAE stage U-Net only uses ResNet and modulation items with repetitions [1, 2, 2, 2, 2, 2, 2].
+We deliberately omit attention mechanisms in this stage to allow decoding of variable and potentially very long latent representations.
+Channel injection occurs only at depth 4, which matches the output of the magnitude encoder latent after applying the tanh function.
+
+\subsubsection{Stage 2: \gls{tcld} Configuration}
+
+For the \gls{tcld} stage, Our U-Net contains 857M parameters (including the parameters of the frozen T5-base model)
+with 6 nested UNetBlocks of increasing channel counts [128, 256, 512, 512, 1024, 1024].
+Again, we downsample by a factor of 2 at each level except for the first block,
+resulting in downsample factors of [1, 2, 2, 2, 2, 2].
+
+In this stage, we incorporate attention blocks at depths [0, 0, 1, 1, 1, 1], skipping the first two blocks to allow further
+downsampling before sharing information over the entire latent.
+Cross-attention blocks are used at all resolutions [1, 1, 1, 1, 1, 1].
+For both attention and cross-attention, we use 64 head features and 12 heads per layer.
+We repeat items with an increasing count towards the inner U-Net low-resolution and large-context blocks [2, 2, 2, 4, 8, 8],
+which enables effective learning of structure over minutes of audio.
+
+\subsection{Diffusion Integration and Mathematical Formulation}
+\label{subsec:diffusion-integration-and-mathematical-formulation}
+
+Our U-Net is integrated into the $v$-objective diffusion process as proposed by \cite{salimans2022progressive}.
+Given a noise schedule $\sigma_t \in [0, 1]$, and a noisy data point $\mathbf{x}_{\sigma_t} = \alpha_{\sigma_t}\mathbf{x}_0 + \beta_{\sigma_t}\boldsymbol{\epsilon}$,
+the $v$-objective diffusion tries to estimate a model $\hat{\mathbf{v}}_{\sigma_t} = f(\mathbf{x}_{\sigma_t}, \sigma_t)$ by minimizing:
+
+\begin{equation}
+    \mathbb{E}_{t\sim[0,1],\sigma_t,x_{\sigma_t}}\left[\|f_\theta(\mathbf{x}_{\sigma_t}, \sigma_t) - \mathbf{v}_{\sigma_t}\|^2_2\right]
+\end{equation}
+
+where $\mathbf{v}_{\sigma_t} = \frac{\partial\mathbf{x}_{\sigma_t}}{\sigma_t} = \alpha_{\sigma_t}\boldsymbol{\epsilon} - \beta_{\sigma_t}\mathbf{x}_0$, with $\phi_t := \frac{\pi}{2}\sigma_t$, $\alpha_{\sigma_t} := \cos(\phi_t)$, and $\beta_{\sigma_t} := \sin(\phi_t)$.
+
+During the Stage 1 DMAE, our U-Net $f_{\theta_d}$ is conditioned on both the noise level and the latent representation:
+
+\begin{equation}
+    f_{\theta_d}(\mathbf{w}_{\sigma_t}; \sigma_t, \mathbf{z})
+\end{equation}
+
+where $\mathbf{w}$ is the waveform and $\mathbf{z} = E_{\theta_e}(\mathbf{m}_{\mathbf{w}})$
+is the encoded latent from the magnitude spectrogram.
+
+For Stage 2 TCLD, our U-Net $f_{\theta_g}$ is conditioned on the noise level and the text embedding:
+
+\begin{equation}
+    f_{\theta_g}(\mathbf{z}_{\sigma_t}; \sigma_t, \mathbf{e})
+\end{equation}
+
+where $\mathbf{e}$ is the text embedding generated from a frozen T5 language model.
+
+During the denoising process, they used the \gls{ddim} sampler~\cite{song2021denoising},
+which denoises the signal through repeated application of the following equations:
+
+\begin{align}
+    \hat{\mathbf{v}}_{\sigma_t} &= f_\theta(\mathbf{x}_{\sigma_t}, \sigma_t) \\
+    \hat{\mathbf{x}}_0 &= \alpha_{\sigma_t}\mathbf{x}_{\sigma_t} - \beta_{\sigma_t}\hat{\mathbf{v}}_{\sigma_t} \\
+    \hat{\boldsymbol{\epsilon}}_{\sigma_t} &= \beta_{\sigma_t}\mathbf{x}_{\sigma_t} + \alpha_{\sigma_t}\hat{\mathbf{v}}_{\sigma_t} \\
+    \hat{\mathbf{x}}_{\sigma_{t-1}} &= \alpha_{\sigma_{t-1}}\hat{\mathbf{x}}_0 + \beta_{\sigma_{t-1}}\hat{\boldsymbol{\epsilon}}_t
+\end{align}
+
+\subsection{Architectural Innovations and Design Justification}
+\label{subsec:architectural-innovations-and-design-justification}
+
+Several key innovations in Our U-Net architecture contribute to its effectiveness for music generation:
+
+\textbf{Efficiency through 1D operations}: By using 1D convolutional kernels instead of 2D, we significantly reduce the computational requirements while maintaining strong performance. This allows our model to be trained on a single A100 GPU in approximately one week, making it accessible for research laboratories with limited computational resources.
+
+\textbf{Long-term structure through attention}: Our attention mechanisms in Stage 2 enable the model to capture and generate coherent musical structure over extended durations. The attention blocks share information across the entire latent representation, allowing the model to maintain thematic consistency throughout the generated music.
+
+\textbf{Two-stage conditioning}: The inject items in Stage 1 and cross-attention items in Stage 2 enable effective conditioning on latent representations and text embeddings, respectively. This two-stage approach allows our model to first learn a high-quality representation of music and then generate new music conditioned on text descriptions.
+
+\textbf{Progressive feature resolution}: Our recursive nesting of UNetBlocks with increasing channel counts creates a progressive representation that captures features at multiple scales. This is particularly important for music, which contains structure at various temporal resolutions, from fine-grained timbral details to longer-form compositional elements.
+
+Our 1D U-Net architecture provides an efficient yet powerful backbone for our diffusion-based text-to-music generation model.
+Its ability to handle long-term dependencies, incorporate conditioning from different modalities,
+and process audio efficiently makes it well-suited for generating high-quality, structured music from textual descriptions.

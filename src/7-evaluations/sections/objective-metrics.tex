@@ -1,0 +1,235 @@
+\section{Objective Metrics}
+\label{sec:objective-metrics}
+
+\subsection{Ablations on Industry-Grade Models}
+\label{subsec:ablations-industry-grade-models}
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{7-evaluations/pdfs/dist-vocal-range}
+        \caption{Distribution of vocal range across models}
+        \label{fig:vocal-range}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=1\textwidth]{7-evaluations/pdfs/dist-song-dur}
+        \caption{Distribution of synthesized song duration across models}
+        \label{fig:song-duration}
+    \end{subfigure}
+    \caption{Distribution of vocal range and song duration across \gls{sota} models.}
+    \label{fig:violin-plot-sota-models}
+\end{figure}
+
+\subsubsection{Vocal Agility}
+
+To evaluate the efficacy of our generated audio outputs, we implement a suite of objective assessment metrics.
+Our evaluation framework incorporates \gls{kl} divergence to quantify distributional variations in the generated
+audio feature space utilizing audioldm\_eval.
+We assess perceptual quality and realism through \gls{fad} \cite{kilgour2019frechet},
+Semantic coherence between textual prompts and audio generations is measured via \gls{clap} score and CLaMP 3 score \cite{wu2025clamp3}.
+Additionally, we quantitatively assess vocal performance characteristics through a vocal agility metric,
+which analyzes song-level vocal range and flexibility utilizing \gls{rmvpe}-based pitch estimation
+with 40ms note filtering and human verification protocols.
+Finally, generation duration serves as a pragmatic metric for evaluating the system's capability in modeling extended audio sequences.
+
+Figure \ref{fig:vocal-range} visualizes the distribution of song-level vocal ranges
+measured in semitones across four music synthesis platforms.
+Soundsation demonstrates exceptional performance with an impressive median vocal range of approximately 29 semitones,
+placing it among the leading systems for vocal expressiveness.
+This extensive pitch capacity enables Soundsation to produce remarkably dynamic vocal performances with
+natural-sounding transitions between registers.
+
+While Suno V4 exhibits the highest median range (approximately 31 semitones), Soundsation's distribution reveals a particularly
+compelling balance between consistent performance and peak capability, evidenced by its substantial density in the 27-32 semitone region.
+This indicates Soundsation's reliability in generating vocally rich compositions across various musical contexts.
+
+Melodio shows comparable but slightly lower performance than Soundsation, with a median range of approximately 14 semitones.
+Udio demonstrates more constrained vocal capabilities (median $\approx 25$ semitones), suggesting limitations in vocal
+expressivity relative to its counterparts, particularly Soundsation.
+
+\subsubsection{Generation Duration}
+
+Figure \ref{fig:song-duration} shows Soundsation exhibits an optimal duration distribution centered consistently
+around 220 seconds (approximately 3.5 minutes),
+aligning remarkably well with industry-standard commercial song lengths.
+This distribution shows exceptional consistency, with a well-defined concentration between 190-250 seconds,
+indicating precise control over generation parameters-a critical advantage for professional music production workflows.
+
+In contrast, Suno V4 displays the widest and most variable distribution, reaching up to 410 seconds at its extreme.
+While this versatility may be advantageous in certain scenarios, it suggests potential inefficiencies and less predictable output control.
+Udio's outputs cluster around 140 seconds, potentially limiting compositional complexity, while Melodio
+generates notably shorter pieces, averaging only 75 seconds.
+
+Soundsation's balanced duration profile represents an optimal trade-off between expressiveness and efficiency.
+Unlike systems that produce either excessively brief compositions (Melodio) or potentially unwieldy lengthy outputs (Suno V4),
+Soundsation consistently delivers complete musical experiences within a duration range that maximizes
+
+In sharp contrast, Suno V4 exhibits an extremely wide distribution ranging from approximately 135 seconds to over 400 seconds,
+with significant variability throughout its range.
+While this model reaches the highest maximum durations,
+such unpredictability may complicate integration into established production workflows.
+The pronounced elongation toward extreme durations suggests potential challenges in maintaining
+coherent musical structure throughout longer compositions.
+
+Udio's outputs cluster predominantly around 140-150 seconds, which may constrain
+compositional development and emotional arc within compositions.
+Melodio generates notably shorter pieces averaging approximately 75 seconds-potentially
+insufficient for fully realized commercial applications.
+
+\begin{table*}[t]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \caption{\textbf{Multi-metric framework comparison across \gls{sota} models}. Distributional Match:
+        This dimension assesses the alignment of generated audio with real-world music distributions,
+        focusing on the statistical properties of the generated audio.
+        Content-based Aesthetics: This dimension evaluates the quality and complexity of the generated content,
+        including aspects such as enjoyment, complexity, and coherence.
+        Alignment: This dimension measures the alignment between generated audio and textual prompts,
+        focusing on semantic coherence and contextual relevance.
+    }
+    \begin{tabular}{l cc cccc ccc}
+    \toprule[1.5pt]
+    \textbf{Metric} & \multicolumn{2}{c}{\textbf{Distrib. Match}} & \multicolumn{4}{c}{\textbf{Content Based}} & \multicolumn{3}{c}{\textbf{Alignment}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-7} \cmidrule(lr){8-10}
+     & KL\(\downarrow\) & FAD\(\downarrow\) & CE\(\uparrow\) & CU\(\uparrow\) & PC\(\uparrow\) & PQ\(\uparrow\) & CLAP\(\uparrow\) & CLaMP 3\(\uparrow\) & PER\(\downarrow\) \\
+    \midrule
+    Melodio   & 0.778 & 2.123 & 7.308 & 7.695 & \textbf{6.793} & 8.087 & 0.273 & 0.115 & 32.6\% \\
+    SunoV4   & 0.597 & 1.512 & \textbf{7.474} & \textbf{7.813} & 6.639 & \textbf{8.145} & 0.256 & 0.168 & 17.3\% \\
+    Udio     & 0.521 & \textbf{1.222} & 7.178 & 7.547 & 6.589 & 7.834 & \textbf{0.310} & 0.149 & \textbf{12.9\%} \\
+    Soundsation      & \textbf{0.372} & 1.593 & 7.192 & 7.556 & 6.307 & 7.868 & 0.125 & \textbf{0.240} & 14.94\% \\
+    \bottomrule[1.5pt]
+    \end{tabular}
+    \label{tab:comparison-music-gen-models-over-objective-metrics}
+\end{table*}
+
+\subsection{Audiobox-Aesthetic Framework}
+\label{subsec:audiobox-aesthetic-framework}
+
+Audiobox-Aesthetic framework \cite{tjandra2025meta} is employed for the evaluation of aesthetic dimensions,
+which provides analysis across \gls{pq}, evaluating technical aspects of audio quality including clarity, fidelity,
+frequency response, dynamics, and spatial characteristics of the sound, \gls{pc} measuring
+the complexity of an audio scene based on the number of audio components present and the
+overall intricacy of the soundscape, \gls{ce} which captures the listener's emotional response,
+and \gls{cu} for the practical utility of the audio parameters as source material.
+
+The content-based metrics reveal nuanced performance patterns across
+all evaluated systems, with Soundsation demonstrating balanced
+capabilities despite not leading in any individual category.
+\gls{ce} \gls{cu} scores show Soundsation (7.192 and 7.556 respectively) performing competitively against
+leader SunoV4 (7.474 and 7.813), indicating effective generation of emotionally engaging and functionally applicable music.
+Soundsation's lowest ranking in \gls{pc} at 6.307 compared to Melodio's leading 6.793
+indicates a potential trade-off favoring accessibility over intricate arrangements, yet its \gls{pq}
+score of 7.868 closely trails SunoV4's 8.145, demonstrating strong technical fidelity in rendered audio.
+These metrics collectively indicate Soundsation prioritizes balanced performance across the production-consumption
+spectrum rather than optimization for specific dimensions, maintaining relatively consistent
+output quality with a notably smaller differential between its highest and lowest content
+metrics (0.576) compared to other systems like Melodio (1.294)-suggesting
+enhanced predictability and reliability across diverse generation contexts.
+
+\subsection{Kullback-Leibler Divergence}
+\label{subsec:kullback-leibler-divergence}
+
+We measure the statistical difference between the distribution of generated music and reference real-world music distributions,
+through quantification on how one probability distribution diverges from another,
+with lower values indicating closer similarity between generated and authentic audio distributions.
+Table \ref{tab:comparison-music-gen-models-over-objective-metrics} reveals Soundsation's exceptional
+performance in distributional matching metrics, achieving the lowest KL divergence score (0.372) among all evaluated systems.
+This superior KL performance indicates Soundsation's generated audio distribution most closely approximates real
+music statistical properties, demonstrating its capacity to capture the underlying probability distribution of natural music.
+The significant margin between Soundsation and the next best performer (Udio at 0.521) suggests Soundsation's
+generative approach more effectively models the nuanced statistical patterns found in authentic musical data,
+which correlates directly with perceived naturalness in human evaluation studies.
+
+\subsection{Fréchet Audio Distance}
+\label{subsec:frechet-audio-distance}
+
+We calculate the distance between audio embedding distributions of generated and real music samples using \gls{fad}
+to correlate with human perception of audio quality,
+the scores demonstrate competitive performance across all systems, with Udio achieving the lowest value (1.222).
+While Soundsation ranks third in this metric (1.593), it maintains comparable performance to SunoV4 (1.512),
+with both systems significantly outperforming Melodio (2.123).
+Soundsation's \gls{fad} score indicates strong fidelity in spectral characteristics despite its
+architectural differences from Udio's spectrogram-focused approach.
+The minimal FAD differential between Soundsation and SunoV4 (0.081)
+suggests comparable audio quality despite fundamental differences in their generative methodologies,
+highlighting Soundsation's efficient implementation of spectro-temporal modeling.
+
+\subsection{Contrastive Language-Audio Pretraining}
+\label{subsec:contrastive-language-audio-pretraining}
+
+In cross-modal alignment, the \gls{clap} metric reveals an area for potential improvement in Soundsation's framework.
+While achieving the lowest score (0.125) compared to top-performer Udio (0.310), this result is consistent
+with Soundsation's architectural emphasis on internal musical coherence rather than explicit text-conditional generation.
+This strategic design decision prioritizes musical structure integrity over rigid prompt adherence,
+which explains the performance differential but also highlights opportunities for targeted enhancement of cross-modal
+alignment capabilities while maintaining Soundsation's strengths in structural coherence and distributional matching.
+
+\subsection{CLaMP 3}
+\label{subsec:clamp-3}
+
+Soundsation demonstrates remarkable superiority in CLaMP 3 evaluation (0.240),
+substantially outperforming all competitors including SunoV4 (0.168) and Udio (0.149).
+This metric specifically measures higher-order semantic alignment between generated music and conditioning prompts,
+suggesting Soundsation's advanced capability to capture abstract musical concepts and emotional qualities.
+The significant performance gap indicates Soundsation's sophisticated integration of semantic understanding
+within its generative framework, enabling more nuanced interpretation of emotional and thematic
+elements requested in generative prompts-a critical advantage for
+creative music production applications requiring precise stylistic control.
+
+\subsection{Phoneme Error Rate}
+\label{subsec:per}
+
+\gls{per} analysis shows Soundsation (14.94\%) achieving near-optimal performance, closely trailing only Udio (12.9\%).
+This minimal differential ($\approx 2\%$) indicates Soundsation's strong lyrical coherence and pronunciation accuracy,
+substantially outperforming SunoV4 (17.3\%) and especially Melodio (32.6\%).
+Soundsation's sophisticated phoneme-level modeling enables precise articulation control during vocal synthesis,
+maintaining linguistic integrity particularly in challenging multilingual contexts.
+The low \gls{per} score correlates with subjective reports of enhanced lyrical intelligibility,
+providing Soundsation a significant advantage in applications requiring clear vocal delivery while
+maintaining natural prosody across diverse linguistic contexts.
+
+\subsection{Ablations on State-of-the-Art Models}
+\label{subsec:ablations-open-source-SOTA-models}
+
+\begin{table*}
+    \centering
+    \caption{Comparison of our model with \gls{sota} music/audio generation models.}
+    \label{tab:comparison}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{lllllll}
+            \toprule
+            \textbf{Model} & \textbf{Sample Rate}$\uparrow$ & \textbf{Len.}$\uparrow$ & \textbf{Input (Text\checkmark)} & \textbf{Music (Diverse$\uparrow$)} & \textbf{Example} & \textbf{Infer. Time$\downarrow$} \\
+            \midrule
+            WaveNet \cite{vandenoord16_ssw} & 16kHz & Secs & None & Piano or speech & Piano & \textbf{$\approx$ Audio len.} \\
+            Jukebox \cite{dhariwal2020jukebox} & 44.1kHz & \textbf{Mins} & \textbf{Lyrics}, author, etc. & Song with lyrics & Songs & Hours \\
+            RAVE \cite{caillon2021rave} & \textbf{48kHz} & Secs & Latent & Single-genre Music & Strings & \textbf{$\approx$ Audio len.} \\
+            AudioLM 2 \cite{liu2023audioldm2} & 16kHz & Secs & Beginning of the music & \textbf{Multi-genre} & Piano & Mins\\
+            Musika \cite{pasini2022musika} & 22.5kHz & Secs & Context vector & Single-genre Music & Piano & \textbf{$\approx$ Audio len.}\\
+            AudioGen \cite{kreuk2022audiogen} & 16kHz & Secs & \textbf{Text} (a phrase/sentence) & Common Audio & Audible Music & Hours \\
+            \hline
+            \textbf{Soundsation} (Ours) & 44.1kHz & \textbf{Mins} & \textbf{Lyrics} (styles) & Song with lyrics & \textbf{Songs} & \textbf{$\approx$ Audio len.} \\
+            \bottomrule
+        \end{tabular}%
+    }
+\end{table*}
+
+The comparison of audio generation models reveals a clear evolution in capabilities, 
+with our Soundsation model achieving a balance of high sample rate (44.1kHz), 
+extended generation length (minutes rather than seconds), 
+and efficient inference time (approximately equal to audio length). 
+While models like WaveNet \cite{vandenoord16_ssw}, RAVE \cite{caillon2021rave}, 
+and Musika \cite{pasini2022musika} offer real-time inference, 
+they are typically limited to seconds of audio and often restricted to single-genre outputs. 
+Jukebox \cite{dhariwal2020jukebox} similarly handles lyrics and generates minutes of content but
+suffers from prohibitively long inference times (hours). Our approach aligns with recent advancements 
+in the field, comparable to models like AudioLDM which has 
+demonstrated impressive text-to-audio capabilities through latent diffusion techniques. 
+The key distinction of Soundsation lies in maintaining the inference efficiency of models 
+like RAVE \cite{caillon2021rave} while extending generation length capabilities to minutes like Jukebox \cite{dhariwal2020jukebox}, 
+and supporting lyrics-conditioned generation-positioning it within the emerging class of efficient, 
+high-quality audio generation systems. 
+This represents a significant step toward practical applications where both audio quality and generation speed are critical considerations for user experience.

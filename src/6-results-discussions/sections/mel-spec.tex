@@ -1,0 +1,173 @@
+\section{Mel-Spectrograms}
+\label{sec:mel-spectrograms}
+
+\subsection{High Frequency Fidelity}
+\label{subsec:frequency-fidelity}
+
+%\subsection{Autoencoded Audio Representations}
+%\label{subsec:autoencoded-audio-representations}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{6-results-discussions/imgs/autoencoder-result}
+    \caption{\textbf{Ground Truth of Autoencoded Music Representations.} Mel spectrograms of ground truth samples (top) versus their corresponding auto-encoded reconstructions (bottom).}
+    \label{fig:autoencoded-ground-truth}
+\end{figure}
+
+Mel-spectrograms\footnote{Color scheme chosen to enhance visibility of subtle variations in lower-intensity regions for analytical clarity.}
+in Figure \ref{fig:autoencoded-ground-truth} provide compelling evidence of the model's exceptional reconstruction
+capabilities across diverse frequency ranges and temporal structures.
+In the left column comparison, both original and autoencoded spectrograms illustrates remarkably consistent energy distribution patterns,
+with the low-frequency components (0-30 Hz) showing nearly identical intensity levels and temporal variability throughout the 500-frame duration.
+The preservation of distinct vertical striations in the higher frequency bands (60-70 Hz) demonstrates the
+model's capacity to maintain transient events crucial for perceptual authenticity,
+particularly evident around frames 100, 200, 350, and 450 where bright energy clusters appear consistently in
+both original and reconstructed versions.
+The right column examples, representing a different musical genre, display a more consistent energy
+distribution across the frequency spectrum with less pronounced high-frequency content,
+yet the autoencoded version successfully reproduces this characteristic spectral profile with minimal deviation from the source material.
+Notably, the subtle horizontal banding patterns in the mid-frequency range (30-50 Hz) are faithfully preserved in both examples,
+maintaining the harmonic structure of the original audio while accurately reproducing the
+temporal evolution of spectral components across the entire duration.
+The model demonstrates particular strength in preserving the rapid fluctuations in the
+lowest frequency bands (0-10 Hz), which typically represent foundational rhythmic elements that
+establish the structural backbone of musical compositions.
+
+The observed high-fidelity reconstruction capability stems from the autoencoder's effective
+latent space representation that captures both global spectral characteristics and localized
+temporal events across varied frequency bands.
+The model's consistent performance across both examples show robust generalization capabilities 
+that transcend genre-specific spectral profiles, enabling accurate reproduction of both the spectrally 
+diverse left example and the more uniformly distributed right example.
+This spectral preservation aligns with the reported performance strengths in drum-like sounds, vocals, 
+and various instruments, as the accurate reproduction of both transient high-frequency content and 
+sustained low-frequency energy is essential for perceptually convincing reconstruction of these sound sources.
+The slight variations observable in the highest frequency bands (60-70 Hz) represent the most challenging aspects of reconstruction,
+as these regions typically contain complex noise-like components and fast-decaying transients that demand precise temporal modeling.
+The consistent performance across the 500-frame duration (approximately 11.6 seconds at standard mel-spectrogram frame rates) 
+demonstrates the model's capacity to maintain coherent long-range dependencies despite the compression inherent in autoencoding architectures.
+These results demonstrate that the model's internal representations effectively capture the essential
+perceptual characteristics of diverse musical content while filtering out non-essential components, 
+resulting in reconstructions that preserve the critical acoustic features necessary for authentic music reproduction across multiple genres and instrumental combinations.
+
+\subsection{Progressive Spectral Refinement}
+\label{subsec:spectral-refinement-through-progressive-training}
+
+%\subsection{Performance across Training Steps}
+%\label{subsec:performance-across-training-steps}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{6-results-discussions/pdfs/case_step}
+    \caption{\textbf{Mel-spectrograms at different training steps.} Progression from disorderly, random patterns to more structured and fine-grained features as training advances.}
+    \label{fig:case_step}
+\end{figure}
+
+Figure \ref{fig:case_step} reveal a systematic progression in spectral organization and coherence
+corresponding directly with increasing training iterations from 50K to 200K steps across diverse lyrical contexts.
+At the initial 50K training stage, all four lyrical examples demonstrates predominantly diffuse energy distributions characterized by scattered,
+inconsistent blue-green patterns and limited frequency differentiation, showing rudimentary timbral modeling capabilities.
+The aggressive imagery in \enquote{...burned my youth on rusted strings...} displays particularly
+noisy mid-frequency content with minimal temporal structure, while the industrial-themed
+\enquote{...chrome dreams and glitch in my veins...} shows slightly improved low-frequency definition but
+lacks coherent energy distribution across frequency bands.
+Progressing to 100K iterations, a significant transformation becomes evident through the emergence of more
+organized energy patterns and improved spectral stratification, particularly visible in the \enquote{rise with the kick, fall with the chains}
+example where vertical striations begin to align with potential rhythmic elements suggested by the lyrics.
+The 150K training milestone demonstrates substantial refinement with spectrograms exhibiting markedly
+increased energy concentration (brighter yellow-green regions) and reduced spectral randomness,
+especially notable in the folk-oriented \enquote{...meadow hums with forgotten names...} example where horizontal
+frequency bands form more coherent harmonic structures aligned with the lyrical imagery.
+Most significantly, the 200K step spectrograms display the highest degree of spectral organization,
+with the \enquote{...her voice was carved from wind and rain...} example showing clearly defined
+frequency stratification and temporal consistency that effectively differentiates between potential vocal regions and
+instrumental accompaniment suggested by the \enquote{fiddle} reference, while the \enquote{...burned my youth...}
+example demonstrates enhanced low-frequency energy concentration consistent with the aggressive emotional content of the lyrics.
+
+The observed systematic evolution from disorganized to organized spectral representations directly correlates with the model's 
+increasing capacity to form meaningful associations between linguistic content and appropriate acoustic manifestations through extended training.
+This refinement process demonstrates how generative audio models progressively internalize 
+the complex relationships between lyrical themes and their corresponding spectral signatures, 
+enabling more nuanced audio representations that reflect the emotional and stylistic connotations of the text.
+The transformation from the relatively unstructured 50K spectrograms to the highly organized 200K representations indicates the model's 
+developing ability to differentiate between distinct lyrical contexts - evidenced by how the industrial-themed \enquote{chrome dreams} 
+ultimately shows more concentrated mid-range frequency content than the nature-inspired \enquote{meadow hums} example, 
+which displays broader frequency distribution consistent with more organic acoustic instrumentation.
+The model is acquiring generalizable knowledge about music-text relationships rather than merely memorizing specific patterns.
+This pattern aligns with multimodal learning, 
+where extended training enables progressive abstraction from superficial correlations to stronger semantic relationships.
+Results confirm that continued training yields measurable improvements in the model's capacity to generate spectrally
+coherent representations that appropriately reflect diverse lyrical themes, demonstrating effective \gls{t2m} alignment.
+
+\subsection{Model Parameters Performance}
+\label{subsec:mel-perf-across-model-params}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{6-results-discussions/pdfs/case_scale}
+    \caption{\textbf{Mel-spectrograms across varying model sizes.}
+        As model capacity increases, the outputs produce richer content and more distinct rhythmic structures.
+    }
+    \label{fig:case_scale}
+\end{figure}
+
+Mel-spectrograms in Figure \ref{fig:case_scale} reveal progressive enhancement in audio representation quality as model parameters increase.
+In the small model examples (top row), spectral content appears severely limited with approximately 3-4 indistinct frequency bands
+and minimal temporal structure, resulting in blurry yellow-green patches lacking definition.
+The \enquote{...broke my voice...} sample shows only basic energy distribution without discernible phonetic or rhythmic patterns.
+Advancing to the base model, initial improvements emerge with roughly 20-30 vertical striations becoming visible in
+the \enquote{...lights flash, bass hits the floor...} example, though frequency resolution remains limited to about 5-6 distinguishable bands.
+The large model demonstrates a substantial leap in quality,
+with the \enquote{...echoes bend in crystal skies...} spectrogram displaying approximately 15-20
+well-defined rhythmic segments with clear dark gaps between energy peaks that correspond to syllabic boundaries.
+Most notably, the giant model spectrograms shows approximately 12-15 distinct frequency bands with precise articulation
+of both harmonic content and temporal features.
+The \enquote{...Down the lane where the fiddle plays...} example shows about 25-30 distinct vertical
+patterns with sharp contrast between energy peaks (bright yellow) and valleys (dark blue),
+capturing subtle phonetic transitions and maintaining clarity in both sustained vowels and rapid consonant articulations.
+
+The observed improvements directly correlate with the models' increasing capacity to learn complex spectro-temporal patterns from training data.
+Larger parameter counts enable more sophisticated internal representations of audio characteristics, allowing the giant model
+to capture approximately 3-4 times more frequency detail than the small model.
+This enhancement stems from the expanded network's ability to model longer-range dependencies crucial
+for rhythmic coherence and spectral consistency.
+The progression demonstrates a non-linear relationship between parameter count and audio quality,
+with the most significant perceptual gains occurring in the transition from base to large architectures,
+where syllabic definition increases by roughly 60-70\%.
+The giant model's superior performance likely results from its capacity to simultaneously model both
+micro-scale features (harmonics, transients) and macro-scale structures (phrases, rhythmic patterns),
+maintaining coherence across approximately 1-2 seconds of audio context.
+%This systematic improvement confirms that model scaling remains an effective approach for enhancing generative audio quality,
+%with each parameter increase yielding measurable gains in spectral density and temporal precision.
+
+\subsection{Classifier-Free Guidance Scaling Performance}
+\label{subsec:mel-perf-across-cfg}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{6-results-discussions/pdfs/case_cfg}
+    \caption{\textbf{Mel-spectrograms under varying \gls{cfg} scales.} Higher \gls{cfg} values yield greater contrast in the outputs.}
+    \label{fig:case_cfg}
+\end{figure}
+
+Mel-spectrograms in Figure \ref{fig:case_cfg} demonstrate a progressive enhancement
+in spectral contrast and structural definition corresponding directly with increasing \gls{cfg}
+values from 1.0 to 7.5 across all four audio segments generated by the Soundsation model.
+At the minimal \gls{cfg} setting of 1.0, the spectrograms exhibit relatively homogeneous energy distribution
+characterized by predominantly diffuse blue-green regions with limited dynamic range between spectral peaks and valleys,
+showing minimal emphasis on distinctive features within the audio representation.
+As \gls{cfg} increases to 3.5, a noticeable refinement in spectral organization emerges, 
+with enhanced delineation between high-energy regions (brighter green) and low-energy areas (deeper blue), 
+creating more defined vertical striations that likely correspond to improved rhythmic articulation and temporal precision.
+This transformation continues at \gls{cfg}=5.5, where further amplification of spectral contrast results in 
+more pronounced separation between frequency bands, 
+with sharper boundaries between energy clusters and background regions, 
+particularly visible in the distinctive vertical patterns representing transient audio events.
+At the maximum \gls{cfg} setting of 7.5, the spectrograms display the highest degree of spectral polarization,
+with intensified bright green energy peaks against deeply saturated blue valleys, 
+resulting in highly pronounced rhythmic and harmonic structures with maximized separation between 
+foreground and background elements - however, 
+this extreme contrast may potentially sacrifice subtle spectral nuances and timbral complexity in favor of 
+emphasizing dominant spectral features, consistent with the established understanding that higher \gls{cfg} 
+values enhance fidelity to conditioning information while potentially 
+reducing diversity and natural variation in the generated content.

@@ -1,0 +1,76 @@
+\section{Evaluation Methodologies}
+\label{sec:evaluation-methodologies}
+
+% Comprehensive evaluation of music generation systems requires consideration of multiple dimensions, from technical audio quality to musical coherence to alignment with conditioning information. Previous work has employed various evaluation methodologies, each with distinct strengths and limitations.
+
+\subsection{Objective Metrics}
+Objective evaluation metrics attempt to quantify generation quality without human judgment, providing reproducible and scalable assessment methods. For audio-domain generation, \gls{fad} \cite{kilgour2019frechet} has emerged as a widely used metric, measuring the distance between distributions of real and generated audio in a learned feature space. This metric correlates with human judgments of audio quality but may not capture aspects of musical coherence or structural organization.
+
+For text-conditioned generation, \gls{clap} score \cite{wu2023clap, elizalde2022clap} measures alignment between textual prompts and generated audio through cosine similarity in a joint embedding space. This metric provides a useful assessment of text-audio alignment but may not capture finer aspects of musical quality or lyrical coherence.
+
+Recent work has explored additional objective metrics specifically designed for music generation. Music\gls{lm} \cite{agostinelli2023musiclm} introduced metrics for style consistency and boundary consistency, assessing the model's ability to maintain consistent characteristics across a generation and to create coherent transitions between sections.
+
+Despite their utility, objective metrics face significant limitations in comprehensively assessing music generation quality. The subjective and multidimensional nature of musical quality means that no single metric, or even combination of metrics, can fully capture human perceptions of generated music. Additionally, most objective metrics focus on local characteristics rather than global structural coherence, limiting their applicability to long-form generation evaluation.
+
+\subsection{Multi-dimensional Frameworks}
+Recognizing that music quality encompasses multiple dimensions, several studies have employed multi-dimensional evaluation frameworks. These frameworks explicitly assess different aspects of generation quality, providing more comprehensive understanding of model capabilities and limitations.
+
+Dhariwal et al. \cite{dhariwal2020jukebox} assessed Jukebox along dimensions including overall quality, musicality, and following of lyrics. This multi-faceted approach revealed that while the model achieved reasonable musicality, it struggled with lyrics adherence, highlighting specific areas for improvement.
+
+RhythmNet \cite{zhang2020rhythmnet} introduced specific metrics for rhythmic coherence, assessing patterns across different hierarchical levels from beat to phrase. This specialized evaluation approach provided insights into the model's rhythmic capabilities that would not be captured by more general quality assessments.
+
+These multi-dimensional approaches provide more nuanced assessments of generation quality but require careful definition of dimensions to ensure reliability and validity. Additionally, they typically require more extensive human evaluation resources, limiting their scalability.
+
+\subsection{Meta AI Audiobox-Aesthetics Framework}
+
+Meta Audiobox Aesthetics \cite{tjandra2025meta}, introduced in January 2025, offers a unified framework for automatic quality assessment across 
+speech, music, and sound modalities. Unlike traditional \gls{mos} approaches which provide only a single quality metric, 
+this framework decomposes audio aesthetics into \gls{pq}, \gls{pc}, \gls{ce}, \gls{cu} 
+that measure production quality, complexity, content enjoyment, and usefulness. 
+Built on Transformer-based architecture trained with approximately 97,000 audio samples annotated by 158 qualified raters, 
+it enables automated assessment without human intervention.
+
+Comparative research examining \gls{t2m} generation systems demonstrates that these four aesthetic dimensions provide valuable 
+complementary information not captured by single-score metrics. This framework benchmarked 
+five \gls{sota} music generation approaches and found significant inconsistencies across different evaluation metrics, 
+highlighting the importance of multi-dimensional assessment. 
+Notably, the \gls{ce} dimension showed strong correlation with overall human preferences for music evaluation.
+
+For \gls{t2m} generation specifically, this framework provides more reliable evaluations by accounting for both 
+technical aspects and subjective preferences. 
+Experimental results show that incorporating aesthetic scores during model training (through filtering or prompting) 
+can significantly improve generation quality while maintaining controllability. 
+The prompting strategy proved particularly effective, 
+demonstrating substantial improvement in subjective quality evaluations while preserving audio-text alignment capabilities.
+
+\subsection{Subjective Metrics}
+Given the limitations of objective metrics, 
+subjective evaluation methods involving human judgment, especially domain experts, remain crucial for comprehensive assessment of generative music models. 
+\gls{mos} has been widely adopted, 
+with human raters assessing generation quality on a numerical scale. 
+This approach provides direct measures of perceived quality but can be influenced by rater subjectivity and context effects.
+
+More sophisticated subjective evaluation methodologies include \gls{mushra} \cite{series2014method}, 
+which requires raters to evaluate multiple stimuli simultaneously on a 0-100 scale, 
+including hidden references and low-quality anchors. This approach provides more reliable comparisons 
+between systems but requires careful experimental design and more extensive human evaluation resources.
+
+For assessing alignment between textual descriptions and generated music, 
+approaches like MusicGEN \cite{copet2023simple} have employed specific \gls{t2mqlt} and \gls{t2mali} evaluations. 
+These targeted assessments provide more nuanced understanding of model capabilities but require careful 
+definition of evaluation criteria to ensure reliability.
+
+\subsection{Comparative Human Evaluations}
+Comparative evaluation approaches, where human raters compare outputs from different systems, 
+offer an alternative to absolute quality judgments. These approaches can provide more reliable discrimination between systems, 
+particularly when absolute quality judgments are challenging due to the subjective nature of musical preference.
+
+Pairwise preference testing, where raters choose between outputs from different systems, 
+simplifies the judgment task while maintaining discriminative power. 
+Various forms of preference testing have been employed, 
+including A/B testing (choosing between two alternatives) and ABX testing (comparing two alternatives to a reference).
+
+Rank-ordering approaches, where raters rank outputs from multiple systems, 
+provide even more discriminative information but increase the complexity of the judgment task. These approaches can be particularly valuable when comparing systems that are relatively close in quality, where binary preference judgments might not provide sufficient resolution.
+
+These comparative approaches provide valuable insights into relative system performance but may not capture absolute quality judgments or detailed explanations of quality factors. Additionally, they require careful experimental design to control for potential biases and order effects.

@@ -1,0 +1,48 @@
+\section{Configurations}
+\label{sec:configurations}
+
+\subsection{Hyperparameters Optimization}
+\label{subsec:hyperparameters-tuning}
+
+%\subsubsection{Training Configurations}
+
+Our \gls{dit} implementation comprises 16 \gls{llamma} decoder layers with 2048-dimensional 
+hidden size and 32-head self-attention mechanisms (64 dimensions per head), totaling 1.1B parameters.
+We apply independent 20\% dropout to lyrics and style prompts to facilitate \gls{cfg} \cite{ho2022classifier}.
+The diffusion process employs an Euler \gls{ode} solver with 32 steps and \gls{cfg} scale of 4 during inference.
+
+Both models were trained using AdamW optimizer \cite{loshchilov2018decoupled} with $\beta_1 = 0.9$ and $\beta_2 = 0.95$.
+The learning rate was set to $1 \times 10^{-4}$ with exponential ramp-up and decay. 
+To ensure model stability and performance, we maintain a secondary copy of the model weights, updated every 100 
+training batches through an \gls{ema} with a decay rate of 0.99,
+following the approach outlined by \cite{peebles2023scalable}.
+
+Training occurs in two phases: initial base model training with $L_{max} = 2048$ ($\approx 90$s), 
+followed by fine-tuning to $L_{max} = 6144$ ($\approx 5$min 10s). 
+This progressive approach allows the model to first learn local musical patterns before 
+extending to longer-form structures, addressing the challenges of long-term coherence in music generation.
+
+%\subsubsection{Inference Configurations}
+%
+%\begin{figure}[t]
+%    \centering
+%    \scalebox{0.7}{
+%        \includegraphics[width=0.3\textwidth]{5-experimentssetup/pdfs/infer}
+%    }
+%    \caption{High-Level Overview of Inference Pipeline}
+%    \label{fig:inference-pipeline-high-level-overview}
+%\end{figure}
+%
+%During inference, our model generates full-length stereo songs at 44.1kHz sampling rate
+%in approximately ten seconds, achieving a \gls{rtf} of 0.034,
+%This efficiency is a direct result of our non-autoregressive architecture,
+%which enables parallel generation of audio frames rather than sequential prediction.
+
+\subsection{Classifier-Free Guidance}
+\label{subsec:cfg-tuning}
+
+We employ \gls{cfg} to enhance the model's ability to generate music that aligns with the provided lyrics and style prompts.
+Based on analysis of mel-spectrograms across different CFG values and consistent
+with previous research in generative audio models,
+we selected CFG=3.5 as our default setting, for the optimal balance between creative diversity and
+faithful representation of the lyrical and stylistic conditioning.

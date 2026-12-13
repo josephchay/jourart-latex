@@ -1,0 +1,157 @@
+\documentclass[tikz, border=10mm]{standalone}
+\usepackage{xcolor}
+
+\begin{document}
+\begin{tikzpicture}
+% Define cell size and spacing
+\def\cellsize{1.5}
+
+% Define custom colors for vibrant brown palette
+\definecolor{lowbrown}{RGB}{255,215,0}     % Golden yellow for low values
+\definecolor{highbrown}{RGB}{160,82,45}    % Sienna for high values
+
+% Define the row and column labels
+\def\rowlabels{Soundsation, Udio, Suno V4, Melodio}
+\def\collabels{Overall, Soundsation, Udio, Suno V4, Melodio}
+
+% Draw column headers
+\foreach \col [count=\j from 0] in \collabels {
+    \node[font=\footnotesize, text width=\cellsize cm, align=center] at (\j*\cellsize, 0) {\col};
+}
+
+% Draw row labels
+\foreach \row [count=\i from 1] in \rowlabels {
+    \node[font=\footnotesize, text width=\cellsize cm, align=right] at (-1.4*\cellsize, -\i*\cellsize) {\row};
+}
+
+% First pass: calculate the averages for each row
+\foreach \i in {1,...,4} {
+    % Initialize row sum and count
+    \xdef\rowsum{0}
+    \xdef\rowcount{0}
+
+    \foreach \j in {1,...,4} {
+        \ifnum\i=\j\relax
+        \else
+            \pgfmathsetmacro{\cellvalue}{0}
+
+            % Row 1: Soundsation
+            \ifnum\i=1\relax
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{58} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{51} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{41} \fi
+            \fi
+
+            % Row 2: Udio
+            \ifnum\i=2\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{57} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{24} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{66} \fi
+            \fi
+
+            % Row 3: Suno V4
+            \ifnum\i=3\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{73} \fi
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{69} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{77} \fi
+            \fi
+
+            % Row 4: Melodio
+            \ifnum\i=4\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{42} \fi
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{31} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{18} \fi
+            \fi
+
+            % Accumulate for overall average if value exists
+            \ifnum\cellvalue>0\relax
+                \pgfmathsetmacro{\tempsum}{\rowsum + \cellvalue}
+                \xdef\rowsum{\tempsum}
+                \pgfmathsetmacro{\tempcount}{\rowcount + 1}
+                \xdef\rowcount{\tempcount}
+            \fi
+        \fi
+    }
+
+    % Calculate the overall value (average) and store it
+    \pgfmathsetmacro{\tempoverall}{round(\rowsum/\rowcount)}
+    \expandafter\xdef\csname overall\i\endcsname{\tempoverall}
+}
+
+% Second pass: draw all cells
+\foreach \i in {1,...,4} {
+    % Draw the overall cell using the calculated average
+    \pgfmathsetmacro{\overallvalue}{\csname overall\i\endcsname}
+    \pgfmathsetmacro{\colorpct}{min(max((\overallvalue-20)*100/60, 0), 100)}
+    \pgfmathsetmacro{\textcolor}{ifthenelse(\overallvalue > 45, "white", "black")}
+
+    \fill[lowbrown!\colorpct!highbrown]
+          (0*\cellsize-0.45*\cellsize, -\i*\cellsize+0.45*\cellsize)
+          rectangle
+          (0*\cellsize+0.45*\cellsize, -\i*\cellsize-0.45*\cellsize);
+
+    \pgfmathsetmacro{\displayvalue}{int(\overallvalue)}
+    \node[text=\textcolor, font=\bfseries] at (0*\cellsize, -\i*\cellsize) {\displayvalue};
+
+    % Draw other cells
+    \foreach \j in {1,...,4} {
+        \ifnum\i=\j\relax
+        \else
+            \pgfmathsetmacro{\cellvalue}{0}
+
+            % Row 1: Soundsation
+            \ifnum\i=1\relax
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{58} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{51} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{41} \fi
+            \fi
+
+            % Row 2: Udio
+            \ifnum\i=2\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{57} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{24} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{66} \fi
+            \fi
+
+            % Row 3: Suno V4
+            \ifnum\i=3\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{73} \fi
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{69} \fi
+                \ifnum\j=4\relax \pgfmathsetmacro{\cellvalue}{77} \fi
+            \fi
+
+            % Row 4: Melodio
+            \ifnum\i=4\relax
+                \ifnum\j=1\relax \pgfmathsetmacro{\cellvalue}{42} \fi
+                \ifnum\j=2\relax \pgfmathsetmacro{\cellvalue}{31} \fi
+                \ifnum\j=3\relax \pgfmathsetmacro{\cellvalue}{18} \fi
+            \fi
+
+            % Draw cell if value exists
+            \ifnum\cellvalue>0\relax
+                \pgfmathsetmacro{\colorpct}{min(max((\cellvalue-20)*100/60, 0), 100)}
+                \pgfmathsetmacro{\textcolor}{ifthenelse(\cellvalue > 45, "white", "black")}
+
+                \fill[lowbrown!\colorpct!highbrown]
+                      (\j*\cellsize-0.45*\cellsize, -\i*\cellsize+0.45*\cellsize)
+                      rectangle
+                      (\j*\cellsize+0.45*\cellsize, -\i*\cellsize-0.45*\cellsize);
+
+                \node[text=\textcolor, font=\bfseries] at (\j*\cellsize, -\i*\cellsize) {\cellvalue};
+            \fi
+        \fi
+    }
+}
+
+% Colorbar
+\begin{scope}[shift={(6.0*\cellsize, -1*\cellsize)}]
+    \foreach \val [count=\i from 0] in {20,30,40,50,60,70,80} {
+        \pgfmathsetmacro{\colorpct}{min(max((\val-20)*100/60, 0), 100)}
+        \fill[lowbrown!\colorpct!highbrown] (0, -\i*0.5) rectangle (0.5, -\i*0.5-0.5);
+        \pgfmathsetmacro{\textcolor}{ifthenelse(\val > 45, "white", "black")}
+        \node[text=\textcolor, font=\small] at (0.25, -\i*0.5-0.25) {\val};
+    }
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

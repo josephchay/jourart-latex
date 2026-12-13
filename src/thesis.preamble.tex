@@ -1,0 +1,302 @@
+% --- Core packages ---
+\usepackage{graphicx}
+\usepackage{amsfonts}
+\usepackage{verbatim}
+\usepackage{latexsym}
+\usepackage{mathchars}
+%\usepackage{setspace}
+% \usepackage[toc,page]{appendix}
+\usepackage[toc]{appendix}
+
+\usepackage[safe]{tipa}
+
+% --- Graphics and drawing ---
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, calc, fit, backgrounds, 3d}
+
+% --- Floats and tables ---
+\usepackage{float}
+%\usepackage{subfigure}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+% --- URLs and links ---
+\usepackage{url}
+
+% --- Microtype for better spacing ---
+% \usepackage{microtype}
+\usepackage[protrusion=true,expansion=false]{microtype}
+
+% --- Hyperref and bibliography ---
+\usepackage{hyperref}
+\hypersetup{
+     colorlinks=true,
+     linkcolor=black,
+     filecolor=black,
+     citecolor=black,
+     urlcolor=blue,
+}
+
+% \usepackage[colorlinks=true]{hyperref}
+\usepackage[numbers]{natbib}
+% \usepackage{apalike}
+
+% --- Text formatting ---
+\usepackage[normalem]{ulem}
+\usepackage{pdfpages}
+\usepackage[htt]{hyphenat}
+\usepackage[acronym]{glossaries}
+
+% --- Enumeration ---
+\usepackage{enumitem}
+
+% --- Math packages ---
+\usepackage{amsmath}
+\usepackage{mathtools}
+
+% --- Colors ---
+\usepackage{color}
+\definecolor{red}{RGB}{0.6,0,0}
+\definecolor{blue}{RGB}{0,0,0.6}
+\definecolor{green}{RGB}{0,0.8,0}
+\definecolor{cyan}{RGB}{0.0,0.6,0.6}
+
+%\definecolor{minfrost}{RGB}{213,232,212}
+%\definecolor{softhoney}{RGB}{255,242,204}
+%\definecolor{palesky}{RGB}{218,232,252}
+%\definecolor{crystalblue}{RGB}{177,221,240}
+%\definecolor{blushpeach}{RGB}{248,206,204}
+%\definecolor{lavendermist}{RGB}{225,213,231}
+%\definecolor{deepslate}{RGB}{35,68,93}
+%\definecolor{steelcloud}{RGB}{186,200,211}
+%\definecolor{coolbreeze}{RGB}{176,227,230}
+%\definecolor{peachcream}{RGB}{255,230,204}
+
+% --- Spacing and layout settings ---
+\setlength{\emergencystretch}{2em}
+\setlength{\mathsurround}{0pt}
+\allowdisplaybreaks
+
+% --- Standard line spacing commands ---
+\newcommand{\normallinespacing}{\setstretch{1.2}\normalsize}
+\newcommand{\mediumlinespacing}{\setstretch{1.0}\normalsize}
+\newcommand{\narrowlinespacing}{\setstretch{0.9}\normalsize}
+
+% --- Table of contents formatting ---
+\usepackage{tocloft,calc}
+\renewcommand{\cftchappresnum}{Chapter }
+\AtBeginDocument{\addtolength\cftchapnumwidth{\widthof{Chapter}}}
+\renewcommand{\cftchappresnum}{\chaptername\space}
+\setlength{\cftchapnumwidth}{\widthof{Appendix}}
+\makeatletter
+\g@addto@macro\appendix{%
+  \addtocontents{toc}{%
+    \protect\renewcommand{\protect\cftchappresnum}{\appendixname\space}%
+  }%
+}
+\makeatother
+
+% --- Mini table of contents ---
+\makeatletter
+\@ifpackageloaded{minitoc}{}{%
+  \usepackage{minitoc}
+  \setlength{\mtcindent}{24pt}
+  \renewcommand{\mtcoffset}{0pt}
+  \mtcsetoffset{minitoc}{0pt}
+  \setlength{\mtcskipamount}{\bigskipamount}
+  \mtcsetdepth{minitoc}{3}
+  \mtcsetfont{minitoc}{*}{\small\rmfamily\upshape\mdseries}
+  \mtcsetfont{minitoc}{section}{\small\rmfamily\upshape\bfseries}
+  \setcounter{mtc}{9}
+}
+\makeatother
+
+% --- Page style and headers ---
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyhead[C]{\textbf{\rightmark}}
+    \fancyhead[R]{\textbf{\rightmark}}
+    \fancyfoot[R]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+\fancypagestyle{front}{%
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \cfoot{\thepage}
+}
+
+\fancypagestyle{main}{
+  \fancyhf{}
+  \fancyhead[C]{\slshape \rightmark}
+  \fancyfoot[C]{\thepage}
+  \renewcommand\headrulewidth{.4pt}
+}
+
+\makeatletter
+  \newcommand\frontpagestyle{\cleardoublepage\pagestyle{front}\let\ps@plain\ps@front}
+  \newcommand\mainpagestyle{\cleardoublepage\pagestyle{main}\let\ps@plain\ps@main}
+\makeatother
+
+% --- Section heading formatting ---
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{-46pt}{0pt}
+\titlespacing*{\section}{0pt}{1.0ex plus 0.5ex minus 0.2ex}{0.8ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{0.9ex plus 0.5ex minus 0.2ex}{0.7ex plus 0.2ex}
+\titlespacing*{\subsubsection}{0pt}{0.8ex plus 0.5ex minus 0.2ex}{0.6ex plus 0.2ex}
+
+% --- Listings and code formatting ---
+\usepackage{listings}
+\usepackage{spverbatim}
+\lstloadlanguages{C, C++, csh, Java}
+\lstset{
+  basicstyle=\small\ttfamily,
+  stringstyle=\color{black}\ttfamily,
+  showstringspaces=false,
+  showspaces=false,
+  xleftmargin=17pt,
+  breaklines=true,
+}
+
+% --- Captions ---
+\usepackage{caption}
+
+% --- Miscellaneous utilities ---
+\usepackage{changepage}
+\usepackage{acro}
+\newcommand{\bump}{\noalign{\vspace*{\doublerulesep}}}
+\newcommand{\cell}{\multicolumn{1}{}{}}
+
+% --- Math operators and notation ---
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\KL}{D_{\mathrm{KL}}}
+\DeclareMathOperator{\spann}{span}
+\DeclareMathOperator{\diagg}{diag}
+\DeclareMathOperator{\modd}{mod}
+\DeclareMathOperator{\minn}{min}
+\DeclareMathOperator{\maxx}{max}
+
+% --- Custom notation for mathematical expressions ---
+\newcommand{\kldiv}[2]{\KL\left(#1 \,\|\, #2\right)}
+\newcommand{\prob}[2]{p\left(#1 \mid #2\right)}
+\newcommand{\probc}[2]{p\left(#1 \,;\, #2\right)}
+\newcommand{\note}[1]{s_{\text{#1}}}
+\newcommand{\pitch}[2]{p_{\text{#1}}^{#2}}
+\newcommand{\ipc}{{\sf ipc}}
+\newcommand{\Prob}{\bbbp}
+\newcommand{\Real}{\bbbr}
+\newcommand{\real}{\Real}
+\newcommand{\Int}{\bbbz}
+\newcommand{\Nat}{\bbbn}
+\newcommand{\NN}{{\sf I\kern-0.14emN}}   % Natural numbers
+\newcommand{\ZZ}{{\sf Z\kern-0.45emZ}}   % Integers
+\newcommand{\QQQ}{{\sf C\kern-0.48emQ}}   % Rational numbers
+\newcommand{\RR}{{\sf I\kern-0.14emR}}   % Real numbers
+\newcommand{\KK}{{\cal K}}
+\newcommand{\OO}{{\cal O}}
+\newcommand{\AAA}{{\bf A}}
+\newcommand{\HH}{{\bf H}}
+\newcommand{\II}{{\bf I}}
+\newcommand{\LL}{{\bf L}}
+\newcommand{\PP}{{\bf P}}
+\newcommand{\PPprime}{{\bf P'}}
+\newcommand{\QQ}{{\bf Q}}
+\newcommand{\UU}{{\bf U}}
+\newcommand{\UUprime}{{\bf U'}}
+\newcommand{\zzero}{{\bf 0}}
+\newcommand{\ppi}{\mbox{\boldmath $\pi$}}
+\newcommand{\aalph}{\mbox{\boldmath $\alpha$}}
+\newcommand{\bb}{{\bf b}}
+\newcommand{\ee}{{\bf e}}
+\newcommand{\mmu}{\mbox{\boldmath $\mu$}}
+\newcommand{\vvec}{{\bf v}} % Renamed from \vv to avoid conflicts
+\newcommand{\xx}{{\bf x}}
+\newcommand{\yy}{{\bf y}}
+\newcommand{\zz}{{\bf z}}
+\newcommand{\oomeg}{\mbox{\boldmath $\omega$}}
+\newcommand{\res}{{\bf res}}
+\newcommand{\cchi}{{\mbox{\raisebox{.4ex}{$\chi$}}}}
+\newcommand{\andd}{\mbox{and}}
+\newcommand{\forr}{\mbox{for}}
+\newcommand{\EE}{\mbox{E}}
+\newcommand{\deff}{\stackrel{\mathrm{def}}{=}}
+\newcommand{\syncc}{~\stackrel{\textstyle \rhd\kern-0.57em\lhd}{\scriptstyle L}~}
+\def\coop{\mbox{\large $\rhd\!\!\!\lhd$}}
+\newcommand{\sync}[1]{\raisebox{-1.0ex}{$\;\stackrel{\coop}{\scriptscriptstyle #1}\,$}}
+
+% --- Logical operators and symbols ---
+\newcommand{\imply}{\Rightarrow}
+\newcommand{\bimply}{\Leftrightarrow}
+\newcommand{\union}{\cup}
+\newcommand{\intersect}{\cap}
+\newcommand{\boolor}{\vee}
+\newcommand{\booland}{\wedge}
+\newcommand{\boolimply}{\imply}
+\newcommand{\boolbimply}{\bimply}
+\newcommand{\boolnot}{\neg}
+\newcommand{\boolsat}{\!\models}
+\newcommand{\boolnsat}{\!\not\models}
+\newcommand{\op}[1]{\mathrm{#1}}
+\newcommand{\s}[1]{\ensuremath{\mathcal #1}}
+
+% --- Calculus notation ---
+\newcommand{\diff}[1]{\mathrm{\frac{d}{d\mathit{#1}}}}
+\newcommand{\diffII}[1]{\mathrm{\frac{d^2}{d\mathit{#1}^2}}}
+\newcommand{\intg}[4]{\int_{#3}^{#4} #1 \, \mathrm{d}#2}
+\newcommand{\intgd}[4]{\int\!\!\!\!\int_{#4} #1 \, \mathrm{d}#2 \, \mathrm{d}#3}
+
+% --- Bracketing helpers ---
+\newcommand{\Leftbrace}[1]{\left(\raisebox{0mm}[#1][#1]{}\right.}
+\newcommand{\Rightbrace}[1]{\left.\raisebox{0mm}[#1][#1]{}\right)}
+
+% --- Footnote styling ---
+\newcommand{\symbolfootnote}{\renewcommand{\thefootnote}{\fnsymbol{footnote}}}
+
+% --- Figure reference helpers ---
+\newcommand{\Figref}[1]{Figure~\ref{#1}}
+\newcommand{\fig}[3]{
+ \begin{figure}[!ht]
+ \begin{center}
+ \scalebox{#3}{\includegraphics{figs/#1.ps}}
+ \vspace{-0.1in}
+ \caption[ ]{\label{#1} #2}
+ \end{center}
+ \end{figure}
+}
+
+\newcommand{\figtwo}[8]{
+ \begin{figure}
+ \parbox[b]{#4 \textwidth}{
+ \begin{center}
+ \scalebox{#3}{\includegraphics{figs/#1.ps}}
+ \vspace{-0.1in}
+ \caption{\label{#1}#2}
+ \end{center}
+ }
+ \hfill
+ \parbox[b]{#8 \textwidth}{
+ \begin{center}
+ \scalebox{#7}{\includegraphics{figs/#5.ps}}
+ \vspace{-0.1in}
+ \caption{\label{#5}#6}
+ \end{center}
+ }
+ \end{figure}
+}
+
+% --- Theorems and definitions ---
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{theorem}{Theorem}[chapter]
+
+% --- Custom style files ---
+\input{blocked.sty}
+\input{boxit.sty}
+\input{thesis.sty}

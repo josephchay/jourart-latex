@@ -1,0 +1,276 @@
+\section{Symbolic and Algorithmic Music Generation}
+\label{sec:symbolic-algorithmic}
+
+\subsection{Historical Foundations and Computational Paradigms}
+\label{subsec:historical-foundations-and-computational-paradigms}
+
+Algorithmic composition has deep historical roots, with formal investigations dating back to the mid-20th century
+when computers were first employed to automate music creation processes \cite{Hiller1958}.
+This period marked a significant transition from traditional compositional practices to computational approaches,
+laying foundational methodologies that would influence decades of subsequent research.
+While early computational systems such as the Illiac Suite demonstrated the potential for
+rule-based algorithmic composition, these pioneering efforts were constrained by the technological
+limitations of batch processing and rudimentary computational capabilities \cite{Roads1985, Ames1987}.
+
+The algorithmic approach to music composition can be bifurcated into two distinct creative paradigms:
+the \enquote{flash of blue inspiration} (genius) and the iterative \enquote{process of incremental revisions}
+(hard work) \cite{Jacob1995}.
+Contemporary computational systems have primarily focused on modeling the latter-the methodical,
+iterative refinement process that characterizes compositional development.
+This emphasis on structured, algorithmic approaches reflects not merely a computational convenience
+but a philosophical stance that views composition as an inherently rule-guided,
+constraint-satisfaction endeavor \cite{fernandez2013ai}.
+
+\subsection{Grammar-Based Systems and Formal Languages}
+\label{subsec:grammar-based-systems-and-formal-languages}
+
+Grammar-based approaches to algorithmic composition emerged as a natural extension of linguistic frameworks to musical domains.
+Formal grammars provided a structured mechanism for representing hierarchical relationships in music,
+enabling the generation of compositions through recursive rule application \cite{Roads1979}.
+A context-free grammar $G$ can be formally defined as a 4-tuple $G = (V, \Sigma, R, S)$ where:
+\begin{align}
+    V &= \text{set of non-terminal symbols} \\
+    \Sigma &= \text{set of terminal symbols} \\
+    R &= \text{set of production rules } A \rightarrow \alpha \text{ where } A \in V \text{ and } \alpha \in (V \cup \Sigma)^* \\
+    S &= \text{start symbol, where } S \in V
+\end{align}
+
+In musical applications, terminal symbols typically correspond to musical events (notes, chords, or rhythmic patterns), while non-terminals represent higher-level structural elements. Early implementations, such as Lidov and Gabura's rhythm generation system \cite{Lidov1973} and Rader's grammatical framework \cite{Rader1974}, demonstrated the utility of formal grammars in capturing the hierarchical structures inherent in musical compositions. These approaches established foundational techniques for more sophisticated grammatical frameworks like Baroni and Jacoboni's grammar for Bach chorales \cite{Baroni1978} and later Lerdahl and Jackendoff's \gls{gttm} \cite{lerdahl1983generative}.
+
+The application of Lindenmayer systems (L-systems) to algorithmic composition represented a significant advancement in the field, offering a parallel rewriting mechanism well-suited to generating self-similar musical structures \cite{Prusinkiewicz1986}. An L-system is defined as a tuple $L = (V, \omega, P)$ where:
+\begin{align}
+    V &= \text{alphabet of symbols} \\
+    \omega &= \text{axiom or initial string} \\
+    P &= \text{set of production rules } \alpha \rightarrow \beta \text{ where } \alpha, \beta \in V^*
+\end{align}
+
+Unlike traditional grammars, L-systems apply all production rules simultaneously at each derivation step, resulting in fractal-like structures with inherent self-similarity.
+The visual appeal of L-systems led to innovative mappings between graphical representations and musical scores, exemplified by works like Nelson's
+\enquote{Summer Song} \cite{Nelson1996} and Mason and Saffle's counterpoint generation \cite{Mason1994}.
+These implementations leveraged turtle graphics interpretations where:
+\begin{align}
+    \mathbf{p}_{n+1} &= \mathbf{p}_n + h \cdot \mathbf{d}_n \\
+    \mathbf{d}_{n+1} &= \mathbf{R}_\delta \cdot \mathbf{d}_n
+\end{align}
+where $\mathbf{p}_n$ represents position, $\mathbf{d}_n$ direction, $h$ step size, and $\mathbf{R}_\delta$ rotation matrix for angle $\delta$.
+The resulting geometrical patterns were then mapped to musical parameters through various transformation functions $f: \mathbb{R}^2 \rightarrow \mathcal{M}$ where $\mathcal{M}$ represents the space of musical events.
+
+\begin{table}[t]
+    \centering
+    \caption{Grammar-Based Approaches to Algorithmic Composition}
+    \label{tab:grammar-based}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{System} & \textbf{Formalism} & \textbf{Musical Domain} & \textbf{Temporal Structure} & \textbf{Key Limitations} \\
+        \midrule
+        Lidov \& Gabura \cite{Lidov1973} & Context-free grammar & Rhythm generation & Linear & Limited harmonic modeling \\
+        Rader \cite{Rader1974} & Context-free grammar & Melodic composition & Hierarchical & Lack of global structure \\
+        Baroni \& Jacoboni \cite{Baroni1978} & Stochastic grammar & Bach chorales & Linear & Style-specific constraints \\
+        Prusinkiewicz \cite{Prusinkiewicz1986} & L-systems & Score generation & Self-similar & Abstract mapping functions \\
+        McCormack \cite{McCormack1996} & Context-sensitive L-systems & Polyphonic composition & Multi-level & Parameter tuning complexity \\
+        Cope \cite{Cope1992} & Augmented Transition Networks & Style emulation & Recombinant & Black-box transformation rules \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+McCormack's \cite{McCormack1996} extension to context-sensitive, parametric L-systems represented a significant advancement, 
+enabling more expressive polyphonic compositions. This approach introduced contextual dependencies where production rules took the form:
+
+\begin{align}
+    \alpha_l < \alpha > \alpha_r \rightarrow \beta
+\end{align}
+
+indicating that $\alpha$ is replaced by $\beta$ only when preceded by $\alpha_l$ and followed by $\alpha_r$.
+This contextual awareness allowed for more sophisticated musical transformations sensitive to surrounding musical material.
+
+The evolutionary trajectory of grammar-based systems culminated in hybrid approaches combining grammatical formalisms with machine learning techniques. Cruz-Alcázar and Vidal-Ruiz \cite{Cruz1998} implemented grammatical inference methods that could automatically extract stochastic regular grammars from a corpus of classical music. These learned grammars captured probabilistic transitions between musical events, effectively integrating traditional grammatical frameworks with statistical modeling techniques. The resulting probability distributions $P(s_t | s_{t-1}, s_{t-2}, \ldots, s_{t-n})$ guided the generation of new compositions stylistically aligned with the training corpus.
+
+\subsection{Knowledge-Based Systems and Symbolic AI}
+\label{subsec:knowledge-based-systems-and-symbolic-ai}
+
+Rule-based and knowledge-based systems constituted another significant strand in algorithmic composition, 
+employing symbolic AI techniques to encode compositional knowledge. 
+These systems adopted various formalisms for knowledge representation, including production rules, frames, and constraint systems. 
+A general formulation for rule-based systems involves a set of if-then rules of the form:
+
+\begin{align}
+    \text{IF } \phi \text{ THEN } \psi
+\end{align}
+where $\phi$ represents a condition over the current musical state and $\psi$ an action or transformation to be applied.
+
+Systems like Thomas's Vivace \cite{Thomas1985} and Steels's frame-based model \cite{Steels1986} 
+formalized music theory principles into computational frameworks capable of generating structured compositions. 
+These approaches were particularly effective in domains with well-codified rules, such as four-part harmonization and species counterpoint. 
+Rothgeb's early work on unfigured bass harmonization \cite{Rothgeb1968} highlighted both the potential and limitations of purely rule-based approaches, revealing inconsistencies and incompleteness in traditional music theory when formalized computationally.
+
+HARMONET \cite{Hild1992} exemplified a sophisticated integration of symbolic and connectionist approaches, 
+employing a modular architecture for Bach-style chorale harmonization. The system decomposed the harmonization task into three sequential stages: (1) harmonic skeleton generation using neural networks, (2) voice-leading through constraint satisfaction, and (3) ornamental detail addition via neural networks. This architectural decomposition reflected a theoretical understanding of the hierarchical nature of tonal harmonization, from abstract harmonic functions to concrete voice movements.
+
+The limitations of purely rule-based systems led to the development of more adaptive frameworks incorporating learning mechanisms.
+Schwanauer's MUSE system \cite{Schwanauer1993} pioneered a rule learning approach where new compositional rules $r_{new}$
+were derived from patterns of successful rule application:
+\begin{align}
+    r_{new} = \mathcal{F}(r_1 \circ r_2 \circ \ldots \circ r_n)
+\end{align}
+where $\mathcal{F}$ represents a generalization function and $\circ$ denotes sequential rule application.
+Similarly, Widmer's harmonization framework \cite{Widmer1992} extracted rules from training examples
+rather than relying solely on predefined rules.
+These systems demonstrated an early form of machine learning in music composition,
+extracting patterns and relationships from existing musical works to inform generative processes.
+
+\begin{table}[t]
+    \centering
+    \caption{Knowledge-Based Systems for Algorithmic Composition}
+    \label{tab:knowledge-based}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{System} & \textbf{Knowledge Representation} & \textbf{Inference Mechanism} & \textbf{Adaptation Capability} & \textbf{Musical Domain} \\
+        \midrule
+        Rothgeb \cite{Rothgeb1968} & Production rules & Forward chaining & None & Unfigured bass \\
+        Thomas (Vivace) \cite{Thomas1985} & Hierarchical rules & Rule prioritization & None & Four-part harmonization \\
+        Steels \cite{Steels1986} & Frames & Constraint propagation & None & Chord progressions \\
+        Ebcioğlu (CHORAL) \cite{Ebcioglu1988} & First-order logic & Backtracking & None & Bach chorales \\
+        Schwanauer (MUSE) \cite{Schwanauer1993} & Dynamic rule base & Rule learning & Compositional & Harmonization \\
+        Morales \& Morales \cite{Morales1995} & Logic programs & Inductive learning & Template-based & Counterpoint \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Constraint Programming and Satisfaction Systems}
+\label{subsec:constraint-programming-and-satisfaction-systems}
+
+Constraint-based approaches emerged as a powerful paradigm for algorithmic composition, reformulating music generation as a \gls{csp}.
+A \gls{csp} is formally defined as a triple $(X, D, C)$ where:
+\begin{align}
+    X &= \{x_1, x_2, \ldots, x_n\} \text{ is a set of variables} \\
+    D &= \{D_1, D_2, \ldots, D_n\} \text{ is a set of domains where } D_i \text{ is the domain of } x_i \\
+    C &= \{c_1, c_2, \ldots, c_m\} \text{ is a set of constraints on variables in } X
+\end{align}
+
+Early systems like Gill's implementation of Schoenberg's twelve-tone technique \cite{Gill1963} and Ebcioğlu's species counterpoint system \cite{Ebcioglu1980} employed constraint-based search methods with backtracking to generate compositions adhering to specific musical constraints. These approaches evolved into more sophisticated constraint programming systems as logic programming techniques matured, leading to developments like Ebcioğlu's CHORAL system \cite{Ebcioglu1988} for Bach-style chorale harmonization, which incorporated 350 constraint rules and a custom logic language (BSL) with optimizations like backjumping.
+
+The progression of constraint programming in music composition continued with frameworks like PWConstraints \cite{rueda1998integrating} and Situation, 
+which provided more flexible and optimized constraint satisfaction mechanisms. General-purpose constraint systems such as CARLA \cite{courtot1992carla}, Backtalk \cite{Pachet1995}, and later Strasheela \cite{Anders2007} offered increasingly sophisticated tools for musical constraint specification and resolution. These systems facilitated complex constraint definitions spanning multiple musical dimensions, enabling composers to specify intricate compositional goals in formal, computational terms.
+
+A significant advancement in constraint-based composition came with the integration of concurrent constraint programming models such as ntcc \cite{Olarte2009}, which combined constraint satisfaction with primitives for defining concurrent systems:
+\begin{align}
+    \text{tell}(c) &: \text{adds constraint } c \text{ to the store} \\
+    \text{when}(c) \text{ do } P &: \text{executes process } P \text{ if constraint } c \text{ is entailed} \\
+    P \parallel Q &: \text{parallel composition of processes } P \text{ and } Q \\
+    \text{next}(P) &: \text{delays execution of process } P \text{ until next time unit}
+\end{align}
+
+This formalism enabled sophisticated temporal reasoning about musical events, allowing for dynamic constraint management across multiple concurrent processes. Implementations like ntcc were particularly effective for interactive improvisation systems where real-time constraint resolution was essential.
+
+\subsection{Statistical Methods and Markov Processes}
+\label{subsec:statistical-methods-and-markov-processes}
+
+Statistical approaches, particularly Markov models, have played a central role in algorithmic composition since its inception.
+A first-order Markov chain is characterized by a state space $S = \{s_1, s_2, \ldots, s_n\}$ and a
+transition matrix $P$ where $P_{ij} = P(s_t = s_j | s_{t-1} = s_i)$ represents the probability of transitioning
+from state $s_i$ to state $s_j$.
+Early implementations by Brooks et al. \cite{Brooks1957} and Olson \cite{Olson1961} demonstrated the
+potential of Markov processes for modeling transition probabilities between musical events.
+
+Higher-order Markov models extend this formalism to incorporate longer context dependencies:
+\begin{align}
+P(s_t | s_{t-1}, s_{t-2}, \ldots, s_{t-n}) = P(s_t | s_{t-1}, s_{t-2}, \ldots, s_{t-n})
+\end{align}
+where the probability of the next state depends on the $n$ previous states.
+While higher-order models can capture more sophisticated musical patterns, they suffer from exponential
+growth in parameter space and data sparsity issues.
+
+These statistical methods were refined and extended by researchers like Pinkerton \cite{Pinkerton1956} and Xenakis,
+who applied sophisticated stochastic processes to music generation.
+While Markov models initially suffered from limitations in capturing long-term structure, innovations like
+variable-order Markov chains \cite{Pachet2002} and multiple viewpoint systems \cite{Conklin1995} enhanced
+their capability to model complex musical relationships.
+
+Pachet's Continuator \cite{Pachet2002} implemented variable-order Markov chains where the order $n$ is not fixed but adapts based on available context:
+\begin{align}
+    P(s_t | s_{t-1}, \ldots, s_{t-k}) = 
+    \begin{cases} 
+        P(s_t | s_{t-1}, \ldots, s_{t-k}) & \text{if } (s_{t-1}, \ldots, s_{t-k}) \text{ appears in training} \\
+        P(s_t | s_{t-1}, \ldots, s_{t-k+1}) & \text{otherwise (fallback to lower order)}
+    \end{cases}
+\end{align}
+
+This adaptive approach balanced the specificity of higher-order models with the generality of lower-order ones, avoiding overfitting while preserving pattern fidelity where possible.
+
+Conklin and Witten's \cite{Conklin1995} multiple viewpoint system further enhanced the expressive power of statistical models by considering parallel sequences of different musical attributes. For a musical event $e$, multiple viewpoints $\{\tau_1, \tau_2, \ldots, \tau_m\}$ extract different attributes, each with its own prediction model. The combined prediction is computed through mixture modeling:
+\begin{align}
+    P(e_t | e_{1:t-1}) = \sum_{i=1}^{m} w_i P_{\tau_i}(e_t | e_{1:t-1})
+\end{align}
+where $w_i$ represents the weight assigned to viewpoint $\tau_i$ and $P_{\tau_i}$ is the probability distribution derived from that viewpoint.
+
+\begin{table}[t]
+    \centering
+    \caption{Evolution of Statistical Methods in Algorithmic Composition}
+    \label{tab:statistical-methods}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Statistical Model} & \textbf{Temporal Dependency} & \textbf{Parameter Space} & \textbf{Structural Modeling} \\
+        \midrule
+        First-order Markov & Single previous state & $O(|S|^2)$ & Very limited \\
+        $n$-th order Markov & $n$ previous states & $O(|S|^{n+1})$ & Limited to $n$-grams \\
+        Variable-order Markov & Adaptive context length & Variable & Improved pattern capture \\
+        Multiple viewpoint & Parallel attribute sequences & $O(m \cdot |S|^{n+1})$ & Multi-dimensional \\
+        \gls{hmm} & Latent state sequence & $O(|S|^2 + |S| \cdot |O|)$ & Global optimization \\
+        Factor Oracles & Variable context with suffix links & $O(|S|)$ & Improvisational \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+More advanced statistical models like \gls{hmm} (HMMs) offered enhanced capabilities for musical modeling through their ability to capture latent structure. An \gls{hmm} is defined by:
+\begin{align}
+\lambda = (A, B, \pi)
+\end{align}
+where $A$ is the state transition probability matrix, $B$ is the observation probability matrix, and $\pi$ is the initial state distribution. In musical applications such as Farbood and Schoner's \cite{Farbood2001} Palestrina-style counterpoint system, the hidden states typically represented underlying harmonic functions or structural elements, while observations corresponded to actual notes or chords. The Viterbi algorithm enabled finding the most likely sequence of hidden states given a sequence of observations, allowing for globally optimized musical generation.
+
+\subsection{Self-Similarity and Fractal-Based Approaches}
+
+Self-similarity and fractal-based approaches have contributed significantly to algorithmic composition, drawing inspiration from mathematical models of natural phenomena. Following Voss and Clarke's influential work on 1/f noise in music \cite{Voss1978}, researchers explored various self-similar structures for music generation. The spectral density $S(f)$ of 1/f noise follows the power law relationship:
+\begin{align}
+S(f) \propto \frac{1}{f^\alpha}
+\end{align}
+where $\alpha \approx 1$ for music exhibiting self-similarity across multiple time scales.
+
+Researchers explored various fractal-generating mechanisms including fractional Brownian motion \cite{Langston1989}, \gls{ifs} \cite{Gogins1991}, and non-linear maps \cite{Pressing1988}. Fractional Brownian motion, characterized by the Hurst exponent $H$, generates a time series with autocorrelation function:
+\begin{align}
+R(t, s) = \frac{1}{2}(|t|^{2H} + |s|^{2H} - |t-s|^{2H})
+\end{align}
+Values of $H$ near 0.5 produce musical sequences with balance between predictability and novelty.
+
+\gls{ifs} operate through recursive application of contractive affine transformations:
+\begin{align}
+w_i(x) = A_i x + b_i
+\end{align}
+where $A_i$ is a contractive matrix and $b_i$ is a translation vector. The attractor of an \gls{ifs} exhibits self-similarity across scales, which Gogins \cite{Gogins1991} mapped to musical parameters to generate compositions with fractal structure.
+
+These approaches capitalized on the observation that musical compositions often exhibit fractal-like self-similarity across multiple temporal scales, a property that could be algorithmically generated through appropriate mathematical transformations. The resulting compositions often exhibited a balance between orderly structure and unpredictable variation characteristic of aesthetically pleasing music.
+
+\subsection{Cellular Automata for Algorithmic Composition}
+
+Cellular automata provided another computational framework for algorithmic composition, offering a mechanism for generating complex, emergent musical patterns from simple rules. A cellular automaton is defined by a lattice of cells $L$, a set of states $S$, a neighborhood function $N$, and a transition function $\delta: S^{|N|} \rightarrow S$. The global state of the automaton evolves according to:
+\begin{align}
+c_i^{t+1} = \delta(c_j^t : j \in N(i))
+\end{align}
+where $c_i^t$ represents the state of cell $i$ at time $t$.
+
+Early applications by Beyls \cite{Beyls1989} and Millen \cite{Millen1990} demonstrated the potential of cellular automata for real-time composition of avant-garde music. Systems like CAMUS \cite{Miranda1993} employed multiple cellular automata operating in tandem, mapping their evolving states to musical parameters such as pitch, rhythm, and instrumentation. The Game of Life, characterized by the rule set:
+\begin{align}
+    c_i^{t+1} = 
+    \begin{cases} 
+        1 & \text{if } c_i^t = 1 \text{ and } 2 \leq \sum_{j \in N(i)} c_j^t \leq 3 \\
+        1 & \text{if } c_i^t = 0 \text{ and } \sum_{j \in N(i)} c_j^t = 3 \\
+        0 & \text{otherwise}
+    \end{cases}
+\end{align}
+became particularly popular for music generation due to its rich emergent patterns.
+
+McAlpine et al.'s \cite{McAlpine1999} CAMUS 3D extended this approach to three-dimensional automata, incorporating Markov chains for rhythm determination. The cellular automaton's state transitions provided a deterministic yet complex basis for musical organization, while the Markov process added stochastic variation to the rhythmic elements.
+
+The evolution of algorithmic composition has been characterized by increasing integration of different methodological approaches, with hybrid systems combining multiple techniques to overcome the limitations of individual methods. This trend reflects a growing recognition of the multi-faceted nature of musical composition, requiring diverse computational strategies to address different aspects of the compositional process. The progression from purely rule-based or statistical models to more sophisticated hybrid frameworks represents a maturing of the field, acknowledging the complexity of musical creativity and the need for correspondingly complex computational approaches.

@@ -1,0 +1,171 @@
+\section{Data Preprocessing}
+\label{sec:data-preprocessing}
+
+\subsection{Audio Separation}
+\label{subsec:audio-separation}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\textwidth]{5-experimentssetup/pdfs/sep}
+    \caption{Soundsation's \gls{sep} U-Net Architecture}
+    \label{fig:sep}
+\end{figure}
+
+The neural network in Figure \ref{fig:sep} demonstrates our U-Net-based \gls{sep}
+framework that hierarchically processes audio waveforms through progressively
+refined spectro-temporal representations, with a dual-phase encoding-decoding strategy with strategic information preservation, a significant improvement from our interim implementation in Figure \ref{fig:1d-unet-architecture}
+The initial representation layer transforms raw waveform inputs into spectro-temporal features,
+followed by a contracting path comprising
+four successive convolutional blocks with incremental feature map reduction (512→256→128→64→32) and spatial downsampling, 
+enabling the extraction of increasingly abstract acoustic patterns while preserving computational efficiency.
+The network's symmetric expansive path incorporates critical skip connections (visualized as concatenation operations) that directly transmit contextual information across corresponding levels, mitigating the potential loss of fine-grained temporal and frequency details essential for coherent source reconstruction.
+The architecture's distinctive dual-mask approach generates complementary source-specific filters that, 
+when applied to the mixture representation, effectively isolate individual audio components with minimal cross-contamination, as evidenced by the clearly differentiated output waveforms.
+This design fundamentally addresses the source separation challenge through learned spectro-temporal masking rather than direct waveform synthesis, 
+leveraging the observation that complex audio mixtures can be disentangled through selective frequency-time filtering when appropriate contextual information 
+is preserved across multiple abstraction scales-a principle that proves particularly effective for separating acoustically overlapping yet perceptually distinct 
+musical elements with unique spectro-temporal signatures.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\textwidth]{5-experimentssetup/pdfs/sep-visual}
+    \caption{Sample Result from Soundsation's \gls{sep} Process}
+    \label{fig:sep-output-sample}
+\end{figure}
+
+The waveform visualization presented in Figure \ref{fig:sep-output-sample} demonstrates our \gls{sep}
+neural network's capability to disentangle overlapping acoustic signals with distinct spectro-temporal characteristics.
+The original mixture (top panel) shows a speech components (blue)
+with substantially higher amplitude modulation patterns reaching peaks of approximately ±0.6 units,
+upon a consistent background noise signal (red) maintaining a relatively uniform amplitude
+envelope of approximately ±0.2 units throughout the 2-second recording duration.
+The separated speech component (middle panel) preserves the distinctive temporal structure of the original speech with remarkable fidelity,
+maintaining approximately 8-9 primary utterance segments characterized by high-energy amplitude clusters occurring at roughly 0.1, 0.25, 0.5, 1.0, 1.2, 1.5, 1.7, and 1.9 seconds,
+with silence periods where signal energy approaches zero.
+Most significantly, the extracted noise component (bottom panel) demonstrates good consistency with amplitude fluctuations
+uniformly distributed between ±0.2 units across the entire temporal window, demonstrating the
+characteristic statistical properties of random noise without any discernible speech-like patterns or temporal structure contamination.
+This separation precision shows our \gls{sep} network separates audio components with effective fidelity.
+
+\subsection{Voice Activity Detection}
+\label{subsec:vad}
+
+\subsubsection{Neural Network Architecture}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\textwidth]{5-experimentssetup/pdfs/vad}
+    \caption{Soundsation's \gls{vad} Architecture}
+    \label{fig:vad}
+\end{figure}
+
+%The architecture proposed in Figure \ref{fig:vad} presents an end-to-end approach for \gls{vad}
+%that effectively combines \gls{cnn} with post-processing techniques
+%to enhance acoustic feature extraction and decision-making processes.
+%
+%The feature extraction module comprises three sequential convolutional blocks,
+%each consisting of a Conv1D layer followed by MaxPooling operations of size 2 that progressively
+%reduce temporal dimensionality while increasing feature abstraction.
+%The initial convolutional layer employs 16 filters with a kernel size of 16, while subsequent
+%layers utilize 32 and 64 filters with kernel sizes of 8 each,
+%enabling the detection of increasingly complex spectrotemporal characteristics that differentiate speech from non-speech segments.
+%
+%This progressive filtering architecture demonstrates particular efficacy in modeling the temporal
+%dynamics inherent in speech signals, with each maxpooling operation reducing the feature map
+%dimensions while maintaining essential discriminative information.
+%Following the third convolutional layer, a Flatten operation transforms the final convolutional output
+%into a feature vector, effectively encoding the relevant acoustic properties necessary for subsequent classification stages,
+%as illustrated by the convergent connections in the network diagram.
+%
+%The decision mechanism employs a fully connected layer with multiple nodes that processes the flattened
+%feature representation before passing to a single-neuron output layer with sigmoid activation function,
+%which yields continuous values between 0 and 1 corresponding to speech presence probability.
+%This probability is subsequently converted to frame-level binary decisions through thresholding operations,
+%producing the final prediction output shown at the rightmost position in the architecture diagram.
+
+The architecture proposed in Figure \ref{fig:vad} presents an approach for \gls{vad}
+that integrates \gls{cnn} with post-processing techniques for enhanced acoustic analysis.
+The feature extraction module employs three sequential convolutional blocks, each comprising a Conv1D
+layer followed by MaxPooling operations that systematically reduce temporal dimensionality while increasing feature abstraction.
+The initial convolutional layer implements 16 filters with a kernel size of 16, while subsequent layers utilize 32 and 64 filters
+with kernel sizes of 8 each, enabling the detection of increasingly complex spectrotemporal
+patterns that differentiate speech from non-speech segments.
+This progressive filtering architecture effectively models temporal dynamics inherent in speech signals,
+with each maxpooling operation preserving essential discriminative information.
+
+Following the third convolutional layer, a Flatten operation transforms the final convolutional output into a feature vector that encodes relevant acoustic properties for classification.
+The decision mechanism processes this flattened representation through a fully connected layer with multiple nodes before passing to a single-neuron output layer with sigmoid activation, 
+yielding continuous values between 0 and 1 that correspond to speech presence probability.
+These probabilities are subsequently converted to frame-level binary decisions through thresholding operations, producing the final speech/non-speech predictions.
+The architecture demonstrates particular efficacy in capturing the spectrotemporal characteristics that distinguish speech from background noise, 
+offering a computationally efficient approach for real-time \gls{vad} applications as evidenced by experimental results.
+
+\subsubsection{Activity Detection Results}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1\textwidth]{5-experimentssetup/pdfs/vad-visual}
+    \caption{Sample Result from Soundsation's \gls{vad} Process}
+    \label{fig:vad-output-sample}
+\end{figure}
+
+Figure \ref{fig:vad-output-sample} illustrates a comprehensive evaluation of \gls{vad} performance under challenging acoustic
+conditions with 0dB \gls{snr}, where signal and noise energies are equal.
+The visualization is structured in three informative panels that collectively demonstrate the
+efficacy and limitations of energy-based \gls{vad} techniques.
+
+The Input speech signal, noise and noisy speech displays the time-domain representation of three signals: clean speech (blue) containing
+eight distinct utterances of varying durations scattered across the 2-second analysis window,
+stationary background noise (red) maintaining consistent amplitude throughout the recording, and the resulting noisy speech mixture (yellow) at 0dB \gls{snr}. 
+The clean speech segments are clearly visible at approximately 0.1s-0.2s, 0.25s-0.4s, 0.45s-0.55s, 0.65s-0.7s, 1.0s-1.1s, 1.15s-1.25s, 1.4s-1.5s, and 1.7s-1.9s.
+
+The Framewise Energy quantifies measurements in decibels, with clean speech energy (blue)
+exhibiting characteristic fluctuations between approximately -30dB during silence periods and 0dB during active speech segments.
+The noisy speech energy (red) maintains a more consistent profile hovering around -2dB,
+reflecting the elevated noise floor.
+The decision thresholds are visualized as horizontal dashed lines positioned at approximately -15dB for
+clean speech and -3dB for noisy conditions.
+
+The \gls{vad} Decision reveals the binary \gls{vad} decisions against the ground truth (crosshatched regions).
+While both clean (blue) and noisy (red) detection profiles closely follow the speech activity patterns, several classification errors are evident.
+False positives (red circles in the upper region) occur at approximately 0.25s and 0.4s, while more numerous false
+negatives (red circles in the lower region) appear at multiple time points including 0.25s, 0.5s, 0.75s, 1.1s, 1.25s, 1.5s, and 1.8s.
+These errors predominantly occur at speech boundaries and during shorter speech segments, indicating challenges in accurately detecting speech transitions in high-noise environments.
+The temporal alignment between detection decisions and ground truth demonstrates moderately
+successful speech/non-speech discrimination despite the challenging \gls{snr} conditions, though with room
+for improvement in boundary detection accuracy.
+
+%\subsubsection{Lyrics Processing}
+%
+%A critical component of Soundsation's data pipeline is the processing of lyrical content.
+%To ensure lyrical quality, the researchers implemented a rule-based lyrics cleaning pipeline that systematically filters out low-quality lyrics.
+%This filtering process addresses common issues in song lyrics datasets,
+%including transcription errors, misalignments, and corrupted text.
+%
+%Following cleaning, lyrics underwent a \gls{g2p} conversion process using Mask\gls{gct} \cite{wang2025maskgct},
+%transforming the textual representation into phoneme tokens.
+%This conversion is crucial for the model's ability to generate intelligible vocals that appropriately articulate lyrical content.
+%The phoneme-based approach enables more precise control over pronunciation and timing compared to character
+%or word-level encoding schemes used in prior systems.
+%
+%For the alignment between lyrics and vocal audio, Soundsation relies on sentence-level timestamp annotations $(t^{start}_i, s_i)^N_{i=1}$.
+%The collection of these timestamp annotations represents a significant component of the data preparation process,
+%requiring careful curation to ensure accurate alignment between textual and audio content.
+%This approach substantially reduces annotation requirements compared to word-level or phoneme-level alignment strategies,
+%enhancing the scalability of the dataset preparation process.
+%
+%\subsubsection{Audio Preprocessing}
+%
+%The audio preprocessing pipeline is designed to maintain audio quality while enabling efficient model training.
+%All audio data was processed and maintained at a 44.1 kHz sampling rate with stereo channels,
+%preserving high-fidelity audio representation throughout the pipeline.
+%
+%A key innovation in Soundsation's preprocessing pipeline is its robustness to \gls{mp3} compression artifacts.
+%During training data preparation, a probabilistic augmentation strategy was implemented where \gls{mp3} compression
+%was applied to input audio with uniformly randomized \gls{vbr} quality values from 0 to 7 (lower values representing higher quality).
+%\gls{mp3} compression was achieved using the Pedalboard library.
+%This approach enables the model to effectively process the large amounts of compressed audio data available in real-world datasets.
+%
+%For the training process, the team pre-extracted phoneme tokens from lyrics using MaskGCT \gls{g2p} conversion and encoded song
+%audio into latent representations to accelerate training.
+%This pre-computation of representations significantly reduced computational overhead during the main training phase.

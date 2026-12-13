@@ -1,0 +1,419 @@
+\documentclass[border=8pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+
+% Define colors for different components
+\def\InputColor{rgb:blue,5;red,1;white,7}
+\def\HiddenColor{rgb:red,5;blue,1;white,7}
+\def\CellColor{rgb:green,5;blue,1;white,7}
+\def\GateColor{rgb:yellow,5;red,2;white,7}
+\def\OperationColor{rgb:gray,5;white,8}
+\def\ActivationColor{rgb:orange,7;red,2;white,5}
+\def\WeightColor{rgb:yellow,5;red,2.5;white,5}
+\def\WeightBandColor{rgb:yellow,5;red,5;white,5}
+\def\FcColor{rgb:blue,5;red,2.5;white,5}
+
+% Define edge color (using existing midarrow command)
+\def\edgecolor{rgb:blue,4;red,1;green,4;black,3}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% LSTM Gate Components - Top Row
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Input Gate Processing - More Compact Layout
+\node[font=\large\bfseries, align=center] at (10,20,0) {Input Gate};
+
+\pic[shift={(0,16,0)}] at (0,0,0) {Box={
+    name=input1,
+    caption=Input $x_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\InputColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\pic[shift={(4,0,0)}] at (input1-east) {RightBandedBox={
+    name=w_xi,
+    caption=Input Gate,
+    xlabel={{"$W_{xi}$",""}},
+    zlabel=,
+    fill=\WeightColor,
+    bandfill=\WeightBandColor,
+    opacity=0.6,
+    bandopacity=0.8,
+    height=6,
+    width={2.5,2.5},
+    depth=6
+}};
+
+\draw [connection] (input1-east) -- node {\midarrow} (w_xi-west);
+
+\pic[shift={(4,0,0)}] at (w_xi-east) {Ball={
+    name=sigmoid_i,
+    caption=$\sigma$,
+    fill=\ActivationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (w_xi-east) -- node {\midarrow} (sigmoid_i-west);
+
+\pic[shift={(3,0,0)}] at (sigmoid_i-east) {Box={
+    name=gate_i,
+    caption=Gate $i_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\GateColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (sigmoid_i-east) -- node {\midarrow} (gate_i-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Forget Gate Processing - Second Row
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\large\bfseries, align=center] at (10,10,0) {Forget Gate};
+
+\pic[shift={(0,6,0)}] at (0,0,0) {Box={
+    name=h_prev,
+    caption=Previous Hidden $h_{t-1}$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\HiddenColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\pic[shift={(4,0,0)}] at (h_prev-east) {RightBandedBox={
+    name=w_xf,
+    caption=Forget Gate,
+    xlabel={{"$W_{xf}$",""}},
+    zlabel=,
+    fill=\WeightColor,
+    bandfill=\WeightBandColor,
+    opacity=0.6,
+    bandopacity=0.8,
+    height=6,
+    width={2.5,2.5},
+    depth=6
+}};
+
+\draw [connection] (h_prev-east) -- node {\midarrow} (w_xf-west);
+
+\pic[shift={(4,0,0)}] at (w_xf-east) {Ball={
+    name=sigmoid_f,
+    caption=$\sigma$,
+    fill=\ActivationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (w_xf-east) -- node {\midarrow} (sigmoid_f-west);
+
+\pic[shift={(3,0,0)}] at (sigmoid_f-east) {Box={
+    name=gate_f,
+    caption=Gate $f_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\GateColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (sigmoid_f-east) -- node {\midarrow} (gate_f-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Transform Gate Processing - Third Row
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\large\bfseries, align=center] at (10,-4,0) {Transform Gate};
+
+\pic[shift={(0,-4,0)}] at (0,0,0) {Box={
+    name=input_g,
+    caption=Input $x_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\InputColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\pic[shift={(4,0,0)}] at (input_g-east) {RightBandedBox={
+    name=w_xg,
+    caption=Transform Gate,
+    xlabel={{"$W_{xg}$",""}},
+    zlabel=,
+    fill=\WeightColor,
+    bandfill=\WeightBandColor,
+    opacity=0.6,
+    bandopacity=0.8,
+    height=6,
+    width={2.5,2.5},
+    depth=6
+}};
+
+\draw [connection] (input_g-east) -- node {\midarrow} (w_xg-west);
+
+\pic[shift={(4,0,0)}] at (w_xg-east) {Ball={
+    name=tanh_g,
+    caption=$\tanh$,
+    fill=\ActivationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (w_xg-east) -- node {\midarrow} (tanh_g-west);
+
+\pic[shift={(3,0,0)}] at (tanh_g-east) {Box={
+    name=gate_g,
+    caption=Transform $g_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\GateColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (tanh_g-east) -- node {\midarrow} (gate_g-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Output Gate Processing - Fourth Row
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\large\bfseries, align=center] at (10,-14,0) {Output Gate};
+
+\pic[shift={(0,-14,0)}] at (0,0,0) {Box={
+    name=h_prev_o,
+    caption=Previous Hidden $h_{t-1}$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\HiddenColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\pic[shift={(4,0,0)}] at (h_prev_o-east) {RightBandedBox={
+    name=w_xo,
+    caption=Output Gate,
+    xlabel={{"$W_{xo}$",""}},
+    zlabel=,
+    fill=\WeightColor,
+    bandfill=\WeightBandColor,
+    opacity=0.6,
+    bandopacity=0.8,
+    height=6,
+    width={2.5,2.5},
+    depth=6
+}};
+
+\draw [connection] (h_prev_o-east) -- node {\midarrow} (w_xo-west);
+
+\pic[shift={(4,0,0)}] at (w_xo-east) {Ball={
+    name=sigmoid_o,
+    caption=$\sigma$,
+    fill=\ActivationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (w_xo-east) -- node {\midarrow} (sigmoid_o-west);
+
+\pic[shift={(3,0,0)}] at (sigmoid_o-east) {Box={
+    name=gate_o,
+    caption=Gate $o_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\GateColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (sigmoid_o-east) -- node {\midarrow} (gate_o-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Cell State Processing - Center Column
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\large\bfseries, align=center] at (26,0,0) {Cell State Processing};
+
+\pic[shift={(20,6,0)}] at (0,0,0) {Box={
+    name=c_prev,
+    caption=Previous Cell $c_{t-1}$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\CellColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\pic[shift={(5,0,0)}] at (c_prev-east) {Ball={
+    name=mul_f,
+    caption=$\times$,
+    fill=\OperationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (c_prev-east) -- node {\midarrow} (mul_f-west);
+\draw [connection] (gate_f-east) -- ++(6,0,0) -- ++(0,-6,0) -- node {\midarrow} (mul_f-north);
+
+\pic[shift={(5,-12,0)}] at (gate_g-east) {Ball={
+    name=mul_i,
+    caption=$\times$,
+    fill=\OperationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (gate_g-east) -- ++(5,0,0) -- node {\midarrow} (mul_i-west);
+\draw [connection] (gate_i-east) -- ++(4,0,0) -- ++(0,-18,0) -- node {\midarrow} (mul_i-north);
+
+\pic[shift={(5,0,0)}] at (mul_f-east) {Ball={
+    name=add_c,
+    caption=$+$,
+    fill=\OperationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (mul_f-east) -- node {\midarrow} (add_c-west);
+\draw [connection] (mul_i-east) -- ++(2,0,0) -- ++(0,12,0) -- node {\midarrow} (add_c-south);
+
+\pic[shift={(5,0,0)}] at (add_c-east) {Box={
+    name=cell,
+    caption=Cell State $c_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\CellColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (add_c-east) -- node {\midarrow} (cell-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Output Generation - Right Column
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\large\bfseries, align=center] at (42,0,0) {Output Generation};
+
+\pic[shift={(5,0,0)}] at (cell-east) {Ball={
+    name=tanh_c,
+    caption=$\tanh$,
+    fill=\ActivationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (cell-east) -- node {\midarrow} (tanh_c-west);
+
+\pic[shift={(4,0,0)}] at (tanh_c-east) {Ball={
+    name=mul_o,
+    caption=$\times$,
+    fill=\OperationColor,
+    opacity=0.8,
+    radius=1.3,
+    scale=0.4
+}};
+
+\draw [connection] (tanh_c-east) -- node {\midarrow} (mul_o-west);
+\draw [connection] (gate_o-east) -- ++(16,0,0) -- ++(0,20,0) -- node {\midarrow} (mul_o-north);
+
+\pic[shift={(4,0,0)}] at (mul_o-east) {Box={
+    name=hidden,
+    caption=Hidden State $h_t$,
+    xlabel={{1, }},
+    zlabel=64,
+    fill=\HiddenColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (mul_o-east) -- node {\midarrow} (hidden-west);
+
+\pic[shift={(4,0,0)}] at (hidden-east) {RightBandedBox={
+    name=fc,
+    caption=Fully Connected,
+    xlabel={{"$W_{fc}$",""}},
+    zlabel=,
+    fill=\FcColor,
+    bandfill=\FcColor,
+    opacity=0.7,
+    bandopacity=0.8,
+    height=6,
+    width={2.5,2.5},
+    depth=6
+}};
+
+\draw [connection] (hidden-east) -- node {\midarrow} (fc-west);
+
+\pic[shift={(4,0,0)}] at (fc-east) {Box={
+    name=output,
+    caption=Output,
+    xlabel={{1, }},
+    zlabel=10,
+    fill=\FcColor,
+    opacity=0.7,
+    height=6,
+    width=2,
+    depth=6
+}};
+
+\draw [connection] (fc-east) -- node {\midarrow} (output-west);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Recurrent Connections (Next Time Step) - More compact layout
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\draw[very thick, ->, draw=\edgecolor] (cell-north) -- ++(0,3,0) -- ++(-15,0,0) node[above] {$c_t$ to next time step};
+\draw[very thick, ->, draw=\edgecolor] (hidden-south) -- ++(0,-3,0) -- ++(-30,0,0) node[below] {$h_t$ to next time step};
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Title and Equations - More compact layout
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\node[font=\LARGE\bfseries, align=center] at (26,24,0) {LSTM Cell Architecture};
+
+\node[draw=black, fill=white, opacity=0.8, rounded corners, align=left, font=\small] at (42,-14,0) {
+    $i_t = \sigma(W_{xi} \cdot x_t + W_{hi} \cdot h_{t-1})$ \\
+    $f_t = \sigma(W_{xf} \cdot x_t + W_{hf} \cdot h_{t-1})$ \\
+    $o_t = \sigma(W_{xo} \cdot x_t + W_{ho} \cdot h_{t-1})$ \\
+    $g_t = \tanh(W_{xg} \cdot x_t + W_{hg} \cdot h_{t-1})$ \\
+    $c_t = f_t \times c_{t-1} + i_t \times g_t$ \\
+    $h_t = o_t \times \tanh(c_t)$
+};
+
+\end{tikzpicture}
+\end{document}

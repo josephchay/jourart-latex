@@ -1,0 +1,294 @@
+\documentclass[border=80pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{./../tikz-nn/}{init}
+\usetikzlibrary{positioning,calc,backgrounds}
+
+\def\RepIRepColor{rgb:blue,1.5;black,8;white,0.2}
+\def\ConvColor{rgb:yellow,5;red,2.5;white,5}
+\def\ConvReluColor{rgb:yellow,5;red,5;white,5}
+\def\PoolColor{rgb:red,1;black,0.3}
+\def\UpSampleConvColor{rgb:blue,6;green,0.7;black,0.4}
+\def\DcnvColor{rgb:blue,5;green,2.5;white,5}
+\def\SoftmaxColor{rgb:magenta,5;black,7}
+\def\ConcatColor{rgb:purple,5;blue,3;black,3}
+\def\MaskOutputUpColor{rgb:magenta,8;blue,4;black,0.2}
+\def\MaskOutputBottomColor{rgb:green,9;yellow,2;black,0.2}
+\def\EnvelopeColor{rgb:black,1.5;white,8;blue,0.8}
+\def\NormColor{rgb:red,3;green,3;blue,3;black,1}
+
+\def\poolsep{1}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.6,rounded corners=10pt]
+
+% Audio input
+\node[anchor=center] (img-in) at (-4.4,0,0) {
+        \includegraphics[width=8cm,height=8cm]{./../../images/5-experimentsetup/mixed_signal}
+};
+% Create a center point for the input image for better arrow placement
+\coordinate (img-in_center) at ($(img-in)+(0.7,0,0)$);
+
+%rep
+\pic[shift={(1.4,0,0)}] at (0,0,0) {Box={name=rep,%
+        xlabel={{"Rep",""}},fill=\RepIRepColor,
+        height=40,width=4,depth=40}};
+
+% conv1
+\pic[shift={(1.4,0,0)}] at (rep-east) {RightBandedBox={name=cr1,%
+        xlabel={{"512","512"}},zlabel=I,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=40,width={4,4},depth=40}};
+\pic[shift={(1.4,0,0)}] at (cr1-east) {Box={name=norm1,%
+        xlabel={{"512","dummy"}},zlabel=I,fill=\NormColor,
+        height=40,width=4,depth=40}};
+\pic[shift={(\poolsep,0,0)}] at (norm1-east) {Box={name=p1,%
+        fill=\PoolColor,opacity=0.5,height=40,width=1,depth=40}};
+
+% conv2
+\pic[shift={(1.4,0,0)}] at (p1-east) {RightBandedBox={name=cr2,%
+        xlabel={{"256","256"}},zlabel=I/2,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=36,width={4,4},depth=36}};
+\pic[shift={(1.4,0,0)}] at (cr2-east) {Box={name=norm2,%
+        xlabel={{"256","dummy"}},zlabel=I/2,fill=\NormColor,
+        height=36,width=4,depth=36}};
+\pic[shift={(\poolsep,0,0)}] at (norm2-east) {Box={name=p2,%
+        fill=\PoolColor,opacity=0.5,height=36,width=1,depth=36}};
+
+% conv3
+\pic[shift={(1.4,0,0)}] at (p2-east) {RightBandedBox={name=cr3,%
+        xlabel={{"128","128"}},zlabel=I/4,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=30,width={4,4},depth=30}};
+\pic[shift={(1.4,0,0)}] at (cr3-east) {Box={name=norm3,%
+        xlabel={{"128","dummy"}},zlabel=I/4,fill=\NormColor,
+        height=30,width=4,depth=30}};
+\pic[shift={(\poolsep,0,0)}] at (norm3-east) {Box={name=p3,%
+        fill=\PoolColor,opacity=0.5,height=30,width=1,depth=30}};
+
+%conv4
+\pic[shift={(1.4,0,0)}] at (p3-east) {RightBandedBox={name=cr4,%
+        xlabel={{"64","64"}},zlabel=I/8,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=24,width={4,4},depth=24}};
+\pic[shift={(1.4,0,0)}] at (cr4-east) {Box={name=norm4,%
+        xlabel={{"64","dummy"}},zlabel=I/8,fill=\NormColor,
+        height=24,width=4,depth=24}};
+\pic[shift={(\poolsep,0,0)}] at (norm4-east) {Box={name=p4,%
+        fill=\PoolColor,opacity=0.5,height=24,width=1,depth=24}};
+
+\pic[shift={(1.4,0,0)}] at (p4-east) {RightBandedBox={name=bottleneck,%
+        xlabel={{"32","32"}},zlabel=I/16,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=20,width={4,4},depth=20}};
+\pic[shift={(1.4,0,0)}] at (bottleneck-east) {Box={name=norm5,%
+        xlabel={{"32","dummy"}},zlabel=I/16,fill=\NormColor,
+        height=20,width=4,depth=20}};
+
+%conv5
+\pic[shift={(1.4,0,0)}] at (norm5-east) {Box={name=p5,%
+        fill=\UpSampleConvColor,opacity=0.5,height=20,width=1,depth=20}};
+\pic[shift={(1.4,0,0)}] at (p5-east) {RightBandedBox={name=cr5,%
+        xlabel={{"64","64"}},zlabel=I/8,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=20,width={4,4},depth=20}};
+\pic[shift={(1.4,0,0)}] at (cr5-east) {Box={name=norm6,%
+        xlabel={{"64","dummy"}},zlabel=I/8,fill=\NormColor,
+        height=20,width=4,depth=20}};
+
+% conv6
+\pic[shift={(\poolsep,0,0)}] at (norm6-east) {Box={name=p6,%
+        fill=\UpSampleConvColor,opacity=0.5,height=24,width=1,depth=24}};
+\pic[shift={(1.4,0,0)}] at (p6-east) {RightBandedBox={name=cr6,%
+        xlabel={{"128","128"}},zlabel=I/4,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=24,width={4,4},depth=24}};
+\pic[shift={(1.4,0,0)}] at (cr6-east) {Box={name=norm7,%
+        xlabel={{"128","dummy"}},zlabel=I/4,fill=\NormColor,
+        height=24,width=4,depth=24}};
+
+% conv7
+\pic[shift={(\poolsep,0,0)}] at (norm7-east) {Box={name=p7,%
+        fill=\UpSampleConvColor,opacity=0.5,height=30,width=1,depth=30}};
+\pic[shift={(1.4,0,0)}] at (p7-east) {RightBandedBox={name=cr7,%
+        xlabel={{"256","256"}},zlabel=I/2,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=30,width={4,4},depth=30}};
+\pic[shift={(1.4,0,0)}] at (cr7-east) {Box={name=norm8,%
+        xlabel={{"256","dummy"}},zlabel=I/2,fill=\NormColor,
+        height=30,width=4,depth=30}};
+
+% conv8
+\pic[shift={(\poolsep,0,0)}] at (norm8-east) {Box={name=p8,%
+        fill=\UpSampleConvColor,opacity=0.5,height=36,width=1,depth=36}};
+\pic[shift={(1.4,0,0)}] at (p8-east) {RightBandedBox={name=cr8,%
+        xlabel={{"512","512"}},zlabel=I,fill=\ConvColor,bandfill=\ConvReluColor,%
+        height=36,width={4,4},depth=36}};
+\pic[shift={(1.4,0,0)}] at (cr8-east) {Box={name=norm9,%
+        xlabel={{"512","dummy"}},zlabel=I,fill=\NormColor,
+        height=36,width=4,depth=36}};
+
+%mask output
+\pic[shift={(2.8,0,5)}] at (norm9-east) {Box={name=cr9a,%
+        xlabel={{"Mask 0",""}},zlabel=I,fill=\MaskOutputUpColor,
+        height=36,width=4,depth=36}};
+\pic[shift={(2.8,0,-5)}] at (norm9-east) {Box={name=cr9b,%
+        xlabel={{"Mask 1",""}},zlabel=I,fill=\MaskOutputBottomColor,
+        height=36,width=4,depth=36}};
+
+% Mask Output Envelope that spans between cr9a and cr9b
+\begin{scope}[on background layer]
+    % Calculate the midpoint between cr9a and cr9b
+    \coordinate (mid-point) at ($(norm9-east)+(2.8,0,0)$);
+
+    \pic[shift={(-0.4,0,0)}, overlay] at (mid-point) {Box={name=irep,caption=Mask Output,
+        xlabel={{"","dummy"}},fill=\EnvelopeColor,opacity=0.2,
+        height=40,width=8,depth=90}};
+\end{scope}
+
+% irep
+\pic[shift={(2.8,0,5)}] at (irep-east) {Box={name=cr10a,%
+        xlabel={{"iRep",""}},fill=\RepIRepColor,
+        height=36,width=4,depth=36}};
+\pic[shift={(2.8,0,-5)}] at (irep-east) {Box={name=cr10b,%
+        xlabel={{"iRep",""}},fill=\RepIRepColor,
+        height=36,width=4,depth=36}};
+
+\node[anchor=center] (img-out1) at ($(cr10a-east)+(4.4,0,0)$) {
+        \includegraphics[width=8cm,height=8cm]{./../../images/5-experimentsetup/red_signal}
+};
+% Create a center point for the output image for better arrow placement
+\coordinate (img-out1_center) at ($(img-out1)+(-0.7,0,0)$);
+
+\node[anchor=center] (img-out2) at ($(cr10b-east)+(4.4,0,0)$) {
+        \includegraphics[width=8cm,height=8cm]{./../../images/5-experimentsetup/blue_signal}
+};
+% Create a center point for the output image for better arrow placement
+\coordinate (img-out2_center) at ($(img-out2)+(-0.7,0,0)$);
+
+% Balls
+\def\skipshift{6.5}
+\pic[shift={(0,0,5+\skipshift)}] at (bottleneck-anchor) {Ball={name=conc1,
+        fill=\ConcatColor,opacity=0.6,
+        radius=2.5,logo=$+$}};
+\pic[shift={(0,0,8+\skipshift)}] at (cr4-east) {Ball={name=conc2,
+        fill=\ConcatColor,opacity=0.6,
+        radius=2.5,logo=$+$}};
+\pic[shift={(0,0,13+\skipshift)}] at (cr3-east) {Ball={name=conc3,
+        fill=\ConcatColor,opacity=0.6,
+        radius=2.5,logo=$+$}};
+\pic[shift={(0,0,18+\skipshift)}] at (p2-east) {Ball={name=conc4,
+        fill=\ConcatColor,opacity=0.6,
+        radius=2.5,logo=$+$}};
+\pic[shift={(0,0,22+\skipshift)}] at (cr2-west) {Ball={name=mul1,
+        fill=\ConcatColor,opacity=0.6,
+        radius=2.5,logo=$\times$}};
+
+
+% Legend
+% Find the horizontal center of the entire diagram
+\coordinate (diagram_center) at ($(img-in_center)!0.5!(img-out2_center)$);
+
+% Define legend parameters
+\def\legendTotalWidth{28} % Total width of the legend row in cm
+\def\legendHeight{-14} % Vertical position below the diagram
+\def\legendSize{5} % Size of legend boxes
+\def\numLegendItems{9} % Number of legend items - updated to match actual count
+
+% Calculate spacing between items
+\pgfmathsetmacro{\legendSpacing}{(\legendTotalWidth - \numLegendItems*\legendSize) / (\numLegendItems-1)}
+
+% Calculate the starting position to center the legend
+\coordinate (legend_start) at ($(diagram_center) + (-\legendTotalWidth/2, \legendHeight, 0)$);
+
+% Create the legend items with proper even spacing
+\pic[shift={(0,0,0)}] at (legend_start) {Box={name=lg_1,caption=Rep and iRep,
+        fill=\RepIRepColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(\legendSize + \legendSpacing,0,0)}] at (legend_start) {RightBandedBox={name=lg_2,caption=Conv2D + leaky ReLU,
+        fill=\ConvColor,bandfill=\ConvReluColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(2*\legendSize + 2*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_3,caption=BatchNorm,
+        fill=\NormColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(3*\legendSize + 3*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_4,caption=Pool,
+        fill=\PoolColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(4*\legendSize + 4*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_5,caption=Upsample,
+        fill=\UpSampleConvColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(5*\legendSize + 5*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_6,caption=Mask 0,
+        fill=\MaskOutputUpColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(6*\legendSize + 6*\legendSpacing,0,0)}] at (legend_start) {Box={name=lg_7,caption=Mask 1,
+        fill=\MaskOutputBottomColor,
+        height=\legendSize,width=\legendSize,depth=\legendSize}};
+
+\pic[shift={(7*\legendSize + 7*\legendSpacing,0,0)}] at (legend_start) {Ball={name=lg_8,caption=Concatenate,
+        fill=\ConcatColor,opacity=0.6,
+        radius=\legendSize/2,logo=$+$}};
+
+\pic[shift={(8*\legendSize + 8*\legendSpacing,0,0)}] at (legend_start) {Ball={name=lg_9,caption=Multiply,
+        fill=\ConcatColor,opacity=0.6,
+        radius=\legendSize/2,logo=$\times$}};
+
+\draw [connection]  (img-in_center) -- node {\midarrow} (rep-west);
+\draw [connection]  (rep-east) -- node {\midarrow} (cr1-west);
+\draw [connection]  (cr1-east)    -- node {\midarrow} (norm1-west);
+\draw [connection]  (norm1-east)    -- node {\midarrow} (p1-west);
+\draw [connection]  (p1-east)    -- node {\midarrow} (cr2-west);
+\draw [connection]  (cr2-east)    -- node {\midarrow} (norm2-west);
+\draw [connection]  (norm2-east)    -- node {\midarrow} (p2-west);
+\draw [connection]  (p2-east)    -- node {\midarrow} (cr3-west);
+\draw [connection]  (cr3-east)    -- node {\midarrow} (norm3-west);
+\draw [connection]  (norm3-east)    -- node {\midarrow} (p3-west);
+\draw [connection]  (p3-east)    -- node {\midarrow} (cr4-west);
+\draw [connection]  (cr4-east)    -- node {\midarrow} (norm4-west);
+\draw [connection]  (norm4-east)    -- node {\midarrow} (p4-west);
+\draw [connection]  (p4-east)    -- node {\midarrow} (bottleneck-west);
+\draw [connection]  (bottleneck-east)    -- node {\midarrow} (norm5-west);
+\draw [connection]  (norm5-east)    -- node {\midarrow} (p5-west);
+\draw [connection]  (p5-east)    -- node {\midarrow} (cr5-west);
+\draw [connection]  (cr5-east)    -- node {\midarrow} (norm6-west);
+\draw [connection]  (norm6-east)    -- node {\midarrow} (p6-west);
+\draw [connection]  (p6-east)    -- node {\midarrow} (cr6-west);
+\draw [connection]  (cr6-east)    -- node {\midarrow} (norm7-west);
+\draw [connection]  (norm7-east)    -- node {\midarrow} (p7-west);
+\draw [connection]  (p7-east)    -- node {\midarrow} (cr7-west);
+\draw [connection]  (cr7-east)    -- node {\midarrow} (norm8-west);
+\draw [connection]  (norm8-east)    -- node {\midarrow} (p8-west);
+\draw [connection]  (p8-east)    -- node {\midarrow} (cr8-west);
+\draw [connection]  (cr8-east)    -- node {\midarrow} (norm9-west);
+\draw [connection]  (norm9-east)    -- node {\midarrow} (cr9a-west);
+\draw [connection]  (norm9-east)    -- node {\midarrow} (cr9b-west);
+\draw [connection]  (cr9a-east)    -- node {\midarrow} (cr10a-west);
+\draw [connection]  (cr9b-east)    -- node {\midarrow} (cr10b-west);
+\draw [connection]  (cr10a-east)    -- node {\midarrow} (img-out1_center);
+\draw [connection]  (cr10b-east)    -- node {\midarrow} (img-out2_center);
+
+\path (cr4-east) -- (p4-west) coordinate[pos=0.4] (after5);
+\draw (p5-near)++(0,0,3+\skipshift) coordinate (p5h);
+\draw [connection] (after5) -- node {\midarrow} ++(0,0,5+\skipshift) -- node {\midarrow} (conc1-west);
+\draw [connection] (conc1-east) -- node{\midarrow} (p5h) -- node{\midarrow}(p5-near);
+
+\path (cr3-east) -- (p3-west) coordinate[pos=0.4] (after4);
+\draw (p6-near)++(0,0,5.8+\skipshift) coordinate (p6h);
+\draw [connection]  (after4)    -- node {\midarrow} ++(0,0,8+\skipshift) -- node {\midarrow} (conc2-west);
+\draw [connection]  (conc2-east) -- node{\midarrow} (p6h) -- node{\midarrow}(p6-near);
+
+\path (cr2-east) -- (p2-west) coordinate[pos=0.4] (after3);
+\draw (p7-near)++(0,0,10.2+\skipshift) coordinate (p7h);
+\draw [connection]  (after3)    -- node {\midarrow} ++(0,0,13+\skipshift) -- node {\midarrow} (conc3-west);
+\draw [connection]  (conc3-east) -- node{\midarrow} (p7h) -- node{\midarrow}(p7-near);
+
+\path (cr1-east) -- (p1-west) coordinate[pos=0.4] (after2);
+\draw (p8-near)++(0,0,15+\skipshift) coordinate (p8h);
+\draw [connection]  (after2)    -- node {\midarrow} ++(0,0,18+\skipshift) -- node {\midarrow} (conc4-west);
+\draw [connection]  (conc4-east) -- node{\midarrow} (p8h) -- node{\midarrow}(p8-near);
+
+\path (rep-east) -- (cr1-west) coordinate[pos=0.4] (after1);
+\draw (irep-near)++(0,0,14+\skipshift) coordinate (ireph);
+\draw [connection]  (after1)    -- node {\midarrow} ++(0,0,22+\skipshift) -- node {\midarrow} (mul1-west);
+\draw [connection]  (mul1-east) -- node{\midarrow} (ireph) -- node{\midarrow}(irep-near);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,89 @@
+\documentclass[a4paper,10pt,oneside]{report}
+\usepackage[left=0.9in,right=0.9in,top=0.9in,bottom=0.9in]{geometry}
+
+% Fix the headheight warning
+\setlength{\headheight}{14.5pt}
+
+\input{thesis.preamble}
+
+\counterwithout{footnote}{chapter}
+
+% Float placement configuration
+\makeatletter
+\def\@float#1{%
+  \@ifnextchar[%
+    {\@xfloat{#1}}%
+    {\@xfloat{#1}[tp]}}%
+\makeatother
+
+% Remove space at top of float-only pages
+\makeatletter
+\setlength{\@fptop}{0pt}  % Remove space at top of float pages
+\makeatother
+
+% Global spacing settings
+\usepackage{setspace}
+\usepackage{csquotes}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0em}
+\renewcommand{\baselinestretch}{1.0}
+
+\makenoidxglossaries
+\input{acryonyms/acronyms}
+
+% define research questions so that the phrasing of words are consistent.
+\newcommand{\rqone}{\textit{How can diffusion processes be designed to preserve rhythmic integrity throughout the generative trajectory for music synthesis?}}
+\newcommand{\rqtwo}{\textit{To what extent can latent representation schemes efficiently encode musical information while maintaining essential spectro-temporal characteristics?}}
+\newcommand{\rqthree}{\textit{What conditioning mechanisms enable precise alignment between textual prompts and generated musical attributes in diffusion-based music generation?}}
+\newcommand{\rqfour}{\textit{How can data preprocessing pipelines be optimized to simultaneously handle lyrics, style information, and waveform processing for high-quality music generation?}}
+\newcommand{\rqfive}{\textit{What evaluation frameworks can effectively assess the quality of generated music, including both audio fidelity and musical coherence?}}
+
+\begin{document}
+
+\title{Soundsation: Scalable Long-Form Text-to-Music and Lyrics-to-Song Synthesis with Latent Diffusion}
+
+\author{Joseph Emmanuel Chay Huan Qin}
+\submitmonth{May}
+\submityear{2025}
+\submitdate{04}
+\degree{Bachelor of Science in Computer Science with Artificial Intelligence (Hons)}
+\studentid{20580363}
+\supervisor{Dr. Tan Chye Cheah}
+\university{University of Nottingham}
+\department{School of Computer Science}
+\faculty{Faculty of Science and Engineering}
+
+\narrowlinespacing
+\maketitle
+
+\preface
+
+\input{0-acknowledgements/acknowledgements}
+\input{0-abstract/abstract}
+\input{0-epigraph/epigraph}
+
+\frontpagestyle
+
+\body
+
+\mainpagestyle
+
+\input{1-introduction/introduction}
+\input{2-literaturereview/literaturereview}
+\input{3-relatedworks/relatedworks}
+\input{4-methodology/methodology}
+\input{5-experimentssetup/experimentssetup}
+\input{6-results-discussions/results-discussions}
+\input{7-evaluations/evaluations}
+\input{8-conclusion/conclusion}
+
+\newpage
+\frontpagestyle
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{IEEEtran}
+\renewcommand\bibname{Bibliography}
+\bibliography{bibliography/bibliography}
+
+\input{appendices/appendix}
+
+\end{document}

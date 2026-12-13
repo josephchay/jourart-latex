@@ -1,0 +1,66 @@
+\section{Latent Representations in Diffusion Music Generation}
+\label{ch:latent-representations-in-diffusion-music-generation}
+
+The convergence of diffusion models and latent representations has emerged as a particularly promising direction for music generation, 
+offering potential advantages in both quality and efficiency. 
+This approach typically involves performing diffusion in a learned latent space rather than directly 
+in the audio or spectrogram domain, reducing computational requirements while maintaining generation quality.
+
+\subsection{Latent Space Learning for Music}
+Various approaches for learning latent representations of music have been explored, 
+each with distinct characteristics and trade-offs. \glspl{vae} \cite{kingma2014auto} 
+have been widely employed for learning continuous latent representations through a regularized autoencoding objective:
+
+\begin{equation}
+\mathcal{L}_{\text{VAE}} = \mathbb{E}_{z \sim q_\phi(z|x)}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))
+\end{equation}
+
+where $q_\phi(z|x)$ is an encoder that maps input $x$ to a distribution over latent codes $z$, and $p_\theta(x|z)$ is a decoder that reconstructs $x$ from $z$. While \gls{vae}s provide smooth latent spaces conducive to interpolation and manipulation, they often introduce blurring artifacts due to the distributional priors imposed during training.
+
+\gls{vqvae} {van2017neural} employ discrete latent representations through a nearest-neighbor lookup in a learned codebook:
+\begin{equation}
+\mathcal{L}_{VQ} = |sg[E(x)] - e|_2^2 + \beta|E(x) - sg[e]|_2^2 + |D(e) - x|_2^2
+\end{equation}
+
+where $E(x)$ is the encoder output, $e$ is the nearest codebook vector, $D$ is the decoder, and $sg$ is the stop-gradient operator. \gls{vqvae}s have demonstrated strong results in audio generation \cite{dhariwal2020jukebox, defossez2023high, zeghidour2021soundstream}, often achieving higher fidelity than continuous latent approaches but introducing potential limitations due to the discretization process.
+
+% Recent approaches have explored hybrid discrete-continuous representations to combine the advantages of both paradigms. 
+% Schneider et al. \cite{schneider2024mousai} introduced \gls{dmae}, which employs diffusion-based autoencoding to learn continuous latent representations that achieve high compression rates while maintaining reconstruction quality.
+
+\subsection{Diffusion in Latent Space}
+Performing diffusion in learned latent spaces rather than raw audio or spectrogram domains offers several advantages, particularly for computationally intensive music generation tasks. \gls{ldm}s \cite{rombach2022high} formalize this approach, performing diffusion in the latent space of a pretrained autoencoder:
+\begin{equation}
+\mathcal{L}_{\text{LDM}} = \mathbb{E}_{z, \epsilon \sim \mathcal{N}(0, 1), t}[|\epsilon - \epsilon_\theta(z_t, t, c)|_2^2]
+\end{equation}
+
+where $z$ represents the latent encoding of input $x$, $z_t$ is the noised latent at diffusion step $t$, and $c$ is conditioning information. By operating in a lower-dimensional latent space, 
+\glspl{ldm} reduce computational requirements while maintaining generation quality.
+
+Audio\gls{ldm} \cite{liu2022audioldm, liu2023audioldm2} pioneered this approach for audio generation, 
+employing a \gls{vae} to compress mel-spectrograms into a latent space where diffusion operates. 
+The model demonstrated strong capabilities in \gls{t2a} generation, though with limitations in 
+maintaining coherence beyond approximately 30 seconds. 
+% Moûsai \cite{schneider2024mousai} extended the latent diffusion approach specifically for music generation, employing \gls{dmae} to achieve higher compression rates and enable longer-form generation, though still limited to approximately 44 seconds.
+
+Despite these advances, diffusion in latent space still faces challenges in capturing long-range dependencies and structural patterns in music. The compressed latent representation may lose fine-grained temporal information, and the typical U-Net architectures employed in diffusion models may not effectively capture hierarchical musical structure. Additionally, the quality of the generated music depends heavily on the quality of the learned latent representation, highlighting the importance of advanced autoencoding techniques that preserve musical characteristics while achieving high compression rates.
+
+\subsection{Hybrid Architectures and Multimodal Conditioning}
+To address the limitations of standard latent diffusion approaches, several works have explored hybrid architectures that combine diffusion with other generative paradigms or incorporate multimodal conditioning. MeLoDy \cite{lam2023melodyefficient} introduced an \gls{lm}-guided diffusion model that uses \gls{lm} predictions to guide the diffusion process, combining the structural capabilities of \gls{lm} with the high-quality generation of diffusion models.
+
+For multimodal conditioning, approaches like Noise2Music \cite{huang2023noise2music} 
+% and Moûsai \cite{schneider2024mousai} 
+have employed text encoders such as T5 \cite{raffel2020exploring} or \gls{bert} \cite{devlin2019bert} to extract text embeddings, 
+which are then integrated into the diffusion process through cross-attention mechanisms. 
+This allows for fine-grained control over generation characteristics based on textual descriptions.
+
+Beyond text, conditioning on reference audio has emerged as a powerful approach for controlling generation style and characteristics. 
+Audio\gls{ldm} 2 \cite{liu2023audioldm2} demonstrated improved results by conditioning on both text and reference audio, 
+enabling more precise control over generation characteristics. 
+Similarly, approaches like SingSong \cite{donahue2023singsong} and Melodist \cite{hong2024melodist} 
+have shown that conditioning on vocal inputs can effectively guide instrumental generation, 
+highlighting the potential of cross-modal conditioning for music generation.
+
+These hybrid and multimodal approaches represent promising directions for addressing the limitations of standard \gls{ldm}, 
+potentially enabling higher-quality, more controllable music generation. 
+However, they also introduce additional complexity, both in terms of architecture design and training procedures, 
+highlighting the continuing challenges in developing effective music generation systems.

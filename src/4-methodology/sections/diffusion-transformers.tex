@@ -1,0 +1,115 @@
+\section{Diffusion Transformer}
+\label{sec:diffusion-transformer}
+
+The second major component of Soundsation is the \gls{dit}, operating on the learned latent
+representations to generate coherent and high-quality musical content.
+As shown in Figure~\ref{fig:framework-pipeline}, the \gls{dit} architecture
+incorporates several key elements that facilitate the generation of
+complex musical structures with both vocal and instrumental components.
+
+\subsection{Architectural Design}
+\label{subsec:architectural-design}
+
+The \gls{dit} model builds upon recent advances in transformer-based diffusion
+models \cite{peebles2023scalable}, with specific adaptations for music generation.
+Our implementation comprises 16 \gls{llamma} decoder layers with 2048-dimensional hidden size
+and 32-head self-attention mechanisms (64 dimensions per head), totaling approximately 1.1B parameters.
+This substantial model capacity provides the ability to model complex relationships in musical data over extended durations.
+
+The model employs efficient FlashAttention2 \cite{dao2024flashattention} and gradient
+checkpointing \cite{chen2016training} to reduce the computational and memory impact of
+applying a transformer architecture over longer sequences.
+These optimizations are essential for effective training with extensive context lengths required for full-song generation.
+
+\subsection{Diffusion Process}
+\label{subsec:diffusion-process}
+
+The diffusion process follows the conditional flow matching paradigm \cite{lipman2023flowmatching},
+where the model learns a velocity field $v_\theta(z_t, t)$ that transports the noise distribution $p_0(z)$
+to the data distribution $p_1(z)$ through the \gls{ode}:
+
+\begin{equation}
+  \frac{dz_t}{dt} = v_\theta(z_t, t) \text{ with } \begin{cases} z_0 \sim p_0(z) \\ z_1 \sim p_1(z) \end{cases}
+\end{equation}
+
+The training objective minimizes the expected squared error between predicted and target velocity fields:
+
+\begin{equation}
+  L = \mathbb{E}_{t\sim\pi_{ln},z_t\sim p_t(z_t)}\left[\|v_\theta (z_t, t, c) - (z_1 - z_0)\|^2_2\right],
+\end{equation}
+
+where $c$ is the condition, and the timestep sampling distribution $\pi_{ln}(t; m, s)$ follows the logit-normal density:
+
+\begin{equation}
+  \pi_{ln}(t; m, s) = \frac{1}{s\sqrt{2\pi}}\frac{1}{t(1-t)} \exp\left(-\frac{(\text{logit}(t) - m)^2}{2s^2}\right),
+\end{equation}
+
+with $\text{logit}(t) = \log \frac{t}{1-t}$.
+As discussed in Stable Diffusion 3 \cite{esser2024scaling}, logit-normal
+sampling provides adaptive weighting where the
+scale parameter $s$ controls concentration around mid-point timesteps (challenging prediction regions),
+while the location parameter $m$ enables bias toward either data ($m < 0$) or noise ($m > 0$) domains.
+
+During inference, the diffusion process employs an Euler \gls{ode} 
+solver with 32 steps and \gls{cfg} scale of 4.
+This configuration balances generation quality with computational efficiency, 
+enabling the model to generate high-quality audio 
+at substantially accelerated speeds compared to autoregressive approaches.
+
+\subsection{Feature Conditioning}
+\label{subsec:feature-conditioning}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{4-methodology/pdfs/lstm}
+  \caption{Soundsation's Style Prompt Processing using \gls{lstm}-\gls{rnn} Neural Network}
+  \label{fig:lstm-prompt-nn-style-prompt-processing-feature-conditioning}
+\end{figure}
+
+As shown in Figure~\ref{fig:framework-pipeline}, \gls{dit} is conditioned by three features:
+
+\begin{enumerate}
+  \item A style prompt for controlling song style, processed through an \gls{lstm} network to extract global style information
+  \item A timestep indicator for the current diffusion step
+  \item Lyrics for vocal content control, processed through phoneme embeddings
+\end{enumerate}
+
+The style information is combined with the timestep embedding to form a global condition feature. 
+The phoneme tokens of the lyrics undergo processing through an embedding layer to produce continuous phoneme embeddings. 
+Following this, latent representations undergo noise addition to produce noised latent. 
+These three features are concatenated along the channel dimension to serve as inputs to \gls{dit}.
+
+\subsection{Lyrics-to-Latent Alignment}
+\label{subsec:lyrics-to-latent-alignment}
+
+A critical innovation in Soundsation is our approach to aligning lyrical content with vocal components in the generated audio.
+Song generation presents unique challenges beyond conventional text-to-speech, particularly in handling:
+
+\begin{enumerate}
+  \item Discontinuous temporal correspondence: Vocal segments are often separated by prolonged instrumental intervals,
+  creating phonetic discontinuity that would disrupt conventional temporal alignment mechanisms.
+  \item Accompaniment interference: The simultaneous modeling of voice and accompaniment means that the same words,
+  although corresponding to the same pronunciation, have different accompaniment in different songs.
+\end{enumerate}
+
+Our sentence-level alignment paradigm addresses these challenges by requiring only sentence-start annotations.
+Given lyric sentences with timestamp annotations $(t_{start}^i, s_i)_{i=1}^N$, we first convert each lyric sentence $s_i$
+into a phoneme sequence $p_i \in V^{L_i}$ through \gls{g2p} conversion, where $V$ denotes the
+phoneme vocabulary and $L_i$ denotes the sequence length of $s_i$.
+
+Next, we initialize a latent-aligned sequence $P_i = [\langle \text{pad} \rangle]^{L_{max}}$ 
+with the same length as the latent representation.
+Then, for each phoneme sequence $p_i = [p_1, \ldots, p_{L_i}]$, we overwrite the correspondisection of $P_i$ as follows:
+
+\begin{equation}
+  P_i[f_{start}^i : f_{start}^i + L_i] = p_i, \quad f_{start}^i = \lfloor t_{start}^i \cdot F_s \rfloor
+\end{equation}
+
+where $F_s$ denotes the latent frame rate (21.5 Hz).
+This approach achieves high intelligibility while minimizing the reliance on dense supervision.
+
+When we attempted conventional text conditioning approaches used in diffusion-based \gls{t2s} models
+(such as cross-attention mechanisms or direct feature concatenation \cite{eskimez2024e2tts, chen2024f5tts}),
+we failed to achieve intelligibility in song generation.
+Our sentence-level alignment mechanism specifically addresses the unique challenges of song generation,
+providing a more effective solution for aligning vocal content with instrumental accompaniment.
